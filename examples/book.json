@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Pancakes?",
+    "recipe_type": "breakfast",
+    "ingredients": [
+      {
+        "dairy-milk": [
+          "50 milliliter",
+          "1.03 gram / milliliter"
+        ]
+      },
+      {
+        "grain-flour": [
+          "2 cup"
+        ]
+      }
+    ],
+    "tools": [
+      "pot"
+    ],
+    "steps": [
+      "Add flour to milk in a bowl",
+      "Mix until lumps gone",
+      "Cook until golden brown!"
+    ]
+  },
+  {
+    "name": "Tiramisu",
+    "recipe_type": "dessert",
+    "ingredients": [
+      {
+        "dairy-milk": [
+          "50 milliliter",
+          "1.03 gram / milliliter"
+        ]
+      },
+      {
+        "drink-caffeine-coffee": [
+          "6 tablespoon"
+        ]
+      },
+      {
+        "bread": [
+          1
+        ]
+      }
+    ],
+    "tools": [
+      "pan"
+    ],
+    "steps": [
+      "Add ingredients to bowl",
+      "Mix until it looks ready",
+      "don't cook it"
+    ]
+  }
+]

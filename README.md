@@ -1,15 +1,18 @@
 # KitchenInventory
-Kitchen Inventory Tracker
-"Hey, do we have any flour left?" 
-"Hmm I gotta track this stuff"
+Kitchen Inventory Tracker for questions like:
+- "Hmm, do we have enough flour left to make cookies?" 
+- "Damn what about cocoa powder?" (no roommates were in the apartment)
+- "Wow I gotta track this stuff"
+
 -----
 # Planning
-
+A bunch of brainstorm gibberish
 
 ## Backend
 Two types of databases available. These will both use the same interface, but some will have a ```NotImplementedError()``` based on the backend API
-### DB 1: Excel
+### DB 1: Excel or JSON
 - Stored in an excel with columns for each attribute
+- Probably JSON honestly
 ### DB 2: SQL
 - Better searching functionality
 - Stored in a large table
@@ -27,7 +30,7 @@ Keeps track of state hashing by ip and socket (must go through in order)
     2.  C selects options
 
 ### Kitchen Functions
-1. List items with food_type ("empty" for all)
+1. List items based on attributes (leave specifier "empty" for all)
 2. List recipes with cuisine_type (empty for all)
 3. 
 
@@ -37,7 +40,7 @@ Keeps track of state hashing by ip and socket (must go through in order)
   - Uses pint library for quantities
   - Input validation that throws error with relevant message
 - Objects
-  - Details
+  - Details: class that wraps a dictionary with common attributes
     - Expiration (probably most important)
     - Description
     - Vendor
@@ -49,7 +52,7 @@ Keeps track of state hashing by ip and socket (must go through in order)
   - CountableItem
     - Amount driven by quantity (e.g. eggs)
   - Inventory
-    - Stores items in database or table
+    - Stores items
     - Can add by functions
   - Recipe
     - List of items required and amounts

@@ -1,6 +1,9 @@
 import logging
 import KitchenInventory as kit
 from pint import Quantity
+import yaml
+from pprint import pprint
+import os
 # from datetime import datetime
 # import sys
 # Setting up logging
@@ -10,61 +13,48 @@ logger = logging.getLogger(__name__)
 
 if __name__ == "__main__":
 
-    items: list[kit.Item | kit.CountableItem] = [
-        kit.Item(
-            "Heavy milk",
-            kit.Food.Dairy.MILK,
-            mass=Quantity(5, "lb"),
-            density=Quantity(5, "g / mL"),
-            expiration="2025-05-30",
-            brand="Heavy milk Corporation"
-            ),
-        kit.Item(
-            "Milk", 
-            kit.Food.Dairy.MILK,
-            volume=Quantity(5, "liter"),
-            expiration="1025-05-30"),
-        kit.CountableItem(
-            "egg.", 
-            kit.Food.Dairy.EGG,
-            12,
-            brand="Eggs-R-Us"),
-    ]
+    book = kit.RecipeBook("The Pit")
 
-    # item = kit.Item('7', '/bread', mass=Quantity(5, 'kg'), volume=None, density=None, expiration="")
+    pancake_recipe = kit.Recipe("Pancakes?", "breakfast")
+    pancake_recipe.add_ingredient(kit.Food.Dairy.MILK, Quantity(50, "mL"))
+    pancake_recipe.add_ingredient(kit.Food.Grain.FLOUR, Quantity(2, "cup"))
+    pancake_recipe.add_tool(kit.Tool.POT)
+    pancake_recipe.add_step("Add flour to milk in a bowl")
+    pancake_recipe.add_step("Mix until lumps gone")
+    pancake_recipe.add_step("Cook until golden brown!")
 
+    tiramisu_recipe = kit.Recipe("Tiramisu", "dessert")
+    tiramisu_recipe.add_ingredient(kit.Food.Dairy.MILK, Quantity(50, "mL"))
+    tiramisu_recipe.add_ingredient(kit.Food.Drink.Caffeine.COFFEE, Quantity(6, "tbsp"))
+    tiramisu_recipe.add_ingredient(kit.Food.Bread.BASE, 1)
+    tiramisu_recipe.add_tool(kit.Tool.PAN)
+    tiramisu_recipe.add_step("Add ingredients to bowl")
+    tiramisu_recipe.add_step("Mix until it looks ready")
+    tiramisu_recipe.add_step("don't cook it")
 
-    inventory = kit.Inventory("The Pit")
-    recipe = kit.Recipe("recipe")
-    print(items[0].mass.u)
+    book.add_recipe(pancake_recipe)
+    book.add_recipe(tiramisu_recipe)
 
-    # recipe.add_ingredient_by_mass("/bread", Quantity(5, "g"))
-    # recipe.add_ingredient_by_quantity("/egg", 12)
+    # pprint(book.recipes)
 
+    book.save()
 
-    # inventory = kit.Inventory.load("./inventories/The Pit.csv")
+    book2 = kit.RecipeBook.load(f"{os.getcwd()}/recipe_books/The Pit.yaml")
 
-    # inventory.add_item(item)
-    # inventory.add_items(items)
+    # print(book2.recipes)
 
-    # print(inventory.foods)
+    result = book2.recipes_by_name("Pancake")
 
+    print(result[0])
 
+    result = book2.recipes_by_name("Tiramisu")
 
+    print(result[0])
 
-    # inventory.save()
-    # inventory_b = kit.Inventory.load("./inventories/The Pit.csv")
-    # inventory_b.save()
-    # inventory_c = kit.Inventory.load("./inventories/The Pit.csv")
-
-    # dairy_rows = inventory_c.foods_by_type(kit.Food.Dairy.BASE)
-    # milk_rows = inventory_c.foods_by_type("Milk")
     
-    # for row in dairy_rows:
-    #     print(row)
 
-    # print(kit.Food.Dairy.Cheese.CHEESE_STICK)
-    # print(kit.foods())
+    # with 
+    # yaml.safe_dump(y, "")
 
     
 

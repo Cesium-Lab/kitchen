@@ -29,9 +29,9 @@ if __name__ == "__main__":
     book.add_recipe(pancake_recipe)
     book.add_recipe(tiramisu_recipe)
 
-    book.save(f"{sys.path[0]}/book.yaml")
+    book.save(f"{sys.path[0]}/book.json")
 
-    book2 = kit.RecipeBook.load(f"{sys.path[0]}/book.yaml")
+    book2 = kit.RecipeBook.load(f"{sys.path[0]}/book.json")
 
     result = book2.recipes_by_name("Pancake")
 

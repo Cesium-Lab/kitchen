@@ -1,0 +1,12 @@
+# To-Do
+- [ ] Fix JSON issue for recipes
+  - [ ] src
+  - [ ] pytest
+- [ ] JSON inventories
+  - [ ] src
+  - [ ] pytest
+- [ ] delete/consume functionality
+- [ ] API v1 outline
+  - [ ] utilize all HTTP verbs
+  - [ ] add/consume functionality for single user
+  - [ ] must verify with password (simple authentication)

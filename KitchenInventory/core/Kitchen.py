@@ -5,6 +5,7 @@ from .Items import Item, CountableItem
 from .Recipe import Recipe
 import logging
 import yaml
+import json
 from pprint import pprint
 logger = logging.getLogger(__name__)
 
@@ -144,14 +145,13 @@ class RecipeBook:
             ingredients = []
             for i in recipe.ingredients:
                 if type(i[1]) is Quantity:
-                    row = [i[0], i[1].m, str(i[1].u)]
+                    row = [f"{i[1].m} {i[1].u}"]
                     if len(i) == 3:
-                        row += [i[2].m, str(i[2].u)]
+                        row += [f"{i[2].m} {i[2].u}"]
                 else:
-                    row = [i[0], i[1]]
-                ingredients.append(row)
+                    row = [i[1]]
+                ingredients.append({i[0]: row})
             recipe_dict["ingredients"] = ingredients
-
             
         self.recipes.append(recipe_dict)
 
@@ -169,17 +169,23 @@ class RecipeBook:
 
         recipe = Recipe(name)
         
-        if value.get("ingredients") is not None:
+        if value.get("ingredients") is not None: # THIS IS FUCKING BROKEN NOW
             for i in value["ingredients"]:
-                match len(i):
-                    case 2:
+                i: dict
+                for name, amounts in i.items():
+                    if " " not in amounts[0]: # singular item
                         row = i
-                    case 3:
-                        row = [i[0], Quantity(i[1], i[2])]
-                    case 5:
-                        row = [i[0], Quantity(i[1], i[2]), Quantity(i[3], i[4])]
-                    case _:
-                        raise ValueError(f"Ingredient '{i}' invalid length of '{len(i)}'")
+                        break
+                    breakpoint()
+                    match len(amounts):
+                        case 1:
+                            row = i
+                        case 2:
+                            row = [name, Quantity(*amounts)]
+                        case 5:
+                            row = [name, Quantity(i[1], i[2]), Quantity(i[3], i[4])]
+                        case _:
+                            raise ValueError(f"Ingredient '{i}' invalid length of '{len(i)}'")
 
                 recipe.ingredients.append(row)
 
@@ -204,10 +210,10 @@ class RecipeBook:
 
     def save(self, filename: str = None):
         if filename is None:
-            filename = f"./recipe_books/{self.name}.yaml"
+            filename = f"./recipe_books/{self.name}.json"
         
         with open(filename, 'w') as f:
-            yaml.safe_dump(self.recipes, f)
+            json.dump(self.recipes, f, indent=2)
         logger.info(f"Saved {len(self.recipes)} recipes into '{filename}': {self}")
 
     
