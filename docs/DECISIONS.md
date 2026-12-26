@@ -402,7 +402,9 @@ The owner chose all four recommended options:
     links to the receipt and the shopping item.
   - **Free-text items:** these get resolved at checkout by choosing a product (or
     creating one first in the UI). An item whose amount doesn't fit the chosen product's
-    unit is rejected until the item is edited.
+    unit is rejected until the item is edited, or unless the line is marked done
+    (`mark_complete`). Marking it done links the product, checks the item off and drops
+    the amount that can't be compared.
   - **Progress:**
     - Measured stock adds to `purchased_quantity`, capped at the target (spec §4.2).
       Over-buying stocks everything and marks the item bought.
@@ -430,3 +432,20 @@ The owner chose all four recommended options:
   has a threshold or open list amounts, because those are stored in the old unit.
 - **Ticking feels instant:** the UI updates the list cache optimistically, then rolls
   back on error and refetches either way.
+
+## D41. Shopping trips with receipt photos (owner request, 2026-12-26; planned for Checkpoint 6)
+
+The owner wants shopping trips to be a real feature with a receipt image. It's planned
+for Checkpoint 6, next to spending, and isn't built yet. Planned shape:
+
+- **Trips:** each checkout already creates one (`purchase_receipts`). Add a trips page
+  and a trip detail: store, date, items, recorded total and how many lines are priced.
+  The store and date stay editable afterwards.
+- **Receipt photos:** one or more images per trip, added at checkout or later, with view
+  and remove. They reuse the food-find image pipeline: re-encoded to JPEG, metadata
+  such as GPS stripped, size limits.
+- **Default visibility: household members only.** Unlike food-find photos (D37),
+  receipts can show card digits, store locations and spending. The owner can change
+  this.
+- **No reading of receipts.** The spec rules out OCR; prices stay typed in at checkout.
+  Reading receipts automatically would belong with the later AI work (§16.1).

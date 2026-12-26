@@ -835,7 +835,7 @@ Each checkpoint ends with runnable application, schema revision, relevant tests,
 | 3 — Scanning & quick capture | Dashboard, barcode adapter/cache/manual fallback (online lookup built and mock-tested but **off by default**); batch scanning sessions with end-of-batch review; saved barcode matches with "enter a name" fallback; leftovers quick add with in-app reminders and Home badge; campus food finds (§3.6) | A11, A28, A29 (name fallback), A31, A32, inventory parts of A19; document camera limitations. PWA install (manifest, icons, service worker, A20) moved to Checkpoint 8 by owner 2026-12-26: functionality first, UI and phone app last |
 | 4 — Shopping | Thresholds, shopping items, suggestions, atomic checkout + purchase history | A13, A14, shopping UI e2e |
 | 5 — Recipes & discovery | CRUD, ingredient matching/serving scaling, preview/cook transactions; pre-cook "check the amounts that matter" and post-cook quick review; feasibility tiers, "Make something now" / "Use something up" home menus, unlock suggestions, starter collection (§3.5) | A15, A16, A27 (recipe parts), A30, recipe UI e2e |
-| 6 — Analytics | Spending and coverage, waste/consumption by unit, date filters and empty states | A17; test cost/moves and incomplete data |
+| 6 — Analytics | Spending and coverage, waste/consumption by unit, date filters and empty states; shopping trips as a feature with receipt photos (owner request 2026-12-26, D41) | A17; test cost/moves and incomplete data; trip/receipt-photo tests incl. cross-household isolation |
 | 7 — Platform & production | Toolbar/catalog adapter, optional OIDC, prod compose, reverse proxy template, Heart registration example, secrets | A18 remaining, A21, A23 |
 | 8 — Release readiness | PWA install: manifest, icons, service worker, offline state (A20; moved here by owner 2026-12-26); UI polish pass; bundled ~200 common-items list and its picker in the unknown-barcode fallback (deferred here by owner, 2026-12-26); backup/restore, final E2E, upgrade test, runbooks, device checklist, bug fixes | A01–A24 and A26–A32 automated as applicable, A25 physical/manual result or explicit pending |
 
@@ -936,7 +936,7 @@ Implementation defaults chosen where the ideas left room. The owner may change a
 | Batch-scan duplicate handling | ~2 s cooldown per code, then rescans increment the count | Always ask "add another?" |
 | Common items | ~200 bundled, original, read-only list shipped as seed data, **built last (Checkpoint 8)**; until then the fallback is "enter a name" | User-maintained only |
 
-**Owner decisions recorded 2026-12-26:** functionality first; UI polish and the installable phone app (PWA, A20) come last, in Checkpoint 8. Online barcode lookup (Open Food Facts) is off by default until a contact for its User-Agent is chosen; the common-items list is deferred to Checkpoint 8; leftover reminders also badge the Home nav item.
+**Owner decisions recorded 2026-12-26:** functionality first; UI polish and the installable phone app (PWA, A20) come last, in Checkpoint 8. Online barcode lookup (Open Food Facts) is off by default until a contact for its User-Agent is chosen; the common-items list is deferred to Checkpoint 8; leftover reminders also badge the Home nav item. Shopping trips become their own feature with receipt photos, in Checkpoint 6 (D41).
 
 **Open decisions for the owner** (from `MORE_IDEAS.md`):
 

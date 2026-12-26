@@ -86,6 +86,9 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 
 - [ ] Spending + price coverage
 - [ ] Waste / consumption by unit, date filters, empty states
+- [ ] **Shopping trips as their own feature** (owner request, D41): a trips page and a trip detail (store, date, items, recorded total, priced coverage)
+- [ ] Edit a trip's store and date afterwards
+- [ ] Receipt photos on a trip (add at checkout or later; view, remove), stored like food-find photos (re-encoded, metadata stripped). No reading of receipts: prices stay typed in
 - **Gate:** [ ] A17 · [ ] cost/move and incomplete-data tests
 
 ## [ ] 7: Platform & production

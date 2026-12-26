@@ -714,12 +714,17 @@ def _checkout_stocked(
     product = require_usable(db, Product, hid, product_id, f"lines[{index}].product_id")
     assert isinstance(product, Product)
     if item.target_quantity is not None and item.unit != product.base_unit:
-        raise _line_error(
-            f"The list amount is in {item.unit}, but {product.name} is tracked in "
-            f"{product.base_unit}. Edit the item's amount first.",
-            index,
-            "product_id",
-        )
+        if item.product_id is None and line.mark_complete:
+            # Explicit resolve: a free-text note's amount can't be compared with this
+            # product, so check the item off and drop the incomparable amount.
+            item.target_quantity = item.unit = item.display_unit = None
+        else:
+            raise _line_error(
+                f"The list amount is in {item.unit}, but {product.name} is tracked in "
+                f"{product.base_unit}. Edit the item's amount first, or mark it done.",
+                index,
+                "product_id",
+            )
     if item.product_id is None:
         item.product_id = product.id  # resolve the free-text item
 

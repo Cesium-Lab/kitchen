@@ -743,13 +743,13 @@
           "merchant": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "maxLength": 120,
             "title": "Merchant"
           },
           "purchased_at": {

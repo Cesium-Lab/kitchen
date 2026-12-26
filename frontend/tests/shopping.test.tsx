@@ -321,6 +321,41 @@ describe("checkout", () => {
     });
   });
 
+  it("asks to mark a free-text item done when its amount can't match the product", async () => {
+    const paper = item({
+      id: "item-paper",
+      label: "paper",
+      status: "checked",
+      target: amount("5000.000000", "g", "5", "kg"),
+      remaining: amount("5000.000000", "g", "5", "kg"),
+    });
+    const { calls } = fakeApi(
+      shopRoutes([paper], {
+        "POST /api/v1/households/:hid/shopping-lists/:lid/checkout": () =>
+          json(200, { receipt_id: "r1", batches: [], event_ids: [], items: [] }),
+      }),
+    );
+    renderApp(`/shopping/checkout?list=${LIST_ID}`);
+    await userEvent.selectOptions(await screen.findByLabelText("Stock it as"), "Milk");
+    expect(
+      screen.getByText(/can't be compared with how this product is tracked/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("I don't know how much"));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm 1 item" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Tick “Done with this item”/);
+    expect(by(calls, "POST", "/checkout")).toHaveLength(0);
+
+    await userEvent.click(screen.getByLabelText("Done with this item, even if I bought less"));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm 1 item" }));
+    await waitFor(() => {
+      expect(by(calls, "POST", "/checkout")).toHaveLength(1);
+    });
+    expect(by(calls, "POST", "/checkout")[0]?.body).toMatchObject({
+      merchant: null,
+      lines: [{ product_id: MILK.id, quantity_mode: "unknown", mark_complete: true }],
+    });
+  });
+
   it("can leave an item for later", async () => {
     const eggs = { ...EGG_ITEM, status: "checked" as const };
     fakeApi(shopRoutes([eggs]));

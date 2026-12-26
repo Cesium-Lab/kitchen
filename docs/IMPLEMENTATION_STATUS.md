@@ -39,8 +39,8 @@
 | --- | --- |
 | `make verify` | **pass** |
 | ↳ ruff, ruff format --check, `mypy --strict app tests` | pass |
-| ↳ `pytest --cov=app` (PostgreSQL 17.12) | **411 passed**, 0 skipped; line coverage 96%; `services/shopping.py` 96%, `api/v1/shopping.py` 100% |
-| ↳ eslint, tsc, prettier, `vitest run` | pass; **101 passed** (10 files) |
+| ↳ `pytest --cov=app` (PostgreSQL 17.12) | **415 passed**, 0 skipped; line coverage 96%; `services/shopping.py` 96%, `api/v1/shopping.py` 100% |
+| ↳ eslint, tsc, prettier, `vitest run` | pass; **102 passed** (10 files) |
 | ↳ `make check-api-drift` | pass |
 | `make test-e2e` | **18 passed** (9 specs × Chromium desktop + WebKit iPhone 13 at 375×812) |
 | `alembic check` after 0006; stepwise downgrade/upgrade round trip (test_migrations) | no drift; round trip ok |
@@ -60,6 +60,13 @@
 - `Result.tuples()` is deprecated in SQLAlchemy 2.1 too (like `Row.tuple()`), so rows
   are unpacked directly. `dict(result)` treated a `Result` as a mapping, so those calls
   now use `.all()`.
+- **Found by the owner:** checkout with an empty store returned 500. The optional store
+  field put a length check on `null`. Fixed in the schema, with tests for null, empty
+  and blank stores.
+- **Found by the owner:** a free-text item whose list amount doesn't match the chosen
+  product (5 kg of "paper" stocked as Soy sauce, tracked by volume) was refused with no
+  explanation on screen. The review now warns, and ticking "Done with this item" checks
+  it off and drops the incomparable amount (D40).
 - Ticking waited for the server before the checkbox changed, which felt slow, and
   Playwright saw no change. It's now optimistic, with rollback.
 

@@ -27,9 +27,8 @@ BaseUnit = Literal["each", "g", "ml"]
 ItemStatus = Literal["open", "checked", "purchased"]
 StockConfidence = Literal["complete", "incomplete"]
 Merchant = Annotated[
-    str | None,
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None,
     BeforeValidator(blank_to_none),
-    StringConstraints(strip_whitespace=True, max_length=120),
 ]
 Currency = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
 

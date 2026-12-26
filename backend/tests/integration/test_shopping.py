@@ -488,6 +488,28 @@ def test_item_amount_incompatible_with_product_must_be_resolved(s: Shop) -> None
     assert "Edit the item's amount" in response.json()["error"]["message"]
 
 
+def test_incompatible_free_text_amount_resolved_by_marking_done(s: Shop) -> None:
+    item = s.add(label="paper", quantity="5", unit="kg")
+    response = s.checkout(
+        [s.line(item, product_id=s.milk, quantity_mode="unknown", mark_complete=True)],
+        merchant=None,
+    )
+    assert response.status_code == 200, response.text
+    [done] = response.json()["items"]
+    assert done["status"] == "purchased"
+    assert done["product_id"] == s.milk
+    assert done["target"] is None
+
+
+@pytest.mark.parametrize("merchant", [None, "", "   "])
+def test_checkout_without_a_store(s: Shop, merchant: str | None) -> None:
+    item = s.add(product_id=s.eggs)
+    response = s.checkout([s.line(item, quantity="12", unit="each")], merchant=merchant)
+    assert response.status_code == 200, response.text
+    [trip] = s.api.get(f"{s.base}/purchases").json()["items"]
+    assert trip["merchant"] is None
+
+
 def test_linked_item_cannot_switch_product_at_checkout(s: Shop) -> None:
     item = s.add(product_id=s.eggs)
     response = s.checkout([s.line(item, product_id=s.milk, quantity="1", unit="l")])

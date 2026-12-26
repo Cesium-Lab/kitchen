@@ -59,8 +59,18 @@ function baseUnitOf(draft: Draft, products: Product[]): BaseUnit {
 
 const PRICE = /^\d{1,12}(\.\d{1,2})?$/;
 
-function problemWith(draft: Draft): string | null {
+/** A free-text item's list amount that can't be compared with the chosen product
+ * (e.g. 5 kg on the list, stocked as a product tracked by volume). */
+function amountMismatch(item: ShoppingItem, draft: Draft, products: Product[]): boolean {
+  if (item.product_id || !item.target) return false;
+  if (draft.choice === "" || draft.choice === NO_STOCK) return false;
+  return baseUnitOf(draft, products) !== item.target.unit;
+}
+
+function problemWith(item: ShoppingItem, draft: Draft, products: Product[]): string | null {
   if (draft.choice === "") return "Choose a product, create one, or mark it as not stocked.";
+  if (amountMismatch(item, draft, products) && !draft.complete)
+    return "The list amount can't be compared with this product. Tick “Done with this item” to check it off.";
   if (draft.price && !PRICE.test(draft.price.trim())) return "Enter the price like 4.99.";
   if (draft.choice === NO_STOCK) return null;
   if (!draft.location) return "Choose where it's stored.";
@@ -276,6 +286,12 @@ function LineCard({
             />
           </label>
         ) : null}
+        {amountMismatch(item, draft, products) ? (
+          <p className="text-sm text-warning">
+            The list says {amount}, which can't be compared with how this product is tracked. Tick
+            “Done with this item” to check it off anyway.
+          </p>
+        ) : null}
         {item.target && stocking ? (
           <label className="flex min-h-11 items-center gap-2">
             <input
@@ -406,7 +422,7 @@ function CheckoutForm({
     event.preventDefault();
     const found: Record<string, string> = {};
     for (const item of included) {
-      const problem = problemWith(drafts[item.id] as Draft);
+      const problem = problemWith(item, drafts[item.id] as Draft, products);
       if (problem) found[item.id] = problem;
     }
     setProblems(found);
