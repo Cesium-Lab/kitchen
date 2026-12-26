@@ -224,7 +224,9 @@ function RecipeForm({ recipe }: { recipe: Recipe | undefined }): ReactElement {
     event.preventDefault();
     const filled = rows.filter((r) => r.label.trim());
     const badAmount = filled.find(
-      (r) => (r.quantity.trim() !== "") !== (r.unit !== "") || (r.quantity && !isValidQuantity(r.quantity)),
+      (r) =>
+        (r.quantity.trim() !== "") !== (r.unit !== "") ||
+        (r.quantity && !isValidQuantity(r.quantity)),
     );
     const tagList = tags
       .split(",")

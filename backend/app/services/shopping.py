@@ -726,7 +726,8 @@ def _checkout_stocked(
                 index,
                 "product_id",
             )
-    if item.product_id is None:
+    resolving = item.product_id is None
+    if resolving:
         item.product_id = product.id  # resolve the free-text item
 
     request = StockInRequest(
@@ -761,8 +762,27 @@ def _checkout_stocked(
     item.purchased_quantity = progress
     if progress >= item.target_quantity or line.mark_complete:
         _mark_purchased(item, occurred)
-    else:
-        item.status = "open"  # partial purchase: the remainder stays on the list
+        return
+    item.status = "open"  # partial purchase: the remainder stays on the list
+    if resolving:
+        # The item stays on the list linked to this product: keep one item per product.
+        other = db.scalar(
+            select(ShoppingItem.id).where(
+                ShoppingItem.household_id == hid,
+                ShoppingItem.list_id == item.list_id,
+                ShoppingItem.product_id == product.id,
+                ShoppingItem.status.in_(ACTIVE_ITEM_STATUSES),
+                ShoppingItem.id != item.id,
+            )
+        )
+        if other is not None:
+            raise ApiError(
+                409,
+                ErrorCode.ALREADY_EXISTS,
+                f"{product.name} is already on this list. Mark this item done, or remove "
+                "the other one first.",
+                {"field": f"lines[{index}].product_id", "item_id": str(other)},
+            )
 
 
 # ---- purchase history --------------------------------------------------------------------

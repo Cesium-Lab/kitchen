@@ -1,5 +1,5 @@
 import { useState, type ReactElement, type SubmitEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
@@ -21,7 +21,10 @@ export function LeftoverPage(): ReactElement {
   const locations = useLocations(householdId);
   const reminders = useReminders(householdId);
   const add = useAddLeftover(householdId);
-  const [name, setName] = useState("");
+  const [params] = useSearchParams();
+  // From the post-cook review: the recipe title and the cook it came from (spec §3.6).
+  const cookId = params.get("cook");
+  const [name, setName] = useState(params.get("name") ?? "");
   const [measured, setMeasured] = useState(false);
   const [amount, setAmount] = useState("");
   const [unit, setUnit] = useState<InputUnit>("g");
@@ -58,6 +61,7 @@ export function LeftoverPage(): ReactElement {
         location_id: location,
         expires_on: useBy || null,
         remind_on: remindOn(),
+        ...(cookId ? { recipe_cook_id: cookId } : {}),
         ...(measured
           ? { quantity_mode: "measured", quantity: amount.trim(), unit }
           : { quantity_mode: "unknown" }),

@@ -22,20 +22,20 @@ export type ThresholdSet = Schemas["ThresholdSet"];
 
 /** Under the inventory prefix: any stock change can change low stock and suggestions,
  * and every shopping change refreshes inventory (checkout stocks packages). */
-const keys = {
+export const shoppingKeys = {
   all: (hid: string) => ["households", hid, "inventory-data", "shopping"] as const,
-  lists: (hid: string) => [...keys.all(hid), "lists"] as const,
-  list: (hid: string, id: string) => [...keys.all(hid), "list", id] as const,
-  suggestions: (hid: string, id: string) => [...keys.all(hid), "suggestions", id] as const,
-  purchases: (hid: string) => [...keys.all(hid), "purchases"] as const,
+  lists: (hid: string) => [...shoppingKeys.all(hid), "lists"] as const,
+  list: (hid: string, id: string) => [...shoppingKeys.all(hid), "list", id] as const,
+  suggestions: (hid: string, id: string) => [...shoppingKeys.all(hid), "suggestions", id] as const,
+  purchases: (hid: string) => [...shoppingKeys.all(hid), "purchases"] as const,
   threshold: (hid: string, productId: string) =>
-    [...keys.all(hid), "threshold", productId] as const,
-  thresholds: (hid: string) => [...keys.all(hid), "thresholds"] as const,
+    [...shoppingKeys.all(hid), "threshold", productId] as const,
+  thresholds: (hid: string) => [...shoppingKeys.all(hid), "thresholds"] as const,
 };
 
 export function useShoppingLists(hid: string) {
   return useQuery({
-    queryKey: keys.lists(hid),
+    queryKey: shoppingKeys.lists(hid),
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/households/{household_id}/shopping-lists", {
@@ -67,7 +67,7 @@ export function useCreateList(hid: string) {
 
 export function useShoppingList(hid: string, listId: string | null) {
   return useQuery({
-    queryKey: keys.list(hid, listId ?? ""),
+    queryKey: shoppingKeys.list(hid, listId ?? ""),
     enabled: Boolean(listId),
     queryFn: async () =>
       unwrap(
@@ -80,7 +80,7 @@ export function useShoppingList(hid: string, listId: string | null) {
 
 export function useSuggestions(hid: string, listId: string | null) {
   return useQuery({
-    queryKey: keys.suggestions(hid, listId ?? ""),
+    queryKey: shoppingKeys.suggestions(hid, listId ?? ""),
     enabled: Boolean(listId),
     queryFn: async () =>
       unwrap(
@@ -124,24 +124,6 @@ export function useUpdateItem(hid: string) {
           },
         ),
       ),
-    // Ticking moves the row at once; a failure restores the previous list.
-    onMutate: async ({ item, body }) => {
-      if (body.checked === undefined || body.checked === null) return undefined;
-      const key = keys.list(hid, item.list_id);
-      await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<ShoppingList>(key);
-      const status: ShoppingItem["status"] = body.checked ? "checked" : "open";
-      if (previous) {
-        client.setQueryData<ShoppingList>(key, {
-          ...previous,
-          items: previous.items.map((i) => (i.id === item.id ? { ...i, status } : i)),
-        });
-      }
-      return { key, previous };
-    },
-    onError: (_error, _vars, context) => {
-      if (context?.previous) client.setQueryData(context.key, context.previous);
-    },
     // Refresh even on failure: a stale version means someone else changed the list.
     onSettled: () => refreshInventory(client, hid),
   });
@@ -180,7 +162,7 @@ export function useCheckout(hid: string) {
 
 export function usePurchases(hid: string) {
   return useQuery({
-    queryKey: keys.purchases(hid),
+    queryKey: shoppingKeys.purchases(hid),
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/households/{household_id}/purchases", {
@@ -192,7 +174,7 @@ export function usePurchases(hid: string) {
 
 export function useThreshold(hid: string, productId: string) {
   return useQuery({
-    queryKey: keys.threshold(hid, productId),
+    queryKey: shoppingKeys.threshold(hid, productId),
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/households/{household_id}/products/{product_id}/threshold", {
@@ -204,7 +186,7 @@ export function useThreshold(hid: string, productId: string) {
 
 export function useThresholds(hid: string) {
   return useQuery({
-    queryKey: keys.thresholds(hid),
+    queryKey: shoppingKeys.thresholds(hid),
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/households/{household_id}/thresholds", {

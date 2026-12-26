@@ -1,5 +1,5 @@
 import { useState, type ReactElement, type SubmitEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
@@ -22,6 +22,7 @@ import {
   type ShoppingItem,
 } from "./api";
 import { LowStockRow } from "./LowStockRow";
+import { useDeferredTicks } from "./useDeferredTicks";
 
 const DAY = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
@@ -309,17 +310,20 @@ function ItemRow({
   householdId,
   item,
   products,
+  checked,
+  onToggle,
 }: {
   householdId: string;
   item: ShoppingItem;
   products: Product[];
+  checked: boolean;
+  onToggle: (checked: boolean) => void;
 }): ReactElement {
   const update = useUpdateItem(householdId);
   const remove = useRemoveItem(householdId);
   const [editing, setEditing] = useState(false);
   const product = products.find((p) => p.id === item.product_id) ?? null;
   const amount = itemAmountText(item, product?.package_label);
-  const checked = item.status === "checked";
   return (
     <li className="border-b border-border py-2 last:border-b-0">
       <div className="flex flex-wrap items-center gap-2">
@@ -327,9 +331,8 @@ function ItemRow({
           <input
             type="checkbox"
             checked={checked}
-            disabled={update.isPending}
             onChange={(e) => {
-              update.mutate({ item, body: { checked: e.target.checked } });
+              onToggle(e.target.checked);
             }}
             className="size-5 accent-[var(--cs-accent)]"
           />
@@ -478,14 +481,29 @@ export function ShoppingPage(): ReactElement {
   const requested = params.get("list");
   const listId = lists.data?.find((l) => l.id === requested)?.id ?? lists.data?.[0]?.id ?? null;
   const list = useShoppingList(householdId, listId);
+  const ticks = useDeferredTicks(householdId, listId);
+  const navigate = useNavigate();
+  const [leaving, setLeaving] = useState(false);
   const done = params.get("done");
 
   if (lists.isPending) return <p role="status">Loading…</p>;
   if (lists.isError) return <ErrorText error={lists.error} />;
 
   const items = list.data?.items ?? [];
-  const toBuy = items.filter((i) => i.status === "open");
-  const inCart = items.filter((i) => i.status === "checked");
+  const toBuy = items.filter((i) => ticks.statusOf(i) === "open");
+  const inCart = items.filter((i) => ticks.statusOf(i) === "checked");
+  const row = (item: ShoppingItem): ReactElement => (
+    <ItemRow
+      key={`${item.id}:${String(item.version)}`}
+      householdId={householdId}
+      item={item}
+      products={products.data ?? []}
+      checked={ticks.statusOf(item) === "checked"}
+      onToggle={(checked) => {
+        ticks.toggle(item, checked);
+      }}
+    />
+  );
 
   return (
     <>
@@ -525,41 +543,29 @@ export function ShoppingPage(): ReactElement {
               description="Tick items as they go in the cart. Ticking doesn't add stock; check out when you're done."
             >
               {list.isPending ? <p role="status">Loading…</p> : null}
-              <ErrorText error={list.error} />
+              <ErrorText error={list.error ?? ticks.error} />
               {list.data && items.length === 0 ? (
                 <p className="text-text-muted">Nothing on the list.</p>
               ) : null}
-              {toBuy.length ? (
-                <ul aria-label="To buy">
-                  {toBuy.map((item) => (
-                    <ItemRow
-                      key={`${item.id}:${String(item.version)}`}
-                      householdId={householdId}
-                      item={item}
-                      products={products.data ?? []}
-                    />
-                  ))}
-                </ul>
-              ) : null}
+              {toBuy.length ? <ul aria-label="To buy">{toBuy.map(row)}</ul> : null}
               {inCart.length ? (
                 <>
                   <h3 className="mt-4 font-semibold">In the cart</h3>
-                  <ul aria-label="In the cart">
-                    {inCart.map((item) => (
-                      <ItemRow
-                        key={`${item.id}:${String(item.version)}`}
-                        householdId={householdId}
-                        item={item}
-                        products={products.data ?? []}
-                      />
-                    ))}
-                  </ul>
-                  <Link
-                    to={`/shopping/checkout?list=${listId}`}
-                    className={`${primaryButton} mt-3 inline-flex items-center`}
+                  <ul aria-label="In the cart">{inCart.map(row)}</ul>
+                  <button
+                    type="button"
+                    disabled={leaving}
+                    onClick={() => {
+                      setLeaving(true);
+                      // Send pending ticks first so the review shows every ticked item.
+                      void ticks.flush().finally(() => {
+                        void navigate(`/shopping/checkout?list=${listId}`);
+                      });
+                    }}
+                    className={`${primaryButton} mt-3`}
                   >
                     Check out {inCart.length} item{inCart.length === 1 ? "" : "s"}
-                  </Link>
+                  </button>
                 </>
               ) : null}
             </Section>

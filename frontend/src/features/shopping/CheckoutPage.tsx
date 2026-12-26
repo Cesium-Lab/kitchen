@@ -416,13 +416,22 @@ function CheckoutForm({
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  const included = items.filter((i) => drafts[i.id] && !drafts[i.id]?.skip);
+  // Items ticked elsewhere can appear while this page is open (the list refetches):
+  // they get a fresh draft instead of crashing the page.
+  const draftFor = (item: ShoppingItem): Draft =>
+    drafts[item.id] ??
+    initialDraft(
+      item,
+      products.find((p) => p.id === item.product_id),
+      fallbackLocation,
+    );
+  const included = items.filter((i) => !draftFor(i).skip);
 
   const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
     const found: Record<string, string> = {};
     for (const item of included) {
-      const problem = problemWith(item, drafts[item.id] as Draft, products);
+      const problem = problemWith(item, draftFor(item), products);
       if (problem) found[item.id] = problem;
     }
     setProblems(found);
@@ -432,7 +441,7 @@ function CheckoutForm({
       // Create new products first; remember them so a retry doesn't create them again.
       const resolved: Record<string, string> = {};
       for (const item of included) {
-        const draft = drafts[item.id] as Draft;
+        const draft = draftFor(item);
         if (draft.choice !== NEW_PRODUCT) continue;
         const created = await createProduct.mutateAsync({
           name: item.label,
@@ -443,7 +452,7 @@ function CheckoutForm({
         setDrafts((d) => ({ ...d, [item.id]: { ...draft, choice: created.id } }));
       }
       const lines = included.map((item) => {
-        const draft = drafts[item.id] as Draft;
+        const draft = draftFor(item);
         const productId = resolved[item.id] ?? (draft.choice || null);
         const base = draft.choice === NEW_PRODUCT ? draft.newBase : baseUnitOf(draft, products);
         return toLine(item, draft, productId, base);
@@ -517,7 +526,7 @@ function CheckoutForm({
             <LineCard
               key={item.id}
               item={item}
-              draft={drafts[item.id] as Draft}
+              draft={draftFor(item)}
               products={products}
               locations={locations}
               problem={problems[item.id] ?? null}

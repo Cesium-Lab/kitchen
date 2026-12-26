@@ -47,7 +47,13 @@ test("low-stock alert, suggestion, tick, checkout into inventory", async ({ page
   await expect(toBuy.getByRole("listitem").filter({ hasText: foil })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  // Tick both into the cart. Ticking alone doesn't add stock.
+  // Tick both into the cart. Ticking alone doesn't add stock. Ticks are sent once the
+  // box has stayed unchanged for a second; count the saves before reloading the page.
+  let tickSaves = 0;
+  page.on("response", (r) => {
+    if (r.request().method() === "PATCH" && /\/shopping-lists\/[^/]+\/items\//.test(r.url()))
+      tickSaves += 1;
+  });
   await toBuy.getByRole("checkbox", { name: new RegExp(eggs) }).click();
   const cart = page.getByRole("list", { name: "In the cart" });
   await expect(cart.getByRole("listitem").filter({ hasText: eggs })).toBeVisible();
@@ -56,6 +62,7 @@ test("low-stock alert, suggestion, tick, checkout into inventory", async ({ page
     .getByRole("checkbox", { name: new RegExp(foil) })
     .click();
   await expect(cart.getByRole("listitem")).toHaveCount(2);
+  await expect.poll(() => tickSaves, { timeout: 5000 }).toBe(2);
   await page.goto("/");
   await expect(
     page.getByRole("list", { name: "Running low" }).getByRole("listitem").filter({ hasText: eggs }),

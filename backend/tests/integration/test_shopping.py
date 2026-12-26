@@ -510,6 +510,21 @@ def test_checkout_without_a_store(s: Shop, merchant: str | None) -> None:
     assert trip["merchant"] is None
 
 
+def test_resolving_free_text_never_duplicates_a_listed_product(s: Shop, db: Session) -> None:
+    listed = s.add(product_id=s.milk, quantity="1", unit="l")
+    note = s.add(label="more milk", quantity="2", unit="l")
+    partial = s.checkout([s.line(note, product_id=s.milk, quantity="1", unit="l")])
+    assert partial.status_code == 409, partial.text
+    assert partial.json()["error"]["code"] == "ALREADY_EXISTS"
+    assert partial.json()["error"]["details"]["item_id"] == listed["id"]
+    assert count(db, InventoryBatch) == 0  # rolled back
+    # Buying all of it (or marking it done) leaves no duplicate behind, so it's fine.
+    full = s.checkout([s.line(note, product_id=s.milk, quantity="2", unit="l")])
+    assert full.status_code == 200, full.text
+    open_items = [i for i in s.detail()["items"] if i["product_id"] == s.milk]
+    assert [i["id"] for i in open_items] == [listed["id"]]
+
+
 def test_linked_item_cannot_switch_product_at_checkout(s: Shop) -> None:
     item = s.add(product_id=s.eggs)
     response = s.checkout([s.line(item, product_id=s.milk, quantity="1", unit="l")])

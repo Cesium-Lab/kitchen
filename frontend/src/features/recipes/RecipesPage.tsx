@@ -69,7 +69,9 @@ export function RecipesPage(): ReactElement {
           <ErrorText error={mine.error} />
           {mine.data?.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-surface p-6 text-text-muted">
-              {search ? "No recipes match." : "No recipes yet. Write one, or copy a starter recipe."}
+              {search
+                ? "No recipes match."
+                : "No recipes yet. Write one, or copy a starter recipe."}
             </p>
           ) : null}
           <ul aria-label="My recipes" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">

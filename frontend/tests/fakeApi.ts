@@ -101,6 +101,8 @@ export function signedInRoutes(me: MeResponse = OWNER_ME): Record<string, Handle
         low: false,
       }),
     "GET /api/v1/households/:hid/thresholds": () => json(200, { items: [] }),
+    "GET /api/v1/households/:hid/recipe-suggestions": () =>
+      json(200, { mode: "make_now", can_make_now: [], almost: [], ranked: [], unlocks: [] }),
   };
 }
 

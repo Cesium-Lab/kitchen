@@ -9,7 +9,15 @@ import {
   linePrefill,
   unitChoices,
 } from "../src/features/shopping/amounts";
-import { EMPTY_DASHBOARD, fakeApi, json, signedInRoutes, type Call, type Handler } from "./fakeApi";
+import {
+  apiError,
+  EMPTY_DASHBOARD,
+  fakeApi,
+  json,
+  signedInRoutes,
+  type Call,
+  type Handler,
+} from "./fakeApi";
 import { renderApp } from "./render";
 
 type Product = Schemas["ProductOut"];
@@ -170,14 +178,38 @@ describe("shopping page", () => {
     const list = await screen.findByRole("list", { name: "To buy" });
     expect(within(list).getByText(/2 cartons/)).toBeInTheDocument();
     await userEvent.click(within(list).getByRole("checkbox", { name: /Eggs/ }));
-    await waitFor(() => {
-      expect(by(calls, "PATCH", "/items/item-eggs")).toHaveLength(1);
-    });
+    // Shown at once, sent only after the box has stayed unchanged for a second.
+    expect(
+      within(screen.getByRole("list", { name: "In the cart" })).getByRole("checkbox", {
+        name: /Eggs/,
+      }),
+    ).toBeChecked();
+    expect(by(calls, "PATCH", "/items/item-eggs")).toHaveLength(0);
+    await waitFor(
+      () => {
+        expect(by(calls, "PATCH", "/items/item-eggs")).toHaveLength(1);
+      },
+      { timeout: 3000 },
+    );
     expect(by(calls, "PATCH", "/items/item-eggs")[0]?.body).toEqual({
       expected_version: 1,
       checked: true,
     });
     expect(calls.some((c) => c.path.endsWith("/batches"))).toBe(false);
+  });
+
+  it("a quick tick and untick never reaches the server", async () => {
+    const { calls } = fakeApi(shopRoutes([EGG_ITEM]));
+    renderApp("/shopping");
+    const toBuy = await screen.findByRole("list", { name: "To buy" });
+    await userEvent.click(within(toBuy).getByRole("checkbox", { name: /Eggs/ }));
+    const cart = screen.getByRole("list", { name: "In the cart" });
+    await userEvent.click(within(cart).getByRole("checkbox", { name: /Eggs/ }));
+    expect(
+      within(screen.getByRole("list", { name: "To buy" })).getByRole("checkbox", { name: /Eggs/ }),
+    ).not.toBeChecked();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(by(calls, "PATCH", "/items/item-eggs")).toHaveLength(0);
   });
 
   it("adds a free-text item with an amount", async () => {
@@ -354,6 +386,48 @@ describe("checkout", () => {
       merchant: null,
       lines: [{ product_id: MILK.id, quantity_mode: "unknown", mark_complete: true }],
     });
+  });
+
+  it("an item ticked elsewhere during review appears instead of crashing", async () => {
+    const paper = item({ id: "item-paper", label: "paper", status: "checked" });
+    const towels = item({ id: "item-towels", label: "Paper towels", status: "checked" });
+    let listCalls = 0;
+    const { calls } = fakeApi(
+      shopRoutes([], {
+        // First load: one ticked item. After the new product is created the list
+        // refetches, and meanwhile someone else ticked a second item.
+        "GET /api/v1/households/:hid/shopping-lists/:lid": () => {
+          listCalls += 1;
+          return json(200, {
+            id: LIST_ID,
+            name: "Shopping list",
+            status: "active",
+            items: listCalls === 1 ? [paper] : [paper, towels],
+            recently_purchased: [],
+            created_at: "2026-12-01T00:00:00Z",
+            updated_at: "2026-12-01T00:00:00Z",
+          });
+        },
+        "POST /api/v1/households/:hid/products": () =>
+          json(201, product({ id: "prod-paper", name: "paper", package_quantity: null })),
+        "POST /api/v1/households/:hid/shopping-lists/:lid/checkout": () =>
+          apiError(409, "STALE_ITEM_VERSION", "This item changed. Refresh and review."),
+      }),
+    );
+    renderApp(`/shopping/checkout?list=${LIST_ID}`);
+    await userEvent.selectOptions(
+      await screen.findByLabelText("Stock it as"),
+      "New product named “paper”",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Confirm 1 item" }));
+    // The refetched list brings the new item; it gets its own card.
+    expect(await screen.findByRole("region", { name: "Paper towels" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(by(calls, "POST", "/checkout")).toHaveLength(1);
+    });
+    // Only the item that was reviewed was sent.
+    const sent = by(calls, "POST", "/checkout")[0]?.body as { lines: unknown[] };
+    expect(sent.lines).toHaveLength(1);
   });
 
   it("can leave an item for later", async () => {

@@ -6,7 +6,7 @@ export function Section({
   children,
 }: {
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: ReactNode;
 }): ReactElement {
   const id = useId();

@@ -11,6 +11,7 @@ import { FindLine } from "../capture/FindLine";
 import { FindPhotos } from "../capture/FindPhotos";
 import { useConsume, useDiscard, useUpdateBatch } from "../inventory/api";
 import { EXPIRY_TONE, expiryLabel, formatQuantity } from "../inventory/format";
+import { MakeSomethingNow, UseSomethingUp } from "../recipes/HomeMenus";
 import { LowStockRow } from "../shopping/LowStockRow";
 import { SystemStatus } from "./SystemStatus";
 
@@ -104,6 +105,18 @@ export function DashboardPage(): ReactElement {
         <ErrorText error={dashboard.error} />
         {d ? (
           <>
+            <MakeSomethingNow householdId={householdId} />
+            <UseSomethingUp
+              householdId={householdId}
+              suggested={[
+                ...new Map(
+                  [
+                    ...d.reminders_due.map((r) => [r.product_id, r.product_name] as const),
+                    ...d.expiring_soon.map((e) => [e.product_id, e.product_name] as const),
+                  ].map(([id, name]) => [id, { id, name }]),
+                ).values(),
+              ]}
+            />
             {d.reminders_due_count > 0 ? (
               <Section title={`Leftover reminders (${String(d.reminders_due_count)})`}>
                 <ul aria-label="Leftover reminders">
