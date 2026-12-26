@@ -284,3 +284,57 @@ def test_parallel_checkouts_of_one_item_stock_once(setup: Setup, db: Session) ->
         )
         == ROUNDS
     )
+
+
+def test_parallel_cooks_never_overdraw(setup: Setup, db: Session) -> None:
+    """A16: two people cook the same recipe from one package at once."""
+    from app.models import RecipeCook
+
+    a, b = setup.apis
+    recipe = a.post(
+        f"{setup.base}/recipes",
+        {
+            "title": "Rice bowl",
+            "ingredients": [
+                {"label": "rice", "product_id": setup.product, "quantity": "800", "unit": "g"}
+            ],
+        },
+    ).json()
+    for _ in range(ROUNDS):
+        setup.stock("1000")
+        preview = a.post(f"{setup.base}/recipes/{recipe['id']}/preview", {"servings": "4"}).json()
+        allocations = [
+            {
+                "ingredient_id": ing["ingredient_id"],
+                "batch_id": al["batch_id"],
+                "quantity": al["quantity"],
+                "expected_version": al["expected_version"],
+            }
+            for ing in preview["ingredients"]
+            for al in ing["allocations"]
+        ]
+        body = {
+            "recipe_version": recipe["version"],
+            "servings": "4",
+            "mode": "complete",
+            "allocations": allocations,
+        }
+
+        def go(api: Api, body: dict[str, Any] = body) -> Response:
+            return api.post(
+                f"{setup.base}/recipes/{recipe['id']}/cook",
+                body,
+                headers={"Idempotency-Key": str(uuid.uuid4())},
+            )
+
+        results = run_parallel(partial(go, a), partial(go, b))
+        assert sorted(r.status_code for r in results) == [200, 409]
+        # Use up the rest so the next round starts clean.
+        batch_id = allocations[0]["batch_id"]
+        a.post(
+            f"{setup.base}/batches/{batch_id}/consume",
+            {"all_remaining": True, "expected_version": 2},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(RecipeCook)) == ROUNDS

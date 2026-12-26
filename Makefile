@@ -103,7 +103,7 @@ logs: ## Tail API logs
 ps: ## Show service health
 	docker compose ps
 
-.PHONY: docker-ready rebuild-web rebuild-api backup update
+.PHONY: docker-ready rebuild-web rebuild-api backup backup-test update
 docker-ready: # Start Colima if the Docker engine isn't reachable (macOS)
 	@docker info >/dev/null 2>&1 || { command -v colima >/dev/null && echo "starting colima…" && colima start; }
 	@docker info >/dev/null 2>&1 || { echo "Docker isn't running" >&2; exit 1; }
@@ -116,12 +116,13 @@ rebuild-api: docker-ready ## Rebuild and restart only the API (no migrations; us
 	docker compose up --build -d --no-deps api
 	@docker compose ps api
 
-backup: docker-ready ## pg_dump the Compose database to backups/ (owner-only file)
-	@umask 077; mkdir -p backups; \
-	f="backups/manual-$$(date -u +%Y%m%dT%H%M%SZ).dump"; \
-	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Fc' > "$$f" \
-	  && [ -s "$$f" ] && echo "backup written: $$f" || { echo "backup failed" >&2; rm -f "$$f"; exit 1; }
+backup: docker-ready ## Back up the Compose DB to backups/: dump + checksum + manifest (owner-only)
+	scripts/backup.sh manual
 
-update: backup ## Back up, then rebuild everything and run migrations (http://localhost:8080)
+backup-test: ## Restore the newest backup into a separate local DB and check every table (A22)
+	scripts/restore-test.sh
+
+update: docker-ready ## Back up, then rebuild everything and run migrations (http://localhost:8080)
+	scripts/backup.sh pre-update
 	docker compose up --build -d
 	@docker compose ps

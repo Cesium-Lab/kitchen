@@ -117,6 +117,7 @@ def lock_batch(
         select(InventoryBatch)
         .where(InventoryBatch.household_id == household_id, InventoryBatch.id == batch_id)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if batch is None:
         raise not_found("Package")

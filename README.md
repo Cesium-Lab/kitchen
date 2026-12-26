@@ -63,6 +63,22 @@ On macOS, a Homebrew `docker` needs the Compose plugin and an engine, for exampl
 `{"cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]}` in
 `~/.docker/config.json`. Docker Desktop and OrbStack include both.
 
+### Everyday commands
+
+| Command | What it does |
+| --- | --- |
+| `make rebuild-web` | Rebuild and restart only the frontend. No database changes. |
+| `make rebuild-api` | Rebuild and restart only the API, without migrations. If the new code adds a migration, the API reports "not ready" until you run `make update`. |
+| `make update` | Back up, then rebuild everything and run migrations. |
+| `make backup` | Back up the database to `backups/` (owner-only files): a `pg_dump`, its SHA-256, and a manifest with the schema revision and every table's row count. |
+| `make backup-test` | Restore the newest backup into a separate, disposable database on the local PostgreSQL (`make db-start`), check the checksum, revision and every table count against the manifest, then drop it. The Compose database is only read. |
+| `make ps` | Service health. |
+
+These start Colima first when the Docker engine isn't running. To test a specific
+backup: `scripts/restore-test.sh backups/<name>.dump`. Backups contain your household
+data; `backups/` is git-ignored, so keep copies somewhere safe. Restoring over the live
+database isn't scripted yet; that's Checkpoint 8's runbook.
+
 ## Develop without Docker
 
 ```bash

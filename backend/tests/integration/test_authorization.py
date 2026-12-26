@@ -1,7 +1,6 @@
 """Acceptance A02: unauthenticated access and cross-household isolation.
 
-Shopping and checkout cross-tenant cases are at the end; cook cases arrive with
-Checkpoint 5.
+Shopping/checkout and recipe/cook cross-tenant cases are at the end.
 """
 
 from __future__ import annotations
@@ -80,6 +79,18 @@ BUSINESS_ENDPOINTS: list[tuple[str, str]] = [
     ("GET", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/suggestions"),
     ("POST", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/checkout"),
     ("GET", f"/api/v1/households/{ANY}/purchases"),
+    ("GET", f"/api/v1/households/{ANY}/recipes"),
+    ("POST", f"/api/v1/households/{ANY}/recipes"),
+    ("GET", f"/api/v1/households/{ANY}/recipes/{ANY}"),
+    ("PATCH", f"/api/v1/households/{ANY}/recipes/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/recipes/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/recipes/{ANY}/preview"),
+    ("POST", f"/api/v1/households/{ANY}/recipes/{ANY}/cook"),
+    ("GET", f"/api/v1/households/{ANY}/recipe-cooks"),
+    ("GET", f"/api/v1/households/{ANY}/recipe-suggestions"),
+    ("GET", "/api/v1/starter-recipes"),
+    ("GET", f"/api/v1/households/{ANY}/starter-recipes/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/starter-recipes/{ANY}/copy"),
 ]
 
 
@@ -101,7 +112,7 @@ def test_endpoint_inventory_is_covered(client: TestClient) -> None:
             if (method.upper(), path) not in public:
                 documented.add((method.upper(), template))
     covered = {(m, p.replace(ANY, "{}")) for m, p in BUSINESS_ENDPOINTS}
-    assert len(documented) >= 62
+    assert len(documented) >= 74
     assert documented == covered
 
 
@@ -136,6 +147,35 @@ class TwoHouseholds:
         self.item = api.post(
             f"{base}/shopping-lists/{self.list}/items", {"product_id": self.product}
         ).json()["id"]
+        self.batch = api.post(
+            f"{base}/batches",
+            {
+                "product_id": self.product,
+                "location_id": self.location,
+                "quantity": "1",
+                "unit": "l",
+            },
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        ).json()["batches"][0]["id"]
+        self.recipe = api.post(
+            f"{base}/recipes",
+            {
+                "title": "V shake",
+                "ingredients": [
+                    {"label": "milk", "product_id": self.product, "quantity": "1", "unit": "cup"}
+                ],
+            },
+        ).json()
+        self.cook = api.post(
+            f"{base}/recipes/{self.recipe['id']}/cook",
+            {
+                "recipe_version": 1,
+                "servings": "4",
+                "mode": "partial",
+                "acknowledge_partial": True,
+            },
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        ).json()["cook"]["id"]
         api.post("/auth/logout")
         attacker = make_account(db, email="attacker@example.test")
         self.own_household = attacker.household.id
@@ -291,3 +331,84 @@ def test_shopping_cross_tenant(setup: TwoHouseholds) -> None:
         headers={"Idempotency-Key": str(uuid.uuid4())},
     )
     assert foreign_location.status_code == 404
+
+
+def test_recipes_cross_tenant(setup: TwoHouseholds) -> None:
+    api = setup.api
+    victim = f"/households/{setup.victim_household}"
+    own = f"/households/{setup.own_household}"
+    rid = setup.recipe["id"]
+    ing = setup.recipe["ingredients"][0]["id"]
+    idem = {"Idempotency-Key": str(uuid.uuid4())}
+    cook_body = {
+        "recipe_version": 1,
+        "servings": "4",
+        "mode": "complete",
+        "allocations": [
+            {"ingredient_id": ing, "batch_id": setup.batch, "quantity": "1", "expected_version": 1}
+        ],
+    }
+    for path in (victim, own):
+        probes = [
+            api.get(f"{path}/recipes/{rid}"),
+            api.patch(f"{path}/recipes/{rid}", {"expected_version": 1, "title": "x"}),
+            api.delete(f"{path}/recipes/{rid}"),
+            api.post(f"{path}/recipes/{rid}/preview", {"servings": "1"}),
+            api.post(f"{path}/recipes/{rid}/cook", cook_body, headers=idem),
+        ]
+        for response in probes:
+            assert response.status_code == 404, response.request.url
+    assert api.get(f"{victim}/recipes").status_code == 404
+    assert api.get(f"{victim}/recipe-cooks").status_code == 404
+    assert api.get(f"{victim}/recipe-suggestions").status_code == 404
+    assert api.post(f"{victim}/starter-recipes/carnitas/copy", {}).status_code == 404
+    assert api.get(f"{own}/recipe-cooks").json()["items"] == []
+    # Victim products and recipes can't be referenced from your own recipes.
+    sneaky = api.post(
+        f"{own}/recipes",
+        {"title": "x", "ingredients": [{"label": "milk", "product_id": setup.product}]},
+    )
+    assert sneaky.status_code == 404
+    linked = api.post(
+        f"{own}/recipes", {"title": "x", "ingredients": [{"label": "s", "linked_recipe_id": rid}]}
+    )
+    assert linked.status_code == 404
+    copy = api.post(
+        f"{own}/starter-recipes/carnitas/copy", {"products": [setup.product] + [None] * 10}
+    )
+    assert copy.status_code == 404
+    # Your own recipe can't deduct the victim's package.
+    mine = api.post(f"{own}/products", {"name": "Milk", "base_unit": "ml"}).json()["id"]
+    recipe = api.post(
+        f"{own}/recipes",
+        {
+            "title": "Mine",
+            "ingredients": [{"label": "milk", "product_id": mine, "quantity": "1", "unit": "cup"}],
+        },
+    ).json()
+    steal = api.post(
+        f"{own}/recipes/{recipe['id']}/cook",
+        {
+            "recipe_version": 1,
+            "servings": "4",
+            "mode": "partial",
+            "acknowledge_partial": True,
+            "allocations": [
+                {
+                    "ingredient_id": recipe["ingredients"][0]["id"],
+                    "batch_id": setup.batch,
+                    "quantity": "1",
+                    "expected_version": 1,
+                }
+            ],
+        },
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert steal.status_code == 404
+    leftover_location = api.post(f"{own}/locations", {"name": "F", "kind": "fridge"}).json()["id"]
+    foreign_cook = api.post(
+        f"{own}/leftovers",
+        {"name": "x", "location_id": leftover_location, "recipe_cook_id": setup.cook},
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert foreign_cook.status_code == 404

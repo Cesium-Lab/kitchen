@@ -10,7 +10,15 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError, ErrorCode, not_found
-from app.models import FoodFind, Household, InventoryBatch, Location, Product, StockEvent
+from app.models import (
+    FoodFind,
+    Household,
+    InventoryBatch,
+    Location,
+    Product,
+    RecipeCook,
+    StockEvent,
+)
 from app.schemas.capture import FoodFindCreate, FoodFindUpdate, LeftoverCreate
 from app.schemas.inventory import StockInRequest
 from app.services import inventory
@@ -39,7 +47,9 @@ def add_leftover(
             )
         )
         if found is None:
-            raise ApiError(404, ErrorCode.NOT_FOUND, "Recipe cook not found.", {"field": "recipe_cook_id"})
+            raise ApiError(
+                404, ErrorCode.NOT_FOUND, "Recipe cook not found.", {"field": "recipe_cook_id"}
+            )
     base_unit = UNITS[req.unit].base if req.unit else "each"
     product = db.scalar(
         select(Product).where(
@@ -85,6 +95,8 @@ def add_leftover(
             notes=req.notes,
         ),
     )
+    batches[0].recipe_cook_id = req.recipe_cook_id  # leftover of a recorded cook (§3.6)
+    db.flush()
     return product, batches[0], events[0]
 
 

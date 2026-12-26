@@ -137,7 +137,7 @@ def get_session(
         ScanSession.household_id == household_id, ScanSession.id == session_id
     )
     if lock:
-        stmt = stmt.with_for_update()
+        stmt = stmt.with_for_update().execution_options(populate_existing=True)
     session = db.scalar(stmt)
     if session is None:
         raise not_found("Scan session")
@@ -388,6 +388,7 @@ def commit(
             select(Product)
             .where(Product.household_id == actor.household.id, Product.id == item.product_id)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
         assert product is not None
         if item.normalized_barcode and product.barcode is None:

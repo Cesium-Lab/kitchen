@@ -267,7 +267,7 @@ def get_recipe(
 ) -> Recipe:
     stmt = select(Recipe).where(Recipe.household_id == household_id, Recipe.id == recipe_id)
     if lock:
-        stmt = stmt.with_for_update(read=share)
+        stmt = stmt.with_for_update(read=share).execution_options(populate_existing=True)
     recipe = db.scalar(stmt)
     if recipe is None:
         raise not_found("Recipe")
@@ -721,6 +721,8 @@ def cook(
             .where(InventoryBatch.household_id == hid, InventoryBatch.id.in_(list(per_batch)))
             .order_by(InventoryBatch.id)
             .with_for_update()
+            # The plan loaded these rows before the lock: refresh them from the locked read.
+            .execution_options(populate_existing=True)
         )
     }
     ack = set(req.acknowledged_past_batch_ids)

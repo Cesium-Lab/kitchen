@@ -52,7 +52,9 @@ def _servings(value: Decimal) -> str:
     return format(value.normalize(), "f")
 
 
-def _ingredients_out(db: DbSession, household_id: uuid.UUID, ings: list[RecipeIngredient]) -> list[IngredientOut]:
+def _ingredients_out(
+    db: DbSession, household_id: uuid.UUID, ings: list[RecipeIngredient]
+) -> list[IngredientOut]:
     product_ids = {i.product_id for i in ings if i.product_id}
     linked_ids = {i.linked_recipe_id for i in ings if i.linked_recipe_id}
     names = (
@@ -87,7 +89,7 @@ def _ingredients_out(db: DbSession, household_id: uuid.UUID, ings: list[RecipeIn
             linked_recipe_id=i.linked_recipe_id,
             linked_recipe_title=titles.get(i.linked_recipe_id) if i.linked_recipe_id else None,
             quantity=format(i.quantity.normalize(), "f") if i.quantity is not None else None,
-            unit=i.unit,  # type: ignore[arg-type]
+            unit=i.unit,
             optional=i.optional,
         )
         for i in ings
@@ -104,7 +106,7 @@ def recipe_out(db: DbSession, recipe: Recipe, feas: Feasibility) -> RecipeOut:
         instructions=recipe.instructions,
         tags=list(recipe.tags),
         total_minutes=recipe.total_minutes,
-        source=recipe.source,  # type: ignore[arg-type]
+        source=recipe.source,
         source_ref=recipe.source_ref,
         archived_at=recipe.archived_at,
         version=recipe.version,
@@ -159,7 +161,7 @@ def list_recipes(
     tag: Annotated[str | None, Query(max_length=30)] = None,
     include_archived: bool = False,
 ) -> RecipePage:
-    """Your recipes A–Z with availability at their base servings."""
+    """Your recipes, A to Z, with availability at their base servings."""
     view = _View(ctx, request, db)
     rows = recipes.list_recipes(
         db, ctx.household_id, search=search, tag=tag, include_archived=include_archived
@@ -173,7 +175,7 @@ def list_recipes(
                 tags=list(r.tags),
                 total_minutes=r.total_minutes,
                 base_servings=_servings(r.base_servings),
-                source=r.source,  # type: ignore[arg-type]
+                source=r.source,
                 source_ref=r.source_ref,
                 archived_at=r.archived_at,
                 availability=feas[r.id].out(),
@@ -185,7 +187,9 @@ def list_recipes(
 
 
 @router.post("/recipes", response_model=RecipeOut, status_code=201)
-def create_recipe(body: RecipeCreate, ctx: HouseholdCtx, db: DbSession, request: Request) -> RecipeOut:
+def create_recipe(
+    body: RecipeCreate, ctx: HouseholdCtx, db: DbSession, request: Request
+) -> RecipeOut:
     view = _View(ctx, request, db)
     recipe = recipes.create_recipe(db, ctx.household_id, body)
     db.commit()
@@ -193,7 +197,9 @@ def create_recipe(body: RecipeCreate, ctx: HouseholdCtx, db: DbSession, request:
 
 
 @router.get("/recipes/{recipe_id}", response_model=RecipeOut)
-def get_recipe(recipe_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession, request: Request) -> RecipeOut:
+def get_recipe(
+    recipe_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession, request: Request
+) -> RecipeOut:
     view = _View(ctx, request, db)
     return _full(db, view, recipes.get_recipe(db, ctx.household_id, recipe_id))
 
@@ -209,8 +215,12 @@ def update_recipe(
     return _full(db, view, recipe)
 
 
-@router.delete("/recipes/{recipe_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
-def archive_recipe(recipe_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession, request: Request) -> Response:
+@router.delete(
+    "/recipes/{recipe_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response
+)
+def archive_recipe(
+    recipe_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession, request: Request
+) -> Response:
     """Archive (cook history is kept)."""
     view = _View(ctx, request, db)
     recipes.archive_recipe(db, ctx.household_id, recipe_id, view.now)
@@ -228,13 +238,21 @@ def preview_recipe(
     return recipes.preview(db, ctx.household_id, recipe_id, view.today, body)
 
 
-def _cook_outs(db: DbSession, household_id: uuid.UUID, cooks: list[RecipeCook]) -> list[RecipeCookOut]:
+def _cook_outs(
+    db: DbSession, household_id: uuid.UUID, cooks: list[RecipeCook]
+) -> list[RecipeCookOut]:
     deducted = recipes.deductions(db, household_id, [c.id for c in cooks])
-    names = dict(
-        db.execute(
-            select(User.id, User.display_name).where(User.id.in_({c.actor_user_id for c in cooks}))
-        ).all()
-    ) if cooks else {}
+    names = (
+        dict(
+            db.execute(
+                select(User.id, User.display_name).where(
+                    User.id.in_({c.actor_user_id for c in cooks})
+                )
+            ).all()
+        )
+        if cooks
+        else {}
+    )
     return [
         RecipeCookOut(
             id=c.id,
@@ -242,12 +260,15 @@ def _cook_outs(db: DbSession, household_id: uuid.UUID, cooks: list[RecipeCook]) 
             recipe_title=str(c.snapshot.get("title", "")),
             recipe_version=c.recipe_version,
             servings=_servings(c.servings),
-            mode=c.mode,  # type: ignore[arg-type]
+            mode=c.mode,
             cooked_at=c.cooked_at,
             actor_display_name=names.get(c.actor_user_id, ""),
             deducted=[
                 DeductedOut(
-                    product_id=pid, product_name=name, quantity=canonical(amount), unit=unit  # type: ignore[arg-type]
+                    product_id=pid,
+                    product_name=name,
+                    quantity=canonical(amount),
+                    unit=unit,
                 )
                 for pid, name, amount, unit in deducted[c.id]
             ],
@@ -312,7 +333,9 @@ def recipe_suggestions(
     now, almost, ranked, unlocks = recipes.suggestions(
         db, ctx.household_id, view.today, mode=mode, picked=product_ids or []
     )
-    return RecipeSuggestions(mode=mode, can_make_now=now, almost=almost, ranked=ranked, unlocks=unlocks)
+    return RecipeSuggestions(
+        mode=mode, can_make_now=now, almost=almost, ranked=ranked, unlocks=unlocks
+    )
 
 
 # ---- starters ------------------------------------------------------------------------------
@@ -341,7 +364,7 @@ def starter_detail(slug: str, ctx: HouseholdCtx, db: DbSession, request: Request
                 index=index,
                 product_id=product.id if product else None,
                 product_name=product.name if product else None,
-                kind=kind,  # type: ignore[arg-type]
+                kind=kind,
             )
             for index, (product, kind) in enumerate(matches)
         ],

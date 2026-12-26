@@ -609,6 +609,131 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/recipe-cooks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Recipe Cooks */
+    get: operations["list_recipe_cooks_api_v1_households__household_id__recipe_cooks_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/recipe-suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Recipe Suggestions
+     * @description Feasibility tiers over your recipes and starters (spec §3.5). ``use_up`` ranks by
+     *     how many picked products a recipe uses, then tier, then earliest expiry.
+     */
+    get: operations["recipe_suggestions_api_v1_households__household_id__recipe_suggestions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/recipes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Recipes
+     * @description Your recipes, A to Z, with availability at their base servings.
+     */
+    get: operations["list_recipes_api_v1_households__household_id__recipes_get"];
+    put?: never;
+    /** Create Recipe */
+    post: operations["create_recipe_api_v1_households__household_id__recipes_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/recipes/{recipe_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Recipe */
+    get: operations["get_recipe_api_v1_households__household_id__recipes__recipe_id__get"];
+    put?: never;
+    post?: never;
+    /**
+     * Archive Recipe
+     * @description Archive (cook history is kept).
+     */
+    delete: operations["archive_recipe_api_v1_households__household_id__recipes__recipe_id__delete"];
+    options?: never;
+    head?: never;
+    /**
+     * Update Recipe
+     * @description Needs expected_version (409 STALE_RECIPE_VERSION). ``ingredients`` replaces the list.
+     */
+    patch: operations["update_recipe_api_v1_households__household_id__recipes__recipe_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/recipes/{recipe_id}/cook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cook Recipe
+     * @description Confirm allocations from a preview. Versions are enforced; all or nothing.
+     */
+    post: operations["cook_recipe_api_v1_households__household_id__recipes__recipe_id__cook_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/recipes/{recipe_id}/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Preview Recipe
+     * @description Scaled requirements, FEFO allocations, shortages and amounts worth checking.
+     *     Changes nothing.
+     */
+    post: operations["preview_recipe_api_v1_households__household_id__recipes__recipe_id__preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/reminders": {
     parameters: {
       query?: never;
@@ -847,6 +972,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/starter-recipes/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Starter Detail
+     * @description A starter with suggested product matches and availability for your household.
+     */
+    get: operations["starter_detail_api_v1_households__household_id__starter_recipes__slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/starter-recipes/{slug}/copy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Copy Starter
+     * @description Copy into your recipes, mapping ingredients to products (suggested matches when
+     *     ``products`` is omitted). 409 ALREADY_EXISTS if you already have a copy.
+     */
+    post: operations["copy_starter_api_v1_households__household_id__starter_recipes__slug__copy_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/thresholds": {
     parameters: {
       query?: never;
@@ -867,10 +1033,59 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/starter-recipes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Starters
+     * @description The bundled, read-only starter collection (any signed-in user).
+     */
+    get: operations["list_starters_api_v1_starter_recipes_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AllocationOut */
+    AllocationOut: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Estimated */
+      estimated: boolean;
+      /** Expected Version */
+      expected_version: number;
+      /** Expires On */
+      expires_on: string | null;
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /**
+       * Quantity
+       * @description Base unit.
+       */
+      quantity: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+    };
     /**
      * Amount
      * @description An amount in the base unit and in the unit the user chose.
@@ -897,6 +1112,32 @@ export interface components {
        * @enum {string}
        */
       unit: "each" | "g" | "ml";
+    };
+    /**
+     * Availability
+     * @description Feasibility at the recipe's base servings (spec §3.5).
+     */
+    Availability: {
+      /**
+       * Mapped Count
+       * @description Ingredients linked to stock (0: no availability).
+       */
+      mapped_count: number;
+      /**
+       * Missing
+       * @description Mandatory ingredients you don't have enough of.
+       */
+      missing: string[];
+      /**
+       * Probably
+       * @description Relies on packages with unknown or incomparable amounts.
+       */
+      probably: boolean;
+      /**
+       * Tier
+       * @enum {string}
+       */
+      tier: "can_make_now" | "almost" | "needs_more";
     };
     /** BarcodeLookupOut */
     BarcodeLookupOut: {
@@ -1160,6 +1401,66 @@ export interface components {
        */
       receipt_id: string;
     };
+    /** CookAllocation */
+    CookAllocation: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Expected Version */
+      expected_version: number;
+      /**
+       * Ingredient Id
+       * Format: uuid
+       */
+      ingredient_id: string;
+      /**
+       * Quantity
+       * @description In the product's base unit.
+       */
+      quantity: string;
+    };
+    /** CookRequest */
+    CookRequest: {
+      /**
+       * Acknowledge Partial
+       * @description Required for partial mode: some items are not deducted.
+       * @default false
+       */
+      acknowledge_partial?: boolean;
+      /** Acknowledged Past Batch Ids */
+      acknowledged_past_batch_ids?: string[];
+      /** Allocations */
+      allocations?: components["schemas"]["CookAllocation"][];
+      /**
+       * Include Optional
+       * @default false
+       */
+      include_optional?: boolean;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "complete" | "partial";
+      /** Recipe Version */
+      recipe_version: number;
+      /** Servings */
+      servings: string;
+    };
+    /** CookResponse */
+    CookResponse: {
+      /**
+       * Affected Product Ids
+       * @description Products to show in the post-cook review (deducted or not).
+       */
+      affected_product_ids: string[];
+      /** Batches */
+      batches: components["schemas"]["BatchOut"][];
+      cook: components["schemas"]["RecipeCookOut"];
+      /** Event Ids */
+      event_ids: string[];
+    };
     /**
      * CorrectRequest
      * @description Set the remaining amount. Give target_quantity + unit, or remaining_fraction
@@ -1221,6 +1522,23 @@ export interface components {
       today: string;
       /** Unknown Amount Packages */
       unknown_amount_packages: number;
+    };
+    /** DeductedOut */
+    DeductedOut: {
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
+      /** Quantity */
+      quantity: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
     };
     /** ErrorDetail */
     ErrorDetail: {
@@ -1452,6 +1770,113 @@ export interface components {
       /** Timezone */
       timezone?: string | null;
     };
+    /**
+     * IngredientIn
+     * @description ``product_id`` maps the line to stock (optional). Free-text lines never deduct.
+     *     ``linked_recipe_id`` points at one of your recipes that makes it (e.g. a sauce).
+     */
+    IngredientIn: {
+      /** Label */
+      label: string;
+      /** Linked Recipe Id */
+      linked_recipe_id?: string | null;
+      /** Note */
+      note?: string | null;
+      /**
+       * Optional
+       * @default false
+       */
+      optional?: boolean;
+      /** Product Id */
+      product_id?: string | null;
+      /** Quantity */
+      quantity?: string | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** IngredientOut */
+    IngredientOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Linked Recipe Id */
+      linked_recipe_id: string | null;
+      /** Linked Recipe Title */
+      linked_recipe_title: string | null;
+      /** Note */
+      note: string | null;
+      /** Optional */
+      optional: boolean;
+      /** Product Id */
+      product_id: string | null;
+      /** Product Name */
+      product_name: string | null;
+      /** Quantity */
+      quantity: string | null;
+      /** Unit */
+      unit: ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** IngredientPreview */
+    IngredientPreview: {
+      /** Allocated */
+      allocated: string | null;
+      /** Allocations */
+      allocations: components["schemas"]["AllocationOut"][];
+      /**
+       * Amount Text
+       * @description Scaled amount as written, e.g. '1.5 cup'.
+       */
+      amount_text: string | null;
+      /**
+       * Ingredient Id
+       * Format: uuid
+       */
+      ingredient_id: string;
+      /** Label */
+      label: string;
+      /** Linked Recipe Id */
+      linked_recipe_id: string | null;
+      /**
+       * Needs Check
+       * @description Estimated/unknown stock close to the requirement: confirm before cooking.
+       */
+      needs_check: boolean;
+      /** Note */
+      note: string | null;
+      /** Optional */
+      optional: boolean;
+      /**
+       * Past Date Packages
+       * @description Not used unless acknowledged.
+       */
+      past_date_packages: components["schemas"]["PackageRef"][];
+      /** Product Id */
+      product_id: string | null;
+      /** Product Name */
+      product_name: string | null;
+      /**
+       * Required
+       * @description Scaled requirement in the product's base unit.
+       */
+      required: string | null;
+      /** Shortage */
+      shortage: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        "covered" | "short" | "probably" | "unmeasured" | "incompatible" | "unmapped" | "skipped";
+      /** Unit */
+      unit: ("each" | "g" | "ml") | null;
+      /** Unknown Packages */
+      unknown_packages: components["schemas"]["PackageRef"][];
+    };
     /** InventoryPage */
     InventoryPage: {
       /** Items */
@@ -1596,6 +2021,8 @@ export interface components {
        * @enum {string}
        */
       quantity_mode?: "measured" | "unknown";
+      /** Recipe Cook Id */
+      recipe_cook_id?: string | null;
       /** Remind On */
       remind_on?: string | null;
       /** Unit */
@@ -1757,6 +2184,82 @@ export interface components {
       /** Event Ids */
       event_ids: string[];
       source: components["schemas"]["BatchOut"];
+    };
+    /** NotDeductedOut */
+    NotDeductedOut: {
+      /** Label */
+      label: string;
+      /** Reason */
+      reason: string;
+    };
+    /** PackageRef */
+    PackageRef: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Estimated */
+      estimated: boolean;
+      /** Expected Version */
+      expected_version: number;
+      /** Expires On */
+      expires_on: string | null;
+      /** Quantity */
+      quantity: string | null;
+      /**
+       * Quantity Mode
+       * @enum {string}
+       */
+      quantity_mode: "measured" | "unknown";
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+    };
+    /** PreviewOut */
+    PreviewOut: {
+      /**
+       * Complete Possible
+       * @description Every mandatory measured ingredient is covered by measured packages.
+       */
+      complete_possible: boolean;
+      /** Include Optional */
+      include_optional: boolean;
+      /** Ingredients */
+      ingredients: components["schemas"]["IngredientPreview"][];
+      /**
+       * Recipe Id
+       * Format: uuid
+       */
+      recipe_id: string;
+      /** Recipe Version */
+      recipe_version: number;
+      /** Scale */
+      scale: string;
+      /** Servings */
+      servings: string;
+      /**
+       * Tier
+       * @enum {string}
+       */
+      tier: "can_make_now" | "almost" | "needs_more";
+    };
+    /** PreviewRequest */
+    PreviewRequest: {
+      /**
+       * Acknowledged Past Batch Ids
+       * @description Past-date packages the user chose to include; never used otherwise.
+       */
+      acknowledged_past_batch_ids?: string[];
+      /**
+       * Include Optional
+       * @default false
+       */
+      include_optional?: boolean;
+      /** Servings */
+      servings: string;
     };
     /** ProductCreate */
     ProductCreate: {
@@ -1979,6 +2482,199 @@ export interface components {
       items: components["schemas"]["ReceiptOut"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** RecipeCookOut */
+    RecipeCookOut: {
+      /** Actor Display Name */
+      actor_display_name: string;
+      /**
+       * Cooked At
+       * Format: date-time
+       */
+      cooked_at: string;
+      /** Deducted */
+      deducted: components["schemas"]["DeductedOut"][];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "complete" | "partial";
+      /** Not Deducted */
+      not_deducted: components["schemas"]["NotDeductedOut"][];
+      /**
+       * Recipe Id
+       * Format: uuid
+       */
+      recipe_id: string;
+      /** Recipe Title */
+      recipe_title: string;
+      /** Recipe Version */
+      recipe_version: number;
+      /** Servings */
+      servings: string;
+    };
+    /** RecipeCookPage */
+    RecipeCookPage: {
+      /** Items */
+      items: components["schemas"]["RecipeCookOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** RecipeCreate */
+    RecipeCreate: {
+      /**
+       * Base Servings
+       * @default 4
+       */
+      base_servings?: string;
+      /** Description */
+      description?: string | null;
+      /** Ingredients */
+      ingredients?: components["schemas"]["IngredientIn"][];
+      /**
+       * Instructions
+       * @default
+       */
+      instructions?: string;
+      /** Tags */
+      tags?: string[];
+      /** Title */
+      title: string;
+      /** Total Minutes */
+      total_minutes?: number | null;
+      /** Yield Text */
+      yield_text?: string | null;
+    };
+    /** RecipeOut */
+    RecipeOut: {
+      /** Archived At */
+      archived_at: string | null;
+      availability: components["schemas"]["Availability"];
+      /** Base Servings */
+      base_servings: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Ingredients */
+      ingredients: components["schemas"]["IngredientOut"][];
+      /** Instructions */
+      instructions: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "manual" | "starter";
+      /** Source Ref */
+      source_ref: string | null;
+      /** Tags */
+      tags: string[];
+      /** Title */
+      title: string;
+      /** Total Minutes */
+      total_minutes: number | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+      /** Yield Text */
+      yield_text: string | null;
+    };
+    /** RecipePage */
+    RecipePage: {
+      /** Items */
+      items: components["schemas"]["RecipeSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** RecipeSuggestions */
+    RecipeSuggestions: {
+      /** Almost */
+      almost: components["schemas"]["SuggestedRecipe"][];
+      /** Can Make Now */
+      can_make_now: components["schemas"]["SuggestedRecipe"][];
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "make_now" | "use_up";
+      /**
+       * Ranked
+       * @description use_up: recipes using picked items.
+       */
+      ranked: components["schemas"]["SuggestedRecipe"][];
+      /**
+       * Unlocks
+       * @description Buy one thing to move 'almost' recipes to 'can make now'. Never auto-added.
+       */
+      unlocks: components["schemas"]["UnlockSuggestion"][];
+    };
+    /** RecipeSummary */
+    RecipeSummary: {
+      /** Archived At */
+      archived_at: string | null;
+      availability: components["schemas"]["Availability"];
+      /** Base Servings */
+      base_servings: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "manual" | "starter";
+      /** Source Ref */
+      source_ref: string | null;
+      /** Tags */
+      tags: string[];
+      /** Title */
+      title: string;
+      /** Total Minutes */
+      total_minutes: number | null;
+    };
+    /**
+     * RecipeUpdate
+     * @description Omitted fields are unchanged; ``ingredients`` replaces the whole list. Every
+     *     change bumps the version (stale previews then fail to cook).
+     */
+    RecipeUpdate: {
+      /** Base Servings */
+      base_servings?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Ingredients */
+      ingredients?: components["schemas"]["IngredientIn"][] | null;
+      /** Instructions */
+      instructions?: string | null;
+      /** Tags */
+      tags?: string[] | null;
+      /** Title */
+      title?: string | null;
+      /** Total Minutes */
+      total_minutes?: number | null;
+      /** Yield Text */
+      yield_text?: string | null;
     };
     /** ReminderOut */
     ReminderOut: {
@@ -2271,6 +2967,94 @@ export interface components {
       /** Name */
       name: string;
     };
+    /** StarterCopy */
+    StarterCopy: {
+      /**
+       * Products
+       * @description One entry per starter ingredient (null: free text). Omit to use the suggested matches.
+       */
+      products?: (string | null)[] | null;
+    };
+    /** StarterDetail */
+    StarterDetail: {
+      availability: components["schemas"]["Availability"];
+      /**
+       * Copied Recipe Id
+       * @description Your copy, if you made one.
+       */
+      copied_recipe_id: string | null;
+      /**
+       * Linked Titles
+       * @description slug -> title for linked starters.
+       */
+      linked_titles: {
+        [key: string]: string;
+      };
+      /** Matches */
+      matches: components["schemas"]["StarterMatch"][];
+      starter: components["schemas"]["StarterOut"];
+    };
+    /** StarterIngredientOut */
+    StarterIngredientOut: {
+      /** Label */
+      label: string;
+      /** Links */
+      links: string[];
+      /** Note */
+      note: string | null;
+      /** Optional */
+      optional: boolean;
+      /** Quantity */
+      quantity: string | null;
+      /** Unit */
+      unit: ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** StarterMatch */
+    StarterMatch: {
+      /** Index */
+      index: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "exact" | "partial" | "staple" | "none";
+      /** Product Id */
+      product_id: string | null;
+      /** Product Name */
+      product_name: string | null;
+    };
+    /** StarterOut */
+    StarterOut: {
+      /** Attribution */
+      attribution: string;
+      /** Base Servings */
+      base_servings: string;
+      /** Cuisine */
+      cuisine: string;
+      /** Description */
+      description: string | null;
+      /** Ingredients */
+      ingredients: components["schemas"]["StarterIngredientOut"][];
+      /** Instructions */
+      instructions: string;
+      /** References */
+      references: string[];
+      /** Slug */
+      slug: string;
+      /** Tags */
+      tags: string[];
+      /** Title */
+      title: string;
+      /** Total Minutes */
+      total_minutes: number | null;
+      /** Yield Text */
+      yield_text: string | null;
+    };
+    /** StarterPage */
+    StarterPage: {
+      /** Items */
+      items: components["schemas"]["StarterOut"][];
+    };
     /** StockInRequest */
     StockInRequest: {
       /** Expires On */
@@ -2361,6 +3145,46 @@ export interface components {
        */
       unknown_package_count: number;
     };
+    /** SuggestedRecipe */
+    SuggestedRecipe: {
+      /**
+       * Earliest Expiry
+       * @description Among the picked products it uses.
+       */
+      earliest_expiry: string | null;
+      /**
+       * Id
+       * @description Recipe UUID, or starter slug.
+       */
+      id: string;
+      /** Missing */
+      missing: string[];
+      /** Probably */
+      probably: boolean;
+      /** Quick */
+      quick: boolean;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "household" | "starter";
+      /** Tags */
+      tags: string[];
+      /**
+       * Tier
+       * @enum {string}
+       */
+      tier: "can_make_now" | "almost" | "needs_more";
+      /** Title */
+      title: string;
+      /** Total Minutes */
+      total_minutes: number | null;
+      /**
+       * Used Picked
+       * @description Picked products this recipe uses.
+       */
+      used_picked: string[];
+    };
     /** SuggestionList */
     SuggestionList: {
       /** Items */
@@ -2400,6 +3224,17 @@ export interface components {
        */
       unit:
         "package" | "each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp";
+    };
+    /** UnlockSuggestion */
+    UnlockSuggestion: {
+      /** Label */
+      label: string;
+      /** Product Id */
+      product_id: string | null;
+      /** Recipes */
+      recipes: string[];
+      /** Unlocks */
+      unlocks: number;
     };
     /** UserOut */
     UserOut: {
@@ -4027,6 +4862,318 @@ export interface operations {
       };
     };
   };
+  list_recipe_cooks_api_v1_households__household_id__recipe_cooks_get: {
+    parameters: {
+      query?: {
+        recipe_id?: string | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeCookPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  recipe_suggestions_api_v1_households__household_id__recipe_suggestions_get: {
+    parameters: {
+      query?: {
+        mode?: "make_now" | "use_up";
+        product_ids?: string[] | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeSuggestions"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_recipes_api_v1_households__household_id__recipes_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        tag?: string | null;
+        include_archived?: boolean;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipePage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_recipe_api_v1_households__household_id__recipes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecipeCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_recipe_api_v1_households__household_id__recipes__recipe_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_recipe_api_v1_households__household_id__recipes__recipe_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_recipe_api_v1_households__household_id__recipes__recipe_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecipeUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  cook_recipe_api_v1_households__household_id__recipes__recipe_id__cook_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        recipe_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CookRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CookResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  preview_recipe_api_v1_households__household_id__recipes__recipe_id__preview_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recipe_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PreviewRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PreviewOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_reminders_api_v1_households__household_id__reminders_get: {
     parameters: {
       query?: never;
@@ -4631,6 +5778,74 @@ export interface operations {
       };
     };
   };
+  starter_detail_api_v1_households__household_id__starter_recipes__slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StarterDetail"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  copy_starter_api_v1_households__household_id__starter_recipes__slug__copy_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StarterCopy"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecipeOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_thresholds_api_v1_households__household_id__thresholds_get: {
     parameters: {
       query?: never;
@@ -4649,6 +5864,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ThresholdList"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_starters_api_v1_starter_recipes_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        tag?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StarterPage"];
         };
       };
       /** @description Error (see error.code) */

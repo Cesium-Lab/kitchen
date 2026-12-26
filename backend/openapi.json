@@ -1,6 +1,65 @@
 {
   "components": {
     "schemas": {
+      "AllocationOut": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "estimated": {
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "location_id": {
+            "format": "uuid",
+            "title": "Location Id",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Base unit.",
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "quantity",
+          "unit",
+          "expected_version",
+          "expires_on",
+          "estimated",
+          "location_id"
+        ],
+        "title": "AllocationOut",
+        "type": "object"
+      },
       "Amount": {
         "description": "An amount in the base unit and in the unit the user chose.",
         "properties": {
@@ -49,6 +108,46 @@
           "display_unit"
         ],
         "title": "Amount",
+        "type": "object"
+      },
+      "Availability": {
+        "description": "Feasibility at the recipe's base servings (spec \u00a73.5).",
+        "properties": {
+          "mapped_count": {
+            "description": "Ingredients linked to stock (0: no availability).",
+            "title": "Mapped Count",
+            "type": "integer"
+          },
+          "missing": {
+            "description": "Mandatory ingredients you don't have enough of.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "probably": {
+            "description": "Relies on packages with unknown or incomparable amounts.",
+            "title": "Probably",
+            "type": "boolean"
+          },
+          "tier": {
+            "enum": [
+              "can_make_now",
+              "almost",
+              "needs_more"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "missing",
+          "probably",
+          "mapped_count"
+        ],
+        "title": "Availability",
         "type": "object"
       },
       "BarcodeLookupOut": {
@@ -810,6 +909,138 @@
         "title": "CheckoutResponse",
         "type": "object"
       },
+      "CookAllocation": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "In the product's base unit.",
+            "maxLength": 24,
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Quantity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "batch_id",
+          "quantity",
+          "expected_version"
+        ],
+        "title": "CookAllocation",
+        "type": "object"
+      },
+      "CookRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledge_partial": {
+            "default": false,
+            "description": "Required for partial mode: some items are not deducted.",
+            "title": "Acknowledge Partial",
+            "type": "boolean"
+          },
+          "acknowledged_past_batch_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Acknowledged Past Batch Ids",
+            "type": "array"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/CookAllocation"
+            },
+            "maxItems": 200,
+            "title": "Allocations",
+            "type": "array"
+          },
+          "include_optional": {
+            "default": false,
+            "title": "Include Optional",
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "recipe_version": {
+            "minimum": 1.0,
+            "title": "Recipe Version",
+            "type": "integer"
+          },
+          "servings": {
+            "pattern": "^\\d{1,4}(\\.\\d{1,2})?$",
+            "title": "Servings",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_version",
+          "servings",
+          "mode"
+        ],
+        "title": "CookRequest",
+        "type": "object"
+      },
+      "CookResponse": {
+        "properties": {
+          "affected_product_ids": {
+            "description": "Products to show in the post-cook review (deducted or not).",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Affected Product Ids",
+            "type": "array"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "cook": {
+            "$ref": "#/components/schemas/RecipeCookOut"
+          },
+          "event_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cook",
+          "batches",
+          "event_ids",
+          "affected_product_ids"
+        ],
+        "title": "CookResponse",
+        "type": "object"
+      },
       "CorrectRequest": {
         "additionalProperties": false,
         "description": "Set the remaining amount. Give target_quantity + unit, or remaining_fraction\n(e.g. 0.5 for \"about half left\", applied to the current amount under lock).",
@@ -974,6 +1205,40 @@
           "low_stock_count"
         ],
         "title": "DashboardOut",
+        "type": "object"
+      },
+      "DeductedOut": {
+        "properties": {
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "quantity",
+          "unit"
+        ],
+        "title": "DeductedOut",
         "type": "object"
       },
       "ErrorDetail": {
@@ -1640,6 +1905,410 @@
         "title": "HouseholdUpdate",
         "type": "object"
       },
+      "IngredientIn": {
+        "additionalProperties": false,
+        "description": "``product_id`` maps the line to stock (optional). Free-text lines never deduct.\n``linked_recipe_id`` points at one of your recipes that makes it (e.g. a sauce).",
+        "properties": {
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "linked_recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Recipe Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "IngredientIn",
+        "type": "object"
+      },
+      "IngredientOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "linked_recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Recipe Id"
+          },
+          "linked_recipe_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Recipe Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note",
+          "product_id",
+          "product_name",
+          "linked_recipe_id",
+          "linked_recipe_title",
+          "quantity",
+          "unit",
+          "optional"
+        ],
+        "title": "IngredientOut",
+        "type": "object"
+      },
+      "IngredientPreview": {
+        "properties": {
+          "allocated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocated"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationOut"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "amount_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scaled amount as written, e.g. '1.5 cup'.",
+            "title": "Amount Text"
+          },
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "linked_recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Recipe Id"
+          },
+          "needs_check": {
+            "description": "Estimated/unknown stock close to the requirement: confirm before cooking.",
+            "title": "Needs Check",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "past_date_packages": {
+            "description": "Not used unless acknowledged.",
+            "items": {
+              "$ref": "#/components/schemas/PackageRef"
+            },
+            "title": "Past Date Packages",
+            "type": "array"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scaled requirement in the product's base unit.",
+            "title": "Required"
+          },
+          "shortage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortage"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "short",
+              "probably",
+              "unmeasured",
+              "incompatible",
+              "unmapped",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "ml"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "unknown_packages": {
+            "items": {
+              "$ref": "#/components/schemas/PackageRef"
+            },
+            "title": "Unknown Packages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "label",
+          "note",
+          "optional",
+          "product_id",
+          "product_name",
+          "linked_recipe_id",
+          "status",
+          "amount_text",
+          "required",
+          "unit",
+          "allocated",
+          "shortage",
+          "needs_check",
+          "allocations",
+          "past_date_packages",
+          "unknown_packages"
+        ],
+        "title": "IngredientPreview",
+        "type": "object"
+      },
       "InventoryPage": {
         "properties": {
           "items": {
@@ -2019,6 +2688,18 @@
             ],
             "title": "Quantity Mode",
             "type": "string"
+          },
+          "recipe_cook_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe Cook Id"
           },
           "remind_on": {
             "anyOf": [
@@ -2488,6 +3169,180 @@
           "event_ids"
         ],
         "title": "MoveResponse",
+        "type": "object"
+      },
+      "NotDeductedOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "reason"
+        ],
+        "title": "NotDeductedOut",
+        "type": "object"
+      },
+      "PackageRef": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "estimated": {
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "quantity_mode": {
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "quantity",
+          "unit",
+          "expected_version",
+          "expires_on",
+          "estimated",
+          "quantity_mode"
+        ],
+        "title": "PackageRef",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "properties": {
+          "complete_possible": {
+            "description": "Every mandatory measured ingredient is covered by measured packages.",
+            "title": "Complete Possible",
+            "type": "boolean"
+          },
+          "include_optional": {
+            "title": "Include Optional",
+            "type": "boolean"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientPreview"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "recipe_version": {
+            "title": "Recipe Version",
+            "type": "integer"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "string"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "can_make_now",
+              "almost",
+              "needs_more"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "recipe_version",
+          "servings",
+          "scale",
+          "include_optional",
+          "ingredients",
+          "complete_possible",
+          "tier"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      },
+      "PreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledged_past_batch_ids": {
+            "description": "Past-date packages the user chose to include; never used otherwise.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Acknowledged Past Batch Ids",
+            "type": "array"
+          },
+          "include_optional": {
+            "default": false,
+            "title": "Include Optional",
+            "type": "boolean"
+          },
+          "servings": {
+            "pattern": "^\\d{1,4}(\\.\\d{1,2})?$",
+            "title": "Servings",
+            "type": "string"
+          }
+        },
+        "required": [
+          "servings"
+        ],
+        "title": "PreviewRequest",
         "type": "object"
       },
       "ProductCreate": {
@@ -3253,6 +4108,603 @@
           "next_cursor"
         ],
         "title": "ReceiptPage",
+        "type": "object"
+      },
+      "RecipeCookOut": {
+        "properties": {
+          "actor_display_name": {
+            "title": "Actor Display Name",
+            "type": "string"
+          },
+          "cooked_at": {
+            "format": "date-time",
+            "title": "Cooked At",
+            "type": "string"
+          },
+          "deducted": {
+            "items": {
+              "$ref": "#/components/schemas/DeductedOut"
+            },
+            "title": "Deducted",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "not_deducted": {
+            "items": {
+              "$ref": "#/components/schemas/NotDeductedOut"
+            },
+            "title": "Not Deducted",
+            "type": "array"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "recipe_title": {
+            "title": "Recipe Title",
+            "type": "string"
+          },
+          "recipe_version": {
+            "title": "Recipe Version",
+            "type": "integer"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recipe_id",
+          "recipe_title",
+          "recipe_version",
+          "servings",
+          "mode",
+          "cooked_at",
+          "actor_display_name",
+          "deducted",
+          "not_deducted"
+        ],
+        "title": "RecipeCookOut",
+        "type": "object"
+      },
+      "RecipeCookPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeCookOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RecipeCookPage",
+        "type": "object"
+      },
+      "RecipeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "base_servings": {
+            "default": "4",
+            "pattern": "^\\d{1,4}(\\.\\d{1,2})?$",
+            "title": "Base Servings",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientIn"
+            },
+            "maxItems": 100,
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "instructions": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "maximum": 10080.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          },
+          "yield_text": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Text"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "RecipeCreate",
+        "type": "object"
+      },
+      "RecipeOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "base_servings": {
+            "title": "Base Servings",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientOut"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "manual",
+              "starter"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "yield_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Text"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "base_servings",
+          "yield_text",
+          "instructions",
+          "tags",
+          "total_minutes",
+          "source",
+          "source_ref",
+          "archived_at",
+          "version",
+          "created_at",
+          "updated_at",
+          "ingredients",
+          "availability"
+        ],
+        "title": "RecipeOut",
+        "type": "object"
+      },
+      "RecipePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RecipePage",
+        "type": "object"
+      },
+      "RecipeSuggestions": {
+        "properties": {
+          "almost": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedRecipe"
+            },
+            "title": "Almost",
+            "type": "array"
+          },
+          "can_make_now": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedRecipe"
+            },
+            "title": "Can Make Now",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "make_now",
+              "use_up"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "ranked": {
+            "description": "use_up: recipes using picked items.",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedRecipe"
+            },
+            "title": "Ranked",
+            "type": "array"
+          },
+          "unlocks": {
+            "description": "Buy one thing to move 'almost' recipes to 'can make now'. Never auto-added.",
+            "items": {
+              "$ref": "#/components/schemas/UnlockSuggestion"
+            },
+            "title": "Unlocks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "can_make_now",
+          "almost",
+          "ranked",
+          "unlocks"
+        ],
+        "title": "RecipeSuggestions",
+        "type": "object"
+      },
+      "RecipeSummary": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "base_servings": {
+            "title": "Base Servings",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "manual",
+              "starter"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "tags",
+          "total_minutes",
+          "base_servings",
+          "source",
+          "source_ref",
+          "archived_at",
+          "availability"
+        ],
+        "title": "RecipeSummary",
+        "type": "object"
+      },
+      "RecipeUpdate": {
+        "additionalProperties": false,
+        "description": "Omitted fields are unchanged; ``ingredients`` replaces the whole list. Every\nchange bumps the version (stale previews then fail to cook).",
+        "properties": {
+          "base_servings": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,4}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Servings"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "ingredients": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/IngredientIn"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredients"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "maximum": 10080.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          },
+          "yield_text": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Text"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "RecipeUpdate",
         "type": "object"
       },
       "ReminderOut": {
@@ -4081,6 +5533,322 @@
         "title": "ShoppingListUpdate",
         "type": "object"
       },
+      "StarterCopy": {
+        "additionalProperties": false,
+        "properties": {
+          "products": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One entry per starter ingredient (null: free text). Omit to use the suggested matches.",
+            "title": "Products"
+          }
+        },
+        "title": "StarterCopy",
+        "type": "object"
+      },
+      "StarterDetail": {
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "copied_recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your copy, if you made one.",
+            "title": "Copied Recipe Id"
+          },
+          "linked_titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "slug -> title for linked starters.",
+            "title": "Linked Titles",
+            "type": "object"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/StarterMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "starter": {
+            "$ref": "#/components/schemas/StarterOut"
+          }
+        },
+        "required": [
+          "starter",
+          "matches",
+          "availability",
+          "copied_recipe_id",
+          "linked_titles"
+        ],
+        "title": "StarterDetail",
+        "type": "object"
+      },
+      "StarterIngredientOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "label",
+          "note",
+          "quantity",
+          "unit",
+          "optional",
+          "links"
+        ],
+        "title": "StarterIngredientOut",
+        "type": "object"
+      },
+      "StarterMatch": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "exact",
+              "partial",
+              "staple",
+              "none"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          }
+        },
+        "required": [
+          "index",
+          "product_id",
+          "product_name",
+          "kind"
+        ],
+        "title": "StarterMatch",
+        "type": "object"
+      },
+      "StarterOut": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "base_servings": {
+            "title": "Base Servings",
+            "type": "string"
+          },
+          "cuisine": {
+            "title": "Cuisine",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/StarterIngredientOut"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          },
+          "yield_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Text"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "cuisine",
+          "tags",
+          "base_servings",
+          "yield_text",
+          "total_minutes",
+          "ingredients",
+          "instructions",
+          "references",
+          "attribution"
+        ],
+        "title": "StarterOut",
+        "type": "object"
+      },
+      "StarterPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StarterOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StarterPage",
+        "type": "object"
+      },
       "StockInRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4315,6 +6083,106 @@
         "title": "StockLevel",
         "type": "object"
       },
+      "SuggestedRecipe": {
+        "properties": {
+          "earliest_expiry": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Among the picked products it uses.",
+            "title": "Earliest Expiry"
+          },
+          "id": {
+            "description": "Recipe UUID, or starter slug.",
+            "title": "Id",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "probably": {
+            "title": "Probably",
+            "type": "boolean"
+          },
+          "quick": {
+            "title": "Quick",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "household",
+              "starter"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "tier": {
+            "enum": [
+              "can_make_now",
+              "almost",
+              "needs_more"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Minutes"
+          },
+          "used_picked": {
+            "description": "Picked products this recipe uses.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Used Picked",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "title",
+          "tags",
+          "total_minutes",
+          "quick",
+          "tier",
+          "missing",
+          "probably",
+          "used_picked",
+          "earliest_expiry"
+        ],
+        "title": "SuggestedRecipe",
+        "type": "object"
+      },
       "SuggestionList": {
         "properties": {
           "items": {
@@ -4409,6 +6277,45 @@
           "unit"
         ],
         "title": "ThresholdSet",
+        "type": "object"
+      },
+      "UnlockSuggestion": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "recipes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recipes",
+            "type": "array"
+          },
+          "unlocks": {
+            "title": "Unlocks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "label",
+          "unlocks",
+          "recipes"
+        ],
+        "title": "UnlockSuggestion",
         "type": "object"
       },
       "UserOut": {
@@ -7370,6 +9277,613 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/recipe-cooks": {
+      "get": {
+        "operationId": "list_recipe_cooks_api_v1_households__household_id__recipe_cooks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recipe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recipe Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeCookPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Recipe Cooks",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/recipe-suggestions": {
+      "get": {
+        "description": "Feasibility tiers over your recipes and starters (spec \u00a73.5). ``use_up`` ranks by\nhow many picked products a recipe uses, then tier, then earliest expiry.",
+        "operationId": "recipe_suggestions_api_v1_households__household_id__recipe_suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "default": "make_now",
+              "enum": [
+                "make_now",
+                "use_up"
+              ],
+              "title": "Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Ids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeSuggestions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Recipe Suggestions",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/recipes": {
+      "get": {
+        "description": "Your recipes, A to Z, with availability at their base servings.",
+        "operationId": "list_recipes_api_v1_households__household_id__recipes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Recipes",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "post": {
+        "operationId": "create_recipe_api_v1_households__household_id__recipes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Create Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/recipes/{recipe_id}": {
+      "delete": {
+        "description": "Archive (cook history is kept).",
+        "operationId": "archive_recipe_api_v1_households__household_id__recipes__recipe_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Archive Recipe",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "get": {
+        "operationId": "get_recipe_api_v1_households__household_id__recipes__recipe_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Recipe",
+        "tags": [
+          "recipes"
+        ]
+      },
+      "patch": {
+        "description": "Needs expected_version (409 STALE_RECIPE_VERSION). ``ingredients`` replaces the list.",
+        "operationId": "update_recipe_api_v1_households__household_id__recipes__recipe_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/recipes/{recipe_id}/cook": {
+      "post": {
+        "description": "Confirm allocations from a preview. Versions are enforced; all or nothing.",
+        "operationId": "cook_recipe_api_v1_households__household_id__recipes__recipe_id__cook_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Cook Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/recipes/{recipe_id}/preview": {
+      "post": {
+        "description": "Scaled requirements, FEFO allocations, shortages and amounts worth checking.\nChanges nothing.",
+        "operationId": "preview_recipe_api_v1_households__household_id__recipes__recipe_id__preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Preview Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/reminders": {
       "get": {
         "operationId": "get_reminders_api_v1_households__household_id__reminders_get",
@@ -8397,6 +10911,122 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/starter-recipes/{slug}": {
+      "get": {
+        "description": "A starter with suggested product matches and availability for your household.",
+        "operationId": "starter_detail_api_v1_households__household_id__starter_recipes__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StarterDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Starter Detail",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/starter-recipes/{slug}/copy": {
+      "post": {
+        "description": "Copy into your recipes, mapping ingredients to products (suggested matches when\n``products`` is omitted). 409 ALREADY_EXISTS if you already have a copy.",
+        "operationId": "copy_starter_api_v1_households__household_id__starter_recipes__slug__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarterCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Copy Starter",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/thresholds": {
       "get": {
         "description": "Every product with a threshold, by name (for the settings overview).",
@@ -8438,6 +11068,74 @@
         "summary": "List Thresholds",
         "tags": [
           "shopping"
+        ]
+      }
+    },
+    "/api/v1/starter-recipes": {
+      "get": {
+        "description": "The bundled, read-only starter collection (any signed-in user).",
+        "operationId": "list_starters_api_v1_starter_recipes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StarterPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Starters",
+        "tags": [
+          "recipes"
         ]
       }
     }

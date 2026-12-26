@@ -303,7 +303,7 @@ def get_list(
         ShoppingList.household_id == household_id, ShoppingList.id == list_id
     )
     if lock:
-        stmt = stmt.with_for_update()
+        stmt = stmt.with_for_update().execution_options(populate_existing=True)
     found = db.scalar(stmt)
     if found is None:
         raise not_found("Shopping list")
@@ -398,7 +398,7 @@ def get_item(
         ShoppingItem.status != "removed",
     )
     if lock:
-        stmt = stmt.with_for_update()
+        stmt = stmt.with_for_update().execution_options(populate_existing=True)
     item = db.scalar(stmt)
     if item is None:
         raise not_found("Shopping item")
@@ -613,6 +613,7 @@ def checkout(db: Session, actor: Actor, list_id: uuid.UUID, req: CheckoutRequest
             )
             .order_by(ShoppingItem.id)
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
     }
     for item_id in item_ids:

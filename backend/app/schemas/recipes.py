@@ -33,7 +33,9 @@ ServingsStr = Annotated[
     AfterValidator(_positive),
 ]
 Tag = Annotated[
-    str, StringConstraints(strip_whitespace=True, to_lower=True, pattern=r"^[a-z0-9-]{1,30}$")
+    str,
+    BeforeValidator(lambda v: v.strip().lower() if isinstance(v, str) else v),
+    StringConstraints(pattern=r"^[a-z0-9-]{1,30}$"),
 ]
 ShortText = Annotated[
     Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None,
