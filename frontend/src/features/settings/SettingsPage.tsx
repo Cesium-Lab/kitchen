@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { Section } from "../../components/Section";
 import { useTheme, type ThemePreference } from "../../platform";
+import { SystemStatus } from "../dashboard/SystemStatus";
 import { CategoriesSection } from "./CategoriesSection";
 import { HouseholdSection } from "./HouseholdSection";
 import { LocationsSection } from "./LocationsSection";
@@ -57,6 +58,7 @@ export function SettingsPage(): ReactElement {
         <ThresholdsSection />
         <ProfileSection />
         <ThemeSection />
+        <SystemStatus />
       </div>
     </>
   );

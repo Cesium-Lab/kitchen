@@ -1,9 +1,10 @@
-import { useState, type ReactElement } from "react";
-import { Link } from "react-router";
+import { useEffect, useState, type ReactElement } from "react";
+import { Link, useSearchParams } from "react-router";
 
 import { ApiRequestError } from "../../api/errors";
 import { ErrorText } from "../../components/ErrorText";
-import { inputClass, secondaryButton, Section } from "../../components/Section";
+import { CollapsibleSection } from "../../components/CollapsibleSection";
+import { inputClass, secondaryButton } from "../../components/Section";
 import { useAllProducts } from "../inventory/api";
 import { useAddItem, useDefaultListId } from "../shopping/api";
 import { useSuggestions, type SuggestedRecipe } from "./api";
@@ -78,7 +79,8 @@ export function MakeSomethingNow({ householdId }: { householdId: string }): Reac
   const suggestions = useSuggestions(householdId, "make_now", []);
   const s = suggestions.data;
   return (
-    <Section
+    <CollapsibleSection
+      id="home-make-now"
       title="Make something now"
       description="From what you have. Snacks and quick ones first."
     >
@@ -134,7 +136,7 @@ export function MakeSomethingNow({ householdId }: { householdId: string }): Reac
           </ul>
         </>
       ) : null}
-    </Section>
+    </CollapsibleSection>
   );
 }
 
@@ -146,15 +148,35 @@ export function UseSomethingUp({
   suggested: { id: string; name: string }[];
 }): ReactElement {
   const products = useAllProducts(householdId);
-  const [picked, setPicked] = useState<string[]>(() => suggested.slice(0, 3).map((p) => p.id));
+  const [params] = useSearchParams();
+  // "Find recipes" from an inventory selection arrives as /?use=id1,id2#use-up.
+  const fromUrl = (params.get("use") ?? "").split(",").filter(Boolean);
+  const [picked, setPicked] = useState<string[]>(() =>
+    fromUrl.length ? fromUrl : suggested.slice(0, 3).map((p) => p.id),
+  );
   const [extra, setExtra] = useState<{ id: string; name: string }[]>([]);
   const results = useSuggestions(householdId, "use_up", picked);
-  const chips = [...suggested, ...extra.filter((e) => !suggested.some((s) => s.id === e.id))];
+  const named = new Map([
+    ...(products.data ?? []).map((p) => [p.id, p.name] as const),
+    ...suggested.map((s) => [s.id, s.name] as const),
+  ]);
+  const chips = [
+    ...suggested,
+    ...[...picked, ...extra.map((e) => e.id)]
+      .filter((id, i, all) => all.indexOf(id) === i && !suggested.some((s) => s.id === id))
+      .map((id) => ({ id, name: named.get(id) ?? "…" })),
+  ];
+  useEffect(() => {
+    if (fromUrl.length) document.getElementById("home-use-up")?.scrollIntoView({ block: "start" });
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const toggle = (id: string): void => {
     setPicked((all) => (all.includes(id) ? all.filter((x) => x !== id) : [...all, id]));
   };
   return (
-    <Section
+    <CollapsibleSection
+      id="home-use-up"
       title="Use something up"
       description="Pick what to use. Things close to their date are suggested."
     >
@@ -225,6 +247,6 @@ export function UseSomethingUp({
           ))}
         </ul>
       ) : null}
-    </Section>
+    </CollapsibleSection>
   );
 }

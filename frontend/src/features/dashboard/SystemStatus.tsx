@@ -14,7 +14,12 @@ async function fetchReadiness(): Promise<StatusResult> {
   throw new Error(error.error.message);
 }
 
-export function SystemStatus(): ReactElement {
+/** Server health. ``onlyProblems`` (Home) renders nothing while all is well. */
+export function SystemStatus({
+  onlyProblems = false,
+}: {
+  onlyProblems?: boolean;
+}): ReactElement | null {
   const query = useQuery({ queryKey: ["health", "ready"], queryFn: fetchReadiness, retry: false });
 
   let message: string;
@@ -35,6 +40,7 @@ export function SystemStatus(): ReactElement {
     tone = "warn";
   }
 
+  if (onlyProblems && tone !== "warn") return null;
   return (
     <section
       aria-labelledby="system-status-heading"

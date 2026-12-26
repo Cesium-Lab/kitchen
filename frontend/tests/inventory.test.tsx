@@ -166,7 +166,9 @@ describe("inventory list", () => {
     );
     renderApp("/inventory");
     const list = await screen.findByRole("list", { name: "Products in stock" });
-    expect(await within(list).findByText("about 500 g · Pantry")).toBeInTheDocument();
+    expect(await within(list).findByText("about 500 g")).toBeInTheDocument();
+    expect(within(list).getByText("Pantry")).toBeInTheDocument();
+    expect(within(list).getByText("May 1")).toBeInTheDocument();
     expect(within(list).queryByRole("button")).not.toBeInTheDocument(); // no expand toggle
     expect(
       screen.queryByRole("list", { name: "Flour packages", hidden: true }),
@@ -587,5 +589,113 @@ describe("product barcode", () => {
     expect(await within(details).findByRole("alert")).toHaveTextContent(
       "barcode check digit is invalid",
     );
+  });
+});
+
+describe("inventory selection (Heart-inbox style)", () => {
+  it("selects products and packages, then marks the ticked packages used up", async () => {
+    const { calls } = fakeApi(
+      routes({
+        "POST /api/v1/households/:hid/batches/:bid/consume": () =>
+          json(200, { batch: MAY, event_id: "e1" }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory");
+    await screen.findByRole("link", { name: "Flour" });
+    await user.click(screen.getByRole("button", { name: "Select" }));
+    const pick = screen.getByRole("checkbox", { name: "Select Flour" });
+    await user.click(pick);
+    expect(pick).toBeChecked();
+    const bar = screen.getByRole("region", { name: "Selection" });
+    expect(bar).toHaveTextContent("1 product · 2 packages selected");
+
+    // Untick one package: the product becomes partly selected.
+    await user.click(screen.getByRole("button", { name: "Show packages for Flour" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select package 2 of Flour" }));
+    expect(bar).toHaveTextContent("1 product · 1 package selected");
+    expect(pick).not.toBeChecked();
+    expect((pick as HTMLInputElement).indeterminate).toBe(true);
+
+    // Confirm inline, then exactly the ticked package is used up.
+    await user.click(within(bar).getByRole("button", { name: "Used up" }));
+    expect(bar).toHaveTextContent("Mark 1 package used up?");
+    expect(posts(calls, "/consume")).toHaveLength(0);
+    await user.click(within(bar).getByRole("button", { name: "Mark used up" }));
+    await waitFor(() => {
+      expect(posts(calls, "/consume")).toHaveLength(1);
+    });
+    const call = posts(calls, "/consume")[0];
+    expect(call?.path).toContain(`/batches/${MAY.id}/consume`);
+    expect(call?.body).toEqual({ expected_version: MAY.version, all_remaining: true });
+    expect(call?.headers.get("Idempotency-Key")).toBeTruthy();
+    expect(await screen.findByRole("status")).toHaveTextContent("1 package used up.");
+  });
+
+  it("Ctrl/Cmd-click toggles without select mode, and Escape clears", async () => {
+    fakeApi(routes());
+    const user = userEvent.setup();
+    renderApp("/inventory");
+    await screen.findByRole("link", { name: "Flour" });
+    await user.keyboard("{Control>}");
+    await user.click(screen.getByText("about 1½ bags · 2 packages"));
+    await user.keyboard("{/Control}");
+    expect(screen.getByRole("checkbox", { name: "Select Flour" })).toBeChecked();
+    expect(screen.getByRole("region", { name: "Selection" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("region", { name: "Selection" })).not.toBeInTheDocument();
+  });
+
+  it("adds the selection to the shopping list and moves packages", async () => {
+    const { calls } = fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/shopping-lists": () =>
+          json(200, {
+            items: [
+              {
+                id: "list-1",
+                name: "Shopping list",
+                status: "active",
+                open_count: 0,
+                checked_count: 0,
+                created_at: "",
+                updated_at: "",
+              },
+            ],
+            next_cursor: null,
+          }),
+        "POST /api/v1/households/:hid/shopping-lists/:lid/items": () =>
+          apiError(409, "ALREADY_EXISTS", "Flour is already on this list.", { item_id: "i1" }),
+        "POST /api/v1/households/:hid/batches/:bid/move": () =>
+          json(200, { source: MAY, destination: MAY, event_ids: [] }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory");
+    await screen.findByRole("link", { name: "Flour" });
+    await user.click(screen.getByRole("button", { name: "Select" }));
+    await user.click(screen.getByRole("button", { name: "Select all" }));
+    const bar = screen.getByRole("region", { name: "Selection" });
+    await user.click(within(bar).getByRole("button", { name: "Add to list" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "0 products added to the shopping list, 1 already on it.",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Select" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select Flour" }));
+    await user.click(
+      within(screen.getByRole("region", { name: "Selection" })).getByRole("button", {
+        name: "Move to…",
+      }),
+    );
+    await user.selectOptions(screen.getByLabelText("Move to"), FRIDGE.id);
+    await user.click(screen.getByRole("button", { name: "Move" }));
+    await waitFor(() => {
+      expect(posts(calls, "/move")).toHaveLength(2);
+    });
+    expect(posts(calls, "/move")[0]?.body).toMatchObject({
+      destination_location_id: FRIDGE.id,
+      all_remaining: true,
+    });
   });
 });

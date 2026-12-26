@@ -116,3 +116,24 @@ export const EXPIRY_FILTERS: { value: ExpiryBucket; label: string }[] = [
   { value: "later", label: "Later" },
   { value: "unknown", label: "No date" },
 ];
+
+/** Short relative date for compact rows: "today", "in 3 days", "2 days ago", "Mar 5".
+ * Always paired with a coloured dot (EXPIRY_DOT), never colour alone. */
+export function relativeExpiry(days: number | null, expiresOn: string | null): string {
+  if (days === null || expiresOn === null) return "no date";
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days === -1) return "yesterday";
+  if (days < 0) return `${String(-days)} days ago`;
+  if (days <= 30) return `in ${String(days)} days`;
+  return formatDate(expiresOn);
+}
+
+export const EXPIRY_DOT: Record<ExpiryBucket, string> = {
+  past: "bg-danger",
+  today: "bg-danger",
+  within_3_days: "bg-warning",
+  within_warning: "bg-warning",
+  later: "bg-accent",
+  unknown: "bg-border",
+};

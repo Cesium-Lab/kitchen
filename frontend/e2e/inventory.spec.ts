@@ -73,7 +73,8 @@ test("add groceries as packages, then use, update, move and discard them", async
   const row = page.getByRole("list", { name: "Products in stock" }).getByRole("listitem").first();
   await expect(row).toContainText(name);
   // One package left: the row shows its own quantity line, with nothing to expand.
-  await expect(row).toContainText("about 250 g · Fridge");
+  await expect(row).toContainText("about 250 g");
+  await expect(row).toContainText("Fridge");
   await expect(row.getByRole("button")).toHaveCount(0);
   await row.getByRole("link", { name: `Open ${name}` }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -104,7 +105,9 @@ test("track food without an amount and mark it used up", async ({ page }) => {
 test("inventory filters and sort live in the URL and survive reload", async ({ page }) => {
   await signIn(page, "/inventory");
   const panelToggle = page.getByRole("button", { name: /^Filters/ });
-  if (await panelToggle.isVisible()) await panelToggle.click(); // phone layout
+  // Phones show the panel behind a toggle; decide by width, not a racy isVisible().
+  const phone = (page.viewportSize()?.width ?? 1280) < 768;
+  if (phone) await panelToggle.click();
   const panel = page.getByRole("region", { name: "Filter results" });
   await panel.getByRole("button", { name: "Location" }).click();
   await panel.getByRole("checkbox", { name: "Fridge" }).check();
@@ -113,7 +116,7 @@ test("inventory filters and sort live in the URL and survive reload", async ({ p
   await page.getByRole("menuitemradio", { name: "Name (A–Z)" }).click();
   await expect(page).toHaveURL(/sort=name/);
   await page.reload();
-  if (await panelToggle.isVisible()) await panelToggle.click();
+  if (phone) await panelToggle.click();
   await expect(panel.getByRole("checkbox", { name: "Fridge" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Sort: Name (A–Z)" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
@@ -127,4 +130,36 @@ test("keyboard users can reach inventory actions", async ({ page, browserName })
   await page.getByRole("link", { name: "Add groceries" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/inventory\/new/);
+});
+
+test("select several products, then mark them used up from the bar", async ({ page }, testInfo) => {
+  const a = uniqueName("Rice");
+  const b = uniqueName("Beans");
+  await signIn(page, "/inventory/new");
+  for (const name of [a, b]) {
+    await page.goto("/inventory/new");
+    await page.getByRole("button", { name: "New product" }).click();
+    await page.getByLabel("Product name").fill(name);
+    await page.getByLabel("Track it by").selectOption("each");
+    await page.getByLabel("Amount per package").fill("2");
+    await page.getByLabel("Stored in").selectOption({ label: "Pantry" });
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+  await page.goto("/inventory");
+  await page.getByRole("button", { name: "Select" }).click();
+  await page.getByRole("checkbox", { name: `Select ${a}` }).check();
+  await page.getByRole("checkbox", { name: `Select ${b}` }).check();
+  const bar = page.getByRole("region", { name: "Selection" });
+  await expect(bar).toContainText("2 products · 2 packages selected");
+  await expectNoHorizontalOverflow(page);
+  if (testInfo.project.name === "chromium-desktop") {
+    await page.screenshot({ path: testInfo.outputPath("inventory-select.png") });
+  }
+  await bar.getByRole("button", { name: "Used up" }).click();
+  await bar.getByRole("button", { name: "Mark used up" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "2 packages used up." })).toBeVisible();
+  const list = page.getByRole("list", { name: "Products in stock" });
+  await expect(list.getByRole("link", { name: a, exact: true })).toHaveCount(0);
+  await expect(list.getByRole("link", { name: b, exact: true })).toHaveCount(0);
 });
