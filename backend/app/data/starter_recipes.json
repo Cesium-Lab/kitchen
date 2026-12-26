@@ -1,0 +1,4021 @@
+{
+ "version": 1,
+ "source": "docs/RECIPE_WISHLIST.md",
+ "recipes": [
+  {
+   "slug": "carne-asada-tacos-with-habanero-sauce",
+   "title": "Carne asada tacos with habanero sauce",
+   "description": "charred, citrusy",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "skirt steak",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "corn tortillas",
+     "note": null,
+     "quantity": "8",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "orange juice",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lime juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "minced garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ancho powder",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cilantro",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "habanero sauce",
+     "note": null,
+     "quantity": "4",
+     "unit": "tbsp",
+     "optional": false,
+     "links": [
+      "tomato-free-habanero-hot-sauce",
+      "roasted-tomato-habanero-salsa"
+     ]
+    }
+   ],
+   "instructions": "1. Marinate steak with juice, garlic, oil, and seasonings for 30 minutes in the fridge.\n2. Grill over high heat to 145°F and rest 3 minutes. Slice across the grain.\n3. Warm tortillas and fill with steak, cilantro, and sauce.",
+   "references": [
+    "https://www.isabeleats.com/carne-asada-tacos/comment-page-2/",
+    "https://www.goya.com/en/recipes/carne-asada-tacos/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "tomato-free-habanero-hot-sauce",
+   "title": "Tomato-free habanero hot sauce",
+   "description": "carrot, garlic, and vinegar",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican",
+    "sauce"
+   ],
+   "base_servings": "1",
+   "yield_text": "¾ cup",
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "habaneros",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrot",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "small shallot",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "white vinegar",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "paprika",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oregano",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": "pinch",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Chop the vegetables and simmer with vinegar, water, and seasonings until the carrot softens, about 15 minutes.\n2. Cool slightly and blend smooth. Chill in a clean container.",
+   "references": [
+    "https://www.chilipeppermadness.com/recipes/habanero-hot-sauce/",
+    "https://latortilleria.com.au/recipes/salsa-habanero-yucateca/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "roasted-tomato-habanero-salsa",
+   "title": "Roasted tomato–habanero salsa",
+   "description": "cooked tomato",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican",
+    "sauce"
+   ],
+   "base_servings": "1",
+   "yield_text": "1 cup",
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "Roma tomatoes",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "habanero",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic clove",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "white onion",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Broil tomatoes, pepper, garlic, and onion on a tray, turning as needed, until softened and charred in spots, about 8–12 minutes.\n2. Peel the garlic and blend everything with salt, starting with half the pepper and adding more to taste.",
+   "references": [
+    "https://patijinich.com/roasted-tomato-and-habanero-salsa/",
+    "https://www.rickbayless.com/recipe/roasted-tomato-habanero-salsa/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "chicken-tinga-quesadillas",
+   "title": "Chicken tinga quesadillas",
+   "description": "smoky, crisp, good for leftovers",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "shredded cooked chicken",
+     "note": null,
+     "quantity": "2",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "small flour tortillas",
+     "note": null,
+     "quantity": "8",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Oaxaca cheese",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sliced white onion",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "minced garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "crushed tomatoes",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "chipotle in adobo",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Sauté onion and garlic in oil. Add tomatoes, chopped chipotle, and salt, then simmer 10 minutes.\n2. Stir in the chicken and heat through. Divide filling and cheese among tortillas and fold.\n3. Toast in a skillet over medium heat until both sides are golden and the cheese melts.",
+   "references": [
+    "https://www.mimaseca.com/en/recetas-ingles/chicken-tinga-quesadillas/",
+    "https://fellybull.com/chicken-tinga-quesadillas/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "pollo-asado-with-roasted-peppers",
+   "title": "Pollo asado with roasted peppers",
+   "description": "citrusy grilled chicken",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "bone-in chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "bell peppers",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "achiote paste",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "orange juice",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lime juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Mexican oregano",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Blend everything except chicken and peppers into a marinade. Coat chicken and refrigerate 30 minutes.\n2. Roast at 425°F with sliced peppers for 30–40 minutes, until chicken reaches 165°F.",
+   "references": [
+    "https://www.chilipeppermadness.com/chili-pepper-recipes/chicken/pollo-asado/",
+    "https://therecipecritic.com/pollo-asado/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "carnitas",
+   "title": "Carnitas",
+   "description": "crisp pork for tacos or rice bowls",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican"
+   ],
+   "base_servings": "6",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "pork shoulder",
+     "note": null,
+     "quantity": "3",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "orange",
+     "note": "juice",
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lime",
+     "note": "juice",
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "quartered onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Mexican oregano",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "bay leaves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cut pork into large chunks, season, and put in a covered Dutch oven with everything else. Bake at 300°F until fork-tender, about 3 hours.\n2. Shred, moisten with some cooking liquid, and broil on a tray until the edges crisp.",
+   "references": [
+    "https://www.hallmarkchannel.com/home-and-family/recipes/vanessa-mathison-oven-carnitas",
+    "https://www.jocooks.com/ingredient/pork/pork-carnitas/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "chicken-enchiladas-verdes",
+   "title": "Chicken enchiladas verdes",
+   "description": "tangy, good for a group",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "shredded cooked chicken",
+     "note": null,
+     "quantity": "2",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "corn tortillas",
+     "note": null,
+     "quantity": "8",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "tomatillos",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "serrano",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "white onion",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cilantro",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "chicken stock",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Monterey Jack",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Broil tomatillos, serrano, onion, and garlic until softened. Blend with cilantro, stock, and salt and simmer in oil for 5 minutes.\n2. Warm tortillas, fill with chicken, and roll into a baking dish. Cover with salsa and cheese.\n3. Bake at 400°F until bubbling, about 20 minutes.",
+   "references": [
+    "https://www.chilipeppermadness.com/recipes/chicken-enchiladas-verde/",
+    "https://www.skinnytaste.com/enchiladas-verdes-green-enchiladas/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "bean-and-cheese-quesadillas-with-sauteed-onions",
+   "title": "Bean and cheese quesadillas with sautéed onions",
+   "description": "quick snack",
+   "cuisine": "Mexican",
+   "tags": [
+    "mexican",
+    "quick",
+    "snack"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "large flour tortillas",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked black beans",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Monterey Jack",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sliced yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ground cumin",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Sauté onion in oil until soft. Mash or stir in the beans, cumin, and salt and heat through.\n2. Fill tortillas with beans and cheese, fold, and toast on both sides in a skillet.",
+   "references": [
+    "https://www.camelliabrand.com/recipes/cheesy-bean-quesadilla/",
+    "https://www.mamalatinatips.com/2013/09/quesadillas-with-black-beans-recipe.html"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "cumin-beef-with-onions",
+   "title": "Cumin beef with onions",
+   "description": "bold, savory, quick",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese",
+    "quick"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "flank steak",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "minced ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin seeds",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ground cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dried red chiles",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Shaoxing wine",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cornstarch",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": "to taste",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Slice beef thinly against the grain. Toss with soy sauce, wine, and cornstarch.\n2. Sear beef in hot oil in batches and transfer out. Fry sliced onion, garlic, ginger, chiles, and cumin.\n3. Return beef and stir-fry just until cooked through. Taste for salt.",
+   "references": [
+    "https://khinskitchen.com/cumin-beef-stir-fry/",
+    "https://www.beyondkimchee.com/cumin-beef/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "ginger-scallion-chicken-with-rice",
+   "title": "Ginger-scallion chicken with rice",
+   "description": "aromatic, simple",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "bone-in chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": "2-inch piece",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dry jasmine rice",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": "as needed",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cook rice according to package. Poach chicken with half the ginger, two scallions, and half the salt until it reaches 165°F.\n2. Mince remaining ginger and scallions. Pour the warmed oil over them, add remaining salt, and spoon over sliced chicken and rice.",
+   "references": [
+    "https://www.lcbo.com/en/recipe/white-cut-chicken-with-ginger-scallion-sauce/F202302020",
+    "https://www.foodnetwork.com/recipes/food-network-kitchen/ginger-scallion-chicken-and-rice-22405017"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "three-cup-chicken",
+   "title": "Three-cup chicken",
+   "description": "sticky, gingery, basil-forward",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "bone-in chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "6",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": "2-inch piece",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Thai basil",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "toasted sesame oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dark soy sauce",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "rice wine",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Sauté sliced ginger and garlic in sesame oil, then add chicken and brown lightly.\n2. Add both soy sauces, wine, and sugar. Cover and simmer until chicken reaches 165°F.\n3. Uncover to reduce the sauce, then fold in basil just before serving.",
+   "references": [
+    "https://www.jamesbeard.org/recipes/three-cup-chicken",
+    "https://www.foodelicacy.com/three-cup-chicken/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "mapo-tofu-with-ground-pork",
+   "title": "Mapo tofu with ground pork",
+   "description": "spicy, numbing, saucy",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "ground pork",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soft tofu",
+     "note": null,
+     "quantity": "14",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "doubanjiang",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "fermented black beans",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ground Sichuan peppercorns",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "stock",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cornstarch",
+     "note": null,
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Brown pork in oil. Stir in doubanjiang, black beans, garlic, ginger, and half the scallions.\n2. Add stock, soy, and cubed tofu, then simmer gently for 5 minutes.\n3. Stir cornstarch into 2 tbsp cold water, add it gradually, and simmer until glossy. Finish with pepper and scallions.",
+   "references": [
+    "https://www.recipetineats.com/mapo-tofu/",
+    "https://www.curiouscuisiniere.com/chinese-sichuan-mapo-tofu/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "red-braised-pork-belly",
+   "title": "Red-braised pork belly",
+   "description": "rich, sweet-savory, make-ahead",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "skin-on pork belly",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Shaoxing wine",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dark soy sauce",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": null,
+     "quantity": "2",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Blanch cubed pork for 3 minutes, drain, and pat dry. Melt sugar in oil and turn pork in the glaze.\n2. Add wine, soy sauces, and water. Cover and simmer until tender, about 60–90 minutes.\n3. Uncover and reduce until the sauce coats the pork.",
+   "references": [
+    "https://thewoksoflife.com/shanghai-style-braised-pork-belly/",
+    "https://thewoksoflife.com/red-cooked-pork-hong-shao-rou-grandmas-version/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "beef-and-broccoli",
+   "title": "Beef and broccoli",
+   "description": "savory, good for meal prep",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "flank steak",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "broccoli",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oyster sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Shaoxing wine",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "stock",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cornstarch",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Toss thinly sliced beef with wine, half the soy and half the cornstarch. Blanch broccoli for 90 seconds and drain.\n2. Sear beef in batches and remove. Cook garlic and ginger briefly in remaining oil.\n3. Mix oyster sauce, remaining soy and cornstarch, stock, and sugar. Add to pan with beef and broccoli and stir until glossy.",
+   "references": [
+    "https://www.sbs.com.au/food/recipe/beef-and-broccoli/2kvadtsno",
+    "https://www.sbs.com.au/food/recipe/beef-with-broccoli-and-oyster-sauce/5dg1h5pxv"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "ginger-scallion-egg-fried-rice",
+   "title": "Ginger-scallion egg fried rice",
+   "description": "quick use for leftover rice",
+   "cuisine": "Chinese",
+   "tags": [
+    "chinese",
+    "quick"
+   ],
+   "base_servings": "3",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "cold cooked rice",
+     "note": null,
+     "quantity": "3",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "eggs",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "light soy sauce",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Scramble eggs in a little neutral oil and transfer to a plate.\n2. Fry minced ginger, garlic, and scallion whites briefly. Add cold rice, breaking up clumps and frying until hot.\n3. Fold in eggs, soy, sesame oil, scallion greens, and salt to taste.",
+   "references": [
+    "https://mekhalaliving.com/recipe/ginger-scallion-egg-fried-rice/",
+    "https://www.surlatable.com/recipe/scallion-fried-rice/REC-370274"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "oyakodon",
+   "title": "Oyakodon",
+   "description": "soft eggs, chicken, savory broth",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese"
+   ],
+   "base_servings": "2",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "eggs",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dashi",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mirin",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked short-grain rice",
+     "note": null,
+     "quantity": "2",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Simmer sliced onion with dashi, soy, mirin, and sugar. Add bite-size chicken and cook to 165°F.\n2. Pour in beaten eggs, cover, and cook until set. Slide over rice and top with scallion.",
+   "references": [
+    "https://www.kikkoman.com/en/cookbook/recipe/00000809.html",
+    "https://www.allrecipes.com/recipe/128589/oyakodon-japanese-chicken-and-egg-rice-bo"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "chicken-teriyaki-bowls-with-blistered-broccoli",
+   "title": "Chicken teriyaki bowls with blistered broccoli",
+   "description": "glossy, sweet-savory",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese"
+   ],
+   "base_servings": "3",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mirin",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sake",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "broccoli",
+     "note": null,
+     "quantity": "12",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked short-grain rice",
+     "note": null,
+     "quantity": "3",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Whisk soy, mirin, sake, and sugar. Sear chicken in oil until browned and 165°F.\n2. Pour sauce into the skillet and reduce to a glaze. Blister broccoli separately in a hot skillet with a little oil and water.\n3. Slice chicken and serve over rice with broccoli.",
+   "references": [
+    "https://www.justonecookbook.com/chicken-teriyaki/",
+    "https://sudachirecipes.com/japanese-teriyaki-chicken/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "karaage",
+   "title": "Karaage",
+   "description": "gingery, crisp chicken",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "grated ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sake",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "potato starch",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": "for frying",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cut thighs into chunks and marinate in ginger, garlic, soy, and sake for 30 minutes in the fridge.\n2. Drain excess marinade, coat in starch, and fry in batches at 350°F until golden and 165°F inside. Drain and serve with lemon.",
+   "references": [
+    "https://www.justonecookbook.com/karaage/",
+    "https://www.kikkoman.com/en/cookbook/washoku/karaage.html"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "gyudon",
+   "title": "Gyudon",
+   "description": "simmered beef and onions",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "thinly sliced beef",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dashi",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mirin",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sake",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked short-grain rice",
+     "note": null,
+     "quantity": "4",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Simmer onion in dashi with soy, mirin, sake, and sugar until tender.\n2. Add sliced beef and simmer until cooked. Spoon over rice with broth and sliced scallions.",
+   "references": [
+    "https://www.justonecookbook.com/gyudon/",
+    "https://japanesecooking101.com/gyudon-recipe-beef-bowl/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "ginger-pork-with-sauteed-cabbage",
+   "title": "Ginger pork with sautéed cabbage",
+   "description": "quick, savory",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese",
+    "quick"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "thinly sliced pork loin",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "grated ginger",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mirin",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sake",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "small cabbage",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Slice and sauté cabbage in some oil with salt until softened and browned in spots.\n2. Sear pork in remaining oil. Add ginger, soy, mirin, and sake, then cook until glazed and pork reaches 145°F. Rest 3 minutes and serve with cabbage.",
+   "references": [
+    "https://www.justonecookbook.com/ginger-pork-shogayaki/",
+    "https://www.japancentre.com/en/recipe/33-shogayaki-ginger-pork"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "japanese-beef-curry",
+   "title": "Japanese beef curry",
+   "description": "mild, rich, reheats well",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese"
+   ],
+   "base_servings": "6",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "beef chuck",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onions",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrots",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "potatoes",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Japanese curry roux",
+     "note": "or package amount for 4 cups liquid",
+     "quantity": "4",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "beef stock",
+     "note": null,
+     "quantity": "4",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked rice",
+     "note": null,
+     "quantity": "6",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Brown cubed beef in oil. Add sliced onions and stock and simmer until nearly tender, about 75 minutes.\n2. Simmer carrots and potatoes in the pot until soft. Turn off heat, dissolve curry roux, then simmer briefly until thickened.\n3. Serve with rice.",
+   "references": [
+    "https://www.justonecookbook.com/japanese-beef-curry/",
+    "https://japan-food.jetro.go.jp/en/recipe/122.html"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "salmon-musubi-or-onigiri",
+   "title": "Salmon musubi or onigiri",
+   "description": "portable snack",
+   "cuisine": "Japanese",
+   "tags": [
+    "japanese",
+    "snack"
+   ],
+   "base_servings": "6",
+   "yield_text": "6 rice balls",
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "salmon fillet",
+     "note": null,
+     "quantity": "6",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dry short-grain rice",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "nori sheets",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": "as needed",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cook rice according to package. Salt and bake salmon at 400°F to 145°F, then flake.\n2. With damp, lightly salted hands or a mold, enclose salmon in warm rice and shape into six triangles.\n3. Wrap each with a strip of nori just before serving.",
+   "references": [
+    "https://jeccachantilly.com/salted-salmon-onigiri/",
+    "https://www.alaskaseafood.org/recipe/alaska-pink-salmon-onigiri/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "bulgogi-bowls-with-onions-and-mushrooms",
+   "title": "Bulgogi bowls with onions and mushrooms",
+   "description": "caramelized, savory-sweet",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "thinly sliced ribeye",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mushrooms",
+     "note": null,
+     "quantity": "8",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Asian pear",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cooked rice",
+     "note": null,
+     "quantity": "4",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Mix grated pear, soy, garlic, scallions, sugar, and sesame oil. Marinate beef for 30 minutes in the fridge.\n2. Sauté sliced onion and mushrooms and transfer out. Sear beef in batches, then return vegetables to the pan.\n3. Spoon over rice.",
+   "references": [
+    "https://www.koreanbapsang.com/bulgogi-deopbap-bulgogi-rice-bowl/",
+    "https://www.tastingtable.com/1867908/beef-bulgogi-rice-bowl-recipe/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "la-galbi",
+   "title": "LA galbi",
+   "description": "charred short ribs, good for friends",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "flanken-cut beef short ribs",
+     "note": null,
+     "quantity": "2",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Asian pear",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "brown sugar",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "black pepper",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Blend the marinade ingredients and coat ribs. Refrigerate for 4 hours or overnight.\n2. Grill over medium-high heat, turning until charred and cooked to 145°F. Rest 3 minutes before serving.",
+   "references": [
+    "https://www.maangchi.com/recipe/LA-galbi",
+    "https://www.foodnetwork.com/recipes/food-network-kitchen/la-galbi-9544662"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "grilled-pork-belly-with-grilled-scallions",
+   "title": "Grilled pork belly with grilled scallions",
+   "description": "crisp, rich",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "fresh thick-cut pork belly",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "8",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "toasted sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ssamjang",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Slice pork belly into strips and grill or sear in batches until browned and crisp-edged and pork reaches 145°F. Rest 3 minutes.\n2. Grill scallions until softened. Mix salt and sesame oil for dipping or serve with ssamjang.",
+   "references": [
+    "https://www.maangchi.com/recipe/samgyeopsal-gui",
+    "https://marcwiner.com/en/samgyeopsal/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "spicy-grilled-pork",
+   "title": "Spicy grilled pork",
+   "description": "sweet heat",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "thinly sliced pork shoulder",
+     "note": null,
+     "quantity": "1.25",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "gochujang",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "gochugaru",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Mix seasonings and toss with pork and onion. Refrigerate 30 minutes.\n2. Grill or sear in batches until browned and cooked through. Scatter sliced scallions over the pork.",
+   "references": [
+    "https://www.maangchi.com/recipe/dwaeji-bulgogi",
+    "https://korean.kitchen/recipe/dwaeji-bulgogi/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "soy-garlic-grilled-chicken-thighs",
+   "title": "Soy-garlic grilled chicken thighs",
+   "description": "savory, easy to batch",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "brown sugar",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "scallions",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Stir marinade ingredients together, reserving part of the scallions for serving. Coat chicken and refrigerate for 30 minutes.\n2. Grill over medium-high heat until browned and 165°F inside. Slice and top with remaining scallions.",
+   "references": [
+    "https://tarasmulticulturaltable.com/dak-bulgogi-korean-marinated-chicken/",
+    "https://twokooksinthekitchen.com/chicken-bulgogi-recipe/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "japchae-with-beef-and-cooked-vegetables",
+   "title": "Japchae with beef and cooked vegetables",
+   "description": "savory-sweet noodles, good for a group",
+   "cuisine": "Korean barbecue–style",
+   "tags": [
+    "korean"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "sweet potato glass noodles",
+     "note": null,
+     "quantity": "8",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "thinly sliced beef",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "spinach",
+     "note": null,
+     "quantity": "4",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrot",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "small onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "shiitakes",
+     "note": null,
+     "quantity": "4",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame seeds",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cook noodles according to package and drain. Blanch spinach and squeeze it dry.\n2. Sauté sliced carrot, onion, and mushrooms. Sear beef and garlic in the same pan.\n3. Toss noodles, vegetables, and beef with soy, sugar, and sesame oil. Warm through and sprinkle with seeds.",
+   "references": [
+    "https://www.chewoutloud.com/jap-chae-korean-stir-fry-noodles-gf/",
+    "https://www.foodnetwork.com/recipes/sweet-potato-noodles-with-beef-and-mushrooms-japchae-2119576"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "chicken-tikka",
+   "title": "Chicken tikka",
+   "description": "smoky, tangy, yogurt-marinated",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "plain yogurt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon juice",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Kashmiri chile powder",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coriander",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garam masala",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Toss chicken chunks with marinade and refrigerate for 1 hour.\n2. Space chicken on a rack over a tray. Roast at 450°F until 165°F inside, about 15–20 minutes. Broil briefly for char if desired.",
+   "references": [
+    "https://www.indianhealthyrecipes.com/chicken-tikka-in-oven/",
+    "https://gypsyplate.com/chicken-tikkas/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "tandoori-style-chicken-thighs",
+   "title": "Tandoori-style chicken thighs",
+   "description": "charred, spiced, good for batch cooking",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "bone-in chicken thighs",
+     "note": null,
+     "quantity": "2",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "plain yogurt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Kashmiri chile powder",
+     "note": null,
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coriander",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garam masala",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "turmeric",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Slash the thickest part of each thigh, coat with marinade, and refrigerate for 2 hours.\n2. Roast on a rack at 425°F until the thickest part reaches 165°F, about 35–45 minutes. Broil briefly for more char.",
+   "references": [
+    "https://easychickenrecipes.com/tandoori-chicken-thighs/",
+    "https://www.foodnetwork.com/recipes/sandra-lee/tandoori-chicken-thighs-recipe-1950459"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "keema-matar",
+   "title": "Keema matar",
+   "description": "spiced minced meat and peas",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "ground lamb or beef",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "peas",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "crushed tomatoes",
+     "note": null,
+     "quantity": "1",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coriander",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "turmeric",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garam masala",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Brown chopped onion in oil, then add ginger, garlic, cumin, coriander, and turmeric.\n2. Brown ground meat, add tomatoes and salt, and simmer 10 minutes. Stir in peas and cook until tender and ground meat reaches 160°F.\n3. Finish with garam masala.",
+   "references": [
+    "https://www.tfninternational.com/food/keema-matar-minced-lamb-and-pea-curry-with-manoj-chopra/",
+    "https://www.greensaffron.com/recipe/keema-matar-recipe/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "chicken-biryani",
+   "title": "Chicken biryani",
+   "description": "aromatic dinner-party main",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "6",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "bone-in chicken thighs",
+     "note": null,
+     "quantity": "2",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "basmati rice",
+     "note": null,
+     "quantity": "2",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "plain yogurt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onions",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "minced garlic",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "green chile",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "biryani masala",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mint",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cilantro",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ghee",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": "plus salted rice water",
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Marinate chicken with yogurt, ginger, garlic, chile, masala, lemon, and salt for 1 hour in the fridge. Brown sliced onions in ghee.\n2. In a heavy pot, cook chicken and half the onions until chicken reaches 165°F. Separately parboil rice in salted water until still firm and drain.\n3. Layer rice, remaining onions, and herbs over chicken. Cover tightly and steam on low until rice is tender, about 20 minutes.",
+   "references": [
+    "https://www.indianhealthyrecipes.com/chicken-dum-biryani/",
+    "https://faridascookbook.com/chicken-dum-biryani-chicken-pot-biryani-chicken-biryani/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "kathi-rolls-with-chicken-and-sauteed-onions",
+   "title": "Kathi rolls with chicken and sautéed onions",
+   "description": "portable, spiced",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "parathas",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "eggs",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "plain yogurt",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garam masala",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Marinate sliced chicken in yogurt, spices, ginger, garlic, lemon juice, and salt for 30 minutes in the fridge. Sear until 165°F. Sauté the sliced onion.\n2. For each roll, pour one beaten egg into an oiled skillet, press a warmed paratha onto it, and flip when set.\n3. Fill with chicken and onion and roll up.",
+   "references": [
+    "https://www.indianhealthyrecipes.com/chicken-kathi-roll/",
+    "https://food.ndtv.com/recipe-chicken-kathi-roll-98773"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "lemon-rice-with-toasted-peanuts",
+   "title": "Lemon rice with toasted peanuts",
+   "description": "bright, crunchy side or leftover rice meal",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "cooked rice",
+     "note": null,
+     "quantity": "3",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "roasted peanuts",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "mustard seeds",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "urad dal",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "chana dal",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dried red chiles",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "curry leaves",
+     "note": null,
+     "quantity": "8",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "turmeric",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "oil",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Heat oil and toast mustard seeds and dals until the seeds pop and dals turn golden. Add chiles, curry leaves, peanuts, and turmeric briefly.\n2. Fold seasoning into rice and heat through. Take off the heat and add lemon juice and salt.",
+   "references": [
+    "https://www.indianhealthyrecipes.com/lemon-rice-recipe/",
+    "https://www.archanaskitchen.com/recipe/lemon-rice-recipe-elumichai-sadam-chitranna"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "pepper-chicken-fry",
+   "title": "Pepper chicken fry",
+   "description": "bold black pepper and curry leaves",
+   "cuisine": "Indian",
+   "tags": [
+    "indian"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "boneless chicken thighs",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "lb",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "crushed black pepper",
+     "note": null,
+     "quantity": "2",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "curry leaves",
+     "note": null,
+     "quantity": "10",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ground fennel",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coriander",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "turmeric",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coconut oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Fry curry leaves and sliced onion in coconut oil. Add ginger, garlic, and ground spices.\n2. Add bite-size chicken and salt and sear. Cover until nearly cooked, then uncover and cook to 165°F, stirring until the coating is dry and fragrant.",
+   "references": [
+    "https://www.greatbritishchefs.com/recipes/keralan-chicken-pepper-fry-recipe",
+    "https://www.sbs.com.au/food/recipe/black-pepper-chicken-fry/1uz6p4c6g"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "white-bean-and-garlic-toast",
+   "title": "White bean and garlic toast",
+   "description": "savory, fast",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry",
+    "quick",
+    "snack"
+   ],
+   "base_servings": "2",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "white beans",
+     "note": "15-oz can",
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "slices crusty bread",
+     "note": null,
+     "quantity": "4",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "olive oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Warm drained beans in oil with minced garlic, then mash lightly with lemon juice, salt, and pepper.\n2. Toast bread and spoon the warm beans on top.",
+   "references": [
+    "https://whatscookingkelli.com/2020/02/28/lemony-white-beans-on-toast-2/",
+    "https://chosenfoods.com/blogs/central/marinated-lemon-garlic-white-beans-on-toast"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "peanut-butter-banana-and-cinnamon-toast",
+   "title": "Peanut butter, banana, and cinnamon toast",
+   "description": "sweet, fast",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry",
+    "quick",
+    "snack"
+   ],
+   "base_servings": "1",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "slices bread",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "peanut butter",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "banana",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ground cinnamon",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Toast bread and spread with peanut butter.\n2. Top with sliced banana and cinnamon.",
+   "references": [
+    "https://www.bbcgoodfood.com/recipes/peanut-butter-banana-toast/",
+    "https://www.vnannj.org/peanut-butter-banana-cinnamon-toast.html"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "peanut-lime-noodles-with-sauteed-cabbage",
+   "title": "Peanut-lime noodles with sautéed cabbage",
+   "description": "tangy, nutty",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "noodles",
+     "note": null,
+     "quantity": "8",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "shredded cabbage",
+     "note": null,
+     "quantity": "3",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrot",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "peanut butter",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lime juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "noodle water",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": true,
+     "links": []
+    }
+   ],
+   "instructions": "1. Cook noodles and reserve some cooking water. Sauté cabbage and grated carrot in neutral oil until softened.\n2. Whisk peanut butter, lime, soy, garlic, ginger, sesame oil, and enough noodle water to loosen.\n3. Toss noodles, vegetables, and sauce in the warm pan.",
+   "references": [
+    "https://www.offthemuck.com/recipes/main-dishes/vegetable-noodle-stir-fry-with-peanut-lime-sauce",
+    "https://www.yeprecipes.com/img-thai-vegetable-peanut-noodles-1139.htm"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "crisp-soy-ginger-tofu-with-broccoli",
+   "title": "Crisp soy-ginger tofu with broccoli",
+   "description": "savory, crunchy",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "extra-firm tofu",
+     "note": null,
+     "quantity": "14",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "broccoli",
+     "note": null,
+     "quantity": "12",
+     "unit": "oz",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cornstarch",
+     "note": null,
+     "quantity": "3",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ginger",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "soy sauce",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "rice vinegar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sesame oil",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "neutral oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "sugar",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Pat tofu dry, cube, and toss with 2 tbsp cornstarch. Pan-fry in neutral oil until crisp and set aside.\n2. Sauté broccoli with a splash of water until tender-crisp. Add ginger and garlic briefly.\n3. Whisk remaining starch with water, soy, vinegar, sesame oil, and sugar. Add to skillet, simmer until glossy, and fold in tofu.",
+   "references": [
+    "https://omnivorescookbook.com/tofu-and-broccoli/",
+    "https://www.tudublin.ie/media/website/explore/about-the-university/sustainability/documents/TU-Dublin-Healthy-Campus-Cookbook.pdf#page=19"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "roasted-chickpeas-and-vegetables-with-lemon-tahini",
+   "title": "Roasted chickpeas and vegetables with lemon tahini",
+   "description": "wraps or bowls",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry"
+   ],
+   "base_servings": "4",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "chickpeas",
+     "note": "15-oz cans",
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "small cauliflower",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrots",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "red onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "olive oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "cumin",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "smoked paprika",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "tahini",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "lemon juice",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic clove",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "water",
+     "note": "as needed",
+     "quantity": null,
+     "unit": null,
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Pat drained chickpeas dry. Toss them and chopped vegetables with oil, spices, and salt. Roast at 425°F until browned and tender, about 30 minutes.\n2. Whisk tahini, lemon, and grated garlic with water to a pourable consistency. Drizzle over roasted vegetables and chickpeas.",
+   "references": [
+    "https://www.okonomikitchen.com/sheet-pan-roasted-vegetable-bowls/",
+    "https://thedietitianfeed.com/2022/11/14/maple-tahini-roasted-chickpeas-and-veggie-sheet-pan/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "make-ahead-lentil-stew",
+   "title": "Make-ahead lentil stew",
+   "description": "filling, easy to scale",
+   "cuisine": "Snacks and flexible pantry meals",
+   "tags": [
+    "pantry"
+   ],
+   "base_servings": "6",
+   "yield_text": null,
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "brown or green lentils",
+     "note": null,
+     "quantity": "1.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "yellow onion",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "carrots",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "celery stalks",
+     "note": null,
+     "quantity": "2",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic cloves",
+     "note": null,
+     "quantity": "3",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "vegetable stock",
+     "note": null,
+     "quantity": "6",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "bay leaf",
+     "note": null,
+     "quantity": "1",
+     "unit": "each",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "dried thyme",
+     "note": null,
+     "quantity": "1",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "olive oil",
+     "note": null,
+     "quantity": "2",
+     "unit": "tbsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "salt",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "pepper",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Sauté diced onion, carrots, and celery in oil until soft. Add garlic and thyme for 30 seconds.\n2. Add rinsed lentils, stock, and bay leaf. Simmer until tender, about 35–45 minutes.\n3. Remove bay, season to taste, and mash a ladleful of lentils back into the pot if you want a thicker stew.",
+   "references": [
+    "https://uhs.berkeley.edu/sites/default/files/now-lentilstew.pdf#page=1",
+    "https://chefani.com/norwegian-lentil-stew/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  },
+  {
+   "slug": "canes-style-dipping-sauce",
+   "title": "Cane’s-style dipping sauce",
+   "description": "copycat with ketchup and black pepper",
+   "cuisine": "Dipping sauces",
+   "tags": [
+    "sauce"
+   ],
+   "base_servings": "1",
+   "yield_text": "¾ cup",
+   "total_minutes": null,
+   "ingredients": [
+    {
+     "label": "mayonnaise",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "ketchup",
+     "note": null,
+     "quantity": "0.25",
+     "unit": "cup",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "Worcestershire sauce",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "garlic powder",
+     "note": null,
+     "quantity": "0.5",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    },
+    {
+     "label": "coarsely ground black pepper",
+     "note": null,
+     "quantity": "0.75",
+     "unit": "tsp",
+     "optional": false,
+     "links": []
+    }
+   ],
+   "instructions": "1. Whisk everything together until evenly blended.\n2. Cover and refrigerate at least 1 hour, or overnight for a more blended flavor.",
+   "references": [
+    "https://www.thekitchn.com/canes-sauce-recipe-23280925",
+    "https://www.kitchensanctuary.com/canes-sauce-recipe-copycat/"
+   ],
+   "attribution": "Cesium Kitchen starter version (docs/RECIPE_WISHLIST.md); source links are references only."
+  }
+ ]
+}

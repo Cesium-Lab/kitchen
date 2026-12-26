@@ -11,6 +11,7 @@ from app.models.capture import (
 from app.models.catalog import Category, Location, Product
 from app.models.identity import AuthSession, Household, HouseholdMember, User
 from app.models.inventory import IdempotencyRecord, InventoryBatch, PurchaseLine, StockEvent
+from app.models.recipes import Recipe, RecipeCook, RecipeIngredient
 from app.models.shopping import PurchaseReceipt, ShoppingItem, ShoppingList, StockThreshold
 
 __all__ = [
@@ -29,6 +30,9 @@ __all__ = [
     "ProductLookupCache",
     "PurchaseLine",
     "PurchaseReceipt",
+    "Recipe",
+    "RecipeCook",
+    "RecipeIngredient",
     "ScanSession",
     "ScanSessionItem",
     "ShoppingItem",

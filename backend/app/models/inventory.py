@@ -64,6 +64,10 @@ class InventoryBatch(Base):
             ["household_id", "origin_batch_id"],
             ["inventory_batches.household_id", "inventory_batches.id"],
         ),
+        ForeignKeyConstraint(
+            ["household_id", "recipe_cook_id"],
+            ["recipe_cooks.household_id", "recipe_cooks.id"],
+        ),
         CheckConstraint("quantity_mode IN ('measured', 'unknown')", name="quantity_mode"),
         CheckConstraint("status IN ('active', 'depleted', 'discarded', 'closed')", name="status"),
         # Row-local invariants (spec §4.2): known active > 0, known closed = 0, unknown NULL.
@@ -102,7 +106,7 @@ class InventoryBatch(Base):
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Provenance: the package this one was split or moved from (None for purchased stock).
     origin_batch_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
-    # Leftovers: optional in-app reminder date; recipe cook it came from (FK in Checkpoint 5).
+    # Leftovers: optional in-app reminder date; the recipe cook it came from.
     remind_on: Mapped[date | None] = mapped_column(Date)
     recipe_cook_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
@@ -122,6 +126,11 @@ class StockEvent(Base):
         ForeignKeyConstraint(
             ["household_id", "product_id"], ["products.household_id", "products.id"]
         ),
+        ForeignKeyConstraint(
+            ["household_id", "recipe_cook_id"],
+            ["recipe_cooks.household_id", "recipe_cooks.id"],
+        ),
+        Index("ix_stock_events_recipe_cook", "recipe_cook_id"),
         CheckConstraint(
             "event_type IN ('stock_in', 'consume', 'waste', 'correct', 'move_in', 'move_out',"
             " 'unknown_close')",
@@ -150,7 +159,6 @@ class StockEvent(Base):
     )
     reason: Mapped[str | None] = mapped_column(String(200))
     related_event_group: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
-    # FK to recipe_cooks is added with that table (Checkpoint 5).
     recipe_cook_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = created_at_column()

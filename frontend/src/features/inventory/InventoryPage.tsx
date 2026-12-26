@@ -240,8 +240,8 @@ export function InventoryPage(): ReactElement {
           Add groceries
         </Link>
       </PageHeader>
-      <div className="grid gap-4 md:grid-cols-[15rem_1fr] md:items-start">
-        <aside className={showFilters ? "" : "hidden md:block"}>
+      <div className="grid gap-4 md:grid-cols-[1fr_15rem] md:items-start">
+        <aside className={`md:order-last ${showFilters ? "" : "hidden md:block"}`}>
           {/* Keyed so sections re-open for active filters once the options load. */}
           {ready ? (
             <FilterPanel key="loaded" sections={sections} onClearAll={clearFilters} />

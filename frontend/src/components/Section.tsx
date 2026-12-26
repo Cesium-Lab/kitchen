@@ -22,7 +22,7 @@ export function Section({
 }
 
 export const inputClass =
-  "block min-h-11 w-full rounded-lg border border-border bg-bg px-3 disabled:opacity-70";
+  "block min-h-11 w-full rounded-lg border border-border bg-surface px-3 disabled:opacity-70";
 export const primaryButton =
   "min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-contrast disabled:opacity-60";
 export const secondaryButton =

@@ -111,6 +111,7 @@ class LeftoverCreate(StrictModel):
     expires_on: date | None = None
     remind_on: date | None = None
     notes: Notes | None = None
+    recipe_cook_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def check_mode(self) -> Self:

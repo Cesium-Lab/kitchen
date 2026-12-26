@@ -32,6 +32,14 @@ def add_leftover(
     hid = actor.household.id
     # Validate first: a foreign or archived location must be a clean 404/422, not a FK error.
     inventory.require_usable(db, Location, hid, req.location_id, "location_id")
+    if req.recipe_cook_id is not None:
+        found = db.scalar(
+            select(RecipeCook.id).where(
+                RecipeCook.household_id == hid, RecipeCook.id == req.recipe_cook_id
+            )
+        )
+        if found is None:
+            raise ApiError(404, ErrorCode.NOT_FOUND, "Recipe cook not found.", {"field": "recipe_cook_id"})
     base_unit = UNITS[req.unit].base if req.unit else "each"
     product = db.scalar(
         select(Product).where(

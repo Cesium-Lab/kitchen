@@ -3,36 +3,41 @@
 /* Dark mode follows the resolved theme on <html data-theme>, set by platform/theme.ts. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Theme tokens. Names are the platform contract shared with future Cesium apps (spec §9.1). */
+/* Theme tokens. Names are the platform contract shared with future Cesium apps (spec §9.1).
+ * Palette: the owner's "recipe card" look from the flavor-map prototype (cream cards,
+ * deep teal, amber), 2026-12-26. Text pairs meet WCAG AA (≥ 4.5:1) on bg, surface and
+ * surface-muted; borders and focus rings meet 3:1 against cards. */
 :root {
-  --cs-bg: #f6f5f1;
-  --cs-surface: #ffffff;
-  --cs-surface-muted: #eeece6;
-  --cs-border: #d9d6cd;
-  --cs-text: #1f2320;
-  --cs-text-muted: #59605a;
-  --cs-accent: #2f6b4f;
-  --cs-accent-strong: #234f3b;
-  --cs-accent-contrast: #ffffff;
+  --cs-bg: #f2ead9;
+  --cs-surface: #fcfaf1;
+  --cs-surface-muted: #e7efe9;
+  --cs-border: #6f948a;
+  --cs-text: #203e3b;
+  --cs-text-muted: #3f605b;
+  --cs-heading: #23534f;
+  --cs-accent: #2b615a;
+  --cs-accent-strong: #23534f;
+  --cs-accent-contrast: #fffdf6;
   --cs-danger: #a3332b;
-  --cs-warning: #8a5a00;
-  --cs-focus: #2f6b4f;
+  --cs-warning: #834c17;
+  --cs-focus: #286b61;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --cs-bg: #151816;
-  --cs-surface: #1d211f;
-  --cs-surface-muted: #262b28;
-  --cs-border: #3a403c;
-  --cs-text: #eceee9;
-  --cs-text-muted: #a9b0aa;
-  --cs-accent: #7cc19c;
-  --cs-accent-strong: #9bd3b4;
-  --cs-accent-contrast: #0f1a14;
+  --cs-bg: #131918;
+  --cs-surface: #1b2321;
+  --cs-surface-muted: #25302d;
+  --cs-border: #66796f;
+  --cs-text: #e9ede9;
+  --cs-text-muted: #aab7b1;
+  --cs-heading: #a9dcc4;
+  --cs-accent: #80c4a4;
+  --cs-accent-strong: #9fd3bb;
+  --cs-accent-contrast: #10201c;
   --cs-danger: #f08a80;
-  --cs-warning: #e7b75a;
-  --cs-focus: #9bd3b4;
+  --cs-warning: #e9b64f;
+  --cs-focus: #9fd3bb;
   color-scheme: dark;
 }
 
@@ -43,6 +48,7 @@
   --color-border: var(--cs-border);
   --color-text: var(--cs-text);
   --color-text-muted: var(--cs-text-muted);
+  --color-heading: var(--cs-heading);
   --color-accent: var(--cs-accent);
   --color-accent-strong: var(--cs-accent-strong);
   --color-accent-contrast: var(--cs-accent-contrast);
@@ -59,6 +65,11 @@
   }
   body {
     @apply min-h-dvh font-sans antialiased;
+  }
+  /* Recipe-card headings in deep teal (weights come from the components). */
+  h1,
+  h2 {
+    color: var(--cs-heading);
   }
   :focus-visible {
     outline: 3px solid var(--cs-focus);

@@ -51,8 +51,8 @@ export function AppShell({
         Skip to content
       </a>
       <Toolbar config={config} appName={appName} settingsPath={settingsPath} />
-      <div className="mx-auto flex w-full max-w-6xl flex-1">
-        <nav aria-label="Primary" className="hidden w-52 shrink-0 p-3 md:block">
+      <div className="flex w-full flex-1">
+        <nav aria-label="Primary" className="hidden w-48 shrink-0 py-3 pl-2 pr-1 md:block">
           <ul className="space-y-1">
             {nav.map((item) => (
               <li key={item.to}>

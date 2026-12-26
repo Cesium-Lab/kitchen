@@ -302,6 +302,36 @@ def remove(
     return batch, event
 
 
+def consume_locked(
+    db: Session,
+    actor: Actor,
+    batch: InventoryBatch,
+    base_unit: str,
+    amount: Decimal,
+    *,
+    recipe_cook_id: uuid.UUID,
+) -> StockEvent:
+    """Recipe deduction from a batch the caller already locked and validated (active,
+    measured, version checked, ``amount`` <= remaining)."""
+    current = batch.quantity_remaining or ZERO
+    if batch.quantity_mode != "measured" or batch.status != "active" or amount > current:
+        raise ApiError(
+            409,
+            ErrorCode.INSUFFICIENT_STOCK,
+            "That's more than this package has left.",
+            {"available": str(current), "unit": base_unit, "batch_id": str(batch.id)},
+        )
+    resulting = current - amount
+    batch.quantity_remaining = resulting
+    if resulting == ZERO:
+        batch.status = "depleted"
+    batch.version += 1
+    event = _event(actor, batch, "consume", base_unit, previous=current, resulting=resulting)
+    event.recipe_cook_id = recipe_cook_id
+    db.add(event)
+    return event
+
+
 # ---- move ------------------------------------------------------------------------------
 
 
