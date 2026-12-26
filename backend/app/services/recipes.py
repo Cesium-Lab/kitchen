@@ -353,6 +353,8 @@ def create_recipe(
         yield_text=req.yield_text,
         instructions=req.instructions,
         tags=sorted(set(req.tags)),
+        cuisine=req.cuisine,
+        flavors=sorted(set(req.flavors)),
         total_minutes=req.total_minutes,
         source=source,
         source_ref=source_ref,
@@ -387,6 +389,10 @@ def update_recipe(
         recipe.instructions = req.instructions or ""
     if "tags" in fields:
         recipe.tags = sorted(set(req.tags or []))
+    if "cuisine" in fields:
+        recipe.cuisine = req.cuisine
+    if "flavors" in fields:
+        recipe.flavors = sorted(set(req.flavors or []))
     if "total_minutes" in fields:
         recipe.total_minutes = req.total_minutes
     if req.ingredients is not None:
@@ -918,6 +924,8 @@ class Candidate:
     id: str
     title: str
     tags: list[str]
+    cuisine: str | None
+    flavors: list[str]
     total_minutes: int | None
     lines: list[Line]
     feasibility: Feasibility
@@ -949,6 +957,8 @@ def candidates(
                 str(recipe.id),
                 recipe.title,
                 list(recipe.tags),
+                recipe.cuisine,
+                list(recipe.flavors),
                 recipe.total_minutes,
                 lines,
                 feasibility(lines, stocks, Decimal(1)),
@@ -964,6 +974,8 @@ def candidates(
                 starter.slug,
                 starter.title,
                 list(starter.tags),
+                starter.cuisine,
+                list(starter.flavors),
                 starter.total_minutes,
                 lines,
                 feasibility(lines, stocks, Decimal(1)),
@@ -982,6 +994,8 @@ def _suggested(
         id=c.id,
         title=c.title,
         tags=c.tags,
+        cuisine=c.cuisine,
+        flavors=c.flavors,
         total_minutes=c.total_minutes,
         quick=c.quick,
         tier=c.feasibility.tier,
@@ -992,6 +1006,25 @@ def _suggested(
     )
 
 
+def matches_craving(c: Candidate, craving: str | None, flavors: Sequence[str]) -> bool:
+    """A flavor filter matches any listed flavor; a free-text craving matches when every
+    word appears in the title, cuisine, flavors, tags or an ingredient (plurals ignored)."""
+    if flavors and not set(flavors) & set(c.flavors):
+        return False
+    if craving:
+        haystack = set(
+            starters.words(
+                " ".join(
+                    [c.title, c.cuisine or "", *c.flavors, *c.tags, *(ln.label for ln in c.lines)]
+                )
+            )
+        )
+        wanted = starters.words(craving)
+        if not wanted or not all(w in haystack for w in wanted):
+            return False
+    return True
+
+
 def suggestions(
     db: Session,
     household_id: uuid.UUID,
@@ -999,6 +1032,8 @@ def suggestions(
     *,
     mode: str,
     picked: Sequence[uuid.UUID],
+    craving: str | None = None,
+    flavors: Sequence[str] = (),
     limit: int = 12,
 ) -> tuple[
     list[SuggestedRecipe], list[SuggestedRecipe], list[SuggestedRecipe], list[UnlockSuggestion]
@@ -1027,6 +1062,19 @@ def suggestions(
             )
         )
         ranked = hits[: limit * 2]
+    if craving or flavors:
+        ranked = [
+            _suggested(c, picked_set, stocks)
+            for c in sorted(
+                (c for c in pool if matches_craving(c, craving, flavors)),
+                key=lambda c: (
+                    TIER_ORDER[c.feasibility.tier] if c.feasibility.mapped_count else 3,
+                    not c.quick,
+                    c.source != "household",
+                    c.title.lower(),
+                ),
+            )
+        ][: limit * 2]
 
     unlock_counts: dict[str, list[str]] = defaultdict(list)
     unlock_label: dict[str, tuple[uuid.UUID | None, str]] = {}
@@ -1138,6 +1186,8 @@ def copy_starter(
             yield_text=starter.yield_text,
             instructions=starter.instructions,
             tags=list(starter.tags),
+            cuisine=starter.cuisine,
+            flavors=list(starter.flavors),
             total_minutes=starter.total_minutes,
             ingredients=ingredients,
         ),

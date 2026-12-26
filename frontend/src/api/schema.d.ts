@@ -636,7 +636,8 @@ export interface paths {
     /**
      * Recipe Suggestions
      * @description Feasibility tiers over your recipes and starters (spec §3.5). ``use_up`` ranks by
-     *     how many picked products a recipe uses, then tier, then earliest expiry.
+     *     how many picked products a recipe uses, then tier, then earliest expiry. ``q`` (a
+     *     craving) and ``flavor`` filter recipes into ``ranked``, by tier.
      */
     get: operations["recipe_suggestions_api_v1_households__household_id__recipe_suggestions_get"];
     put?: never;
@@ -2532,8 +2533,15 @@ export interface components {
        * @default 4
        */
       base_servings?: string;
+      /** Cuisine */
+      cuisine?: string | null;
       /** Description */
       description?: string | null;
+      /**
+       * Flavors
+       * @description Flavor/technique words, e.g. charred.
+       */
+      flavors?: string[];
       /** Ingredients */
       ingredients?: components["schemas"]["IngredientIn"][];
       /**
@@ -2562,8 +2570,12 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /** Cuisine */
+      cuisine: string | null;
       /** Description */
       description: string | null;
+      /** Flavors */
+      flavors: string[];
       /**
        * Id
        * Format: uuid
@@ -2616,7 +2628,7 @@ export interface components {
       mode: "make_now" | "use_up";
       /**
        * Ranked
-       * @description use_up: recipes using picked items.
+       * @description use_up: recipes using picked items. With `q`/`flavor`: the matching recipes, by tier.
        */
       ranked: components["schemas"]["SuggestedRecipe"][];
       /**
@@ -2632,6 +2644,10 @@ export interface components {
       availability: components["schemas"]["Availability"];
       /** Base Servings */
       base_servings: string;
+      /** Cuisine */
+      cuisine: string | null;
+      /** Flavors */
+      flavors: string[];
       /**
        * Id
        * Format: uuid
@@ -2659,10 +2675,14 @@ export interface components {
     RecipeUpdate: {
       /** Base Servings */
       base_servings?: string | null;
+      /** Cuisine */
+      cuisine?: string | null;
       /** Description */
       description?: string | null;
       /** Expected Version */
       expected_version: number;
+      /** Flavors */
+      flavors?: string[] | null;
       /** Ingredients */
       ingredients?: components["schemas"]["IngredientIn"][] | null;
       /** Instructions */
@@ -3033,6 +3053,8 @@ export interface components {
       cuisine: string;
       /** Description */
       description: string | null;
+      /** Flavors */
+      flavors: string[];
       /** Ingredients */
       ingredients: components["schemas"]["StarterIngredientOut"][];
       /** Instructions */
@@ -3147,11 +3169,15 @@ export interface components {
     };
     /** SuggestedRecipe */
     SuggestedRecipe: {
+      /** Cuisine */
+      cuisine: string | null;
       /**
        * Earliest Expiry
        * @description Among the picked products it uses.
        */
       earliest_expiry: string | null;
+      /** Flavors */
+      flavors: string[];
       /**
        * Id
        * @description Recipe UUID, or starter slug.
@@ -4902,6 +4928,10 @@ export interface operations {
       query?: {
         mode?: "make_now" | "use_up";
         product_ids?: string[] | null;
+        /** @description Craving, e.g. 'spicy noodles'. */
+        q?: string | null;
+        /** @description Repeatable flavor filter (any of). */
+        flavor?: string[] | null;
       };
       header?: never;
       path: {

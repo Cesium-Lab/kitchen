@@ -70,7 +70,7 @@ test("low-stock alert, suggestion, tick, checkout into inventory", async ({ page
 
   // Checkout review: eggs prefilled with one 12-egg carton; foil not tracked.
   await page.goto("/shopping");
-  await page.getByRole("link", { name: "Check out 2 items" }).click();
+  await page.getByRole("button", { name: "Check out 2 items" }).click();
   await expect(page.getByRole("heading", { name: "Check out" })).toBeVisible();
   const eggCard = page.getByRole("region", { name: eggs });
   await expect(eggCard.getByLabel("Amount per package")).toHaveValue("12");

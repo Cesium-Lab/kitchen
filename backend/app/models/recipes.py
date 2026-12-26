@@ -65,6 +65,11 @@ class Recipe(Base):
     tags: Mapped[list[str]] = mapped_column(
         ARRAY(String(30)), nullable=False, server_default=text("'{}'")
     )
+    # Flavor map data (owner request, D45): a cuisine label and flavor/technique words.
+    cuisine: Mapped[str | None] = mapped_column(String(40))
+    flavors: Mapped[list[str]] = mapped_column(
+        ARRAY(String(30)), nullable=False, server_default=text("'{}'")
+    )
     total_minutes: Mapped[int | None] = mapped_column(Integer)
     source: Mapped[str] = mapped_column(String(16), nullable=False, server_default=text("'manual'"))
     source_ref: Mapped[str | None] = mapped_column(String(80))  # starter slug

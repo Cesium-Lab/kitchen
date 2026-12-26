@@ -449,3 +449,91 @@ for Checkpoint 6, next to spending, and isn't built yet. Planned shape:
   this.
 - **No reading of receipts.** The spec rules out OCR; prices stay typed in at checkout.
   Reading receipts automatically would belong with the later AI work (§16.1).
+
+## D42. Recipes: owner choices (2026-12-26)
+
+The owner chose all four recommended options:
+
+- **Starter collection = every wishlist entry.** `docs/RECIPE_WISHLIST.md` (42 dishes
+  and sauces) is converted by `scripts/wishlist_to_starters.py` into
+  `backend/app/data/starter_recipes.json`, which is bundled with the app and read-only.
+  - **Contents:** the wishlist's own amounts and methods ("Kitchen's starter
+    versions"). Source links are kept as references. Nothing is scraped.
+  - **Changing it:** re-run the script after ticking or editing the wishlist; trimming
+    to ticked entries is a script change.
+  - **Data, not tables:** starters are data, not database rows (the spec's
+    `starter_recipes` table), because they're versioned with the code and never edited.
+- **Snacks are short recipes** tagged `snack`, with steps. They sort first in "Make
+  something now", as do `quick` tags and recipes of 20 minutes or less.
+- **Sub-recipes: link now, buy-or-make later.**
+  - **Links:** an ingredient can link to another of your recipes ("or make it:
+    Habanero sauce"). Starter ingredients link to other starters, and copying keeps the
+    link when you already have a copy of the linked one.
+  - **Later:** the full "short 3 tbsp: buy it, or make it from stock" flow is later
+    work.
+- **Starter ingredients match your products by name, automatically.** Matching ignores
+  case and simple plurals and tries shorter tails ("light soy sauce" → "soy sauce").
+  It also drops counting words ("garlic cloves" → "garlic"). Copying a starter shows
+  every match for you to confirm or change.
+
+## D43. Recipe rules chosen while implementing
+
+- **Unmatched starter ingredients count as missing**, so "Make something now" doesn't
+  list starters you can't make. Basics are the exception: salt, pepper, black pepper,
+  water, oil, neutral oil. Free text in *your* recipes never blocks (spec §3.5).
+- **Can make now needs at least one linked ingredient.** Recipes with nothing linked
+  are listed as "No ingredients linked to stock".
+- **Amounts are stored as written** (quantity plus input unit) and converted to a
+  product's base unit only within one dimension at preview time. "1 yellow onion" for a
+  product tracked in grams is *incompatible*: shown, never converted or deducted. That
+  follows from "no density guessing".
+- **Feasibility:**
+  - **Measured stock:** an ingredient counts if active measured packages that aren't
+    past their date cover it. Estimated amounts count.
+  - **Unknown amounts:** if unknown-amount packages exist instead, the ingredient makes
+    the recipe "probably" makeable.
+  - **Repeated products:** requirements for the same product are added up first.
+- **Preview allocation:**
+  - **Order:** packages are allocated first-expiring-first (`fefo_key`) across
+    ingredients in recipe order, so repeated products never double-spend a package.
+  - **Past-date packages:** used only after you tick them; the same acknowledgement is
+    required again when cooking.
+  - **Unknown-amount packages:** listed, never deducted.
+- **"Check the amounts that matter":** shown for linked, measurable ingredients whose
+  stock is estimated or includes unknown amounts, when the stock is within 25% of what
+  the recipe needs, or less. Other ingredients aren't asked about. It's advice, so it
+  doesn't block cooking.
+- **Complete vs partial cooks:**
+  - **Complete:** every mandatory linked, measurable ingredient is fully deducted.
+    Anything else is a partial cook, which needs an explicit acknowledgement.
+  - **Recorded either way:** both modes record what wasn't deducted (free text, no
+    amount, incomparable unit, shortfall) in the cook snapshot and show it in the
+    post-cook review.
+- **Cooking:**
+  - **Concurrency:** one transaction with an idempotency key. The recipe row is held
+    with a shared lock (so it can't be edited mid-cook), and packages are locked in ID
+    order.
+  - **Checks:** versions are checked (409 STALE_RECIPE_VERSION / STALE_BATCH_VERSION)
+    and amounts rechecked under the lock (409 INSUFFICIENT_STOCK). A request can't take
+    more than the recipe needs (422).
+  - **Records:** consume events carry `recipe_cook_id`.
+- **Locked reads refresh the row** (`populate_existing`). A concurrency test caught a
+  lost update: the cook's preview had loaded the packages, and the later `SELECT … FOR
+  UPDATE` returned SQLAlchemy's cached copy. Every locking read now refreshes.
+- **Ingredient edits replace the whole list** and bump the recipe version, so an old
+  preview can't be cooked.
+- **Use something up:** your expiring packages and due leftovers are pre-picked, and
+  you can add any product. Results are ranked by how many picked items a recipe uses,
+  then tier, then the earliest expiry among them.
+- **Unlocks:** for each "almost" recipe, the one missing item (a product, or a
+  starter's unmatched label) is counted; the top 5 are shown with an explicit "Add to
+  list".
+- **Copying the same starter twice** returns 409 ALREADY_EXISTS with your copy's ID. A
+  starter you've copied no longer appears separately in suggestions.
+
+## D44. Layout (owner request, 2026-12-26)
+
+- **Filters on the right:** the inventory "Filter results" panel sits to the right of
+  the list on wide screens. On phones it still opens above the list.
+- **Full width:** the shell no longer centres the page at 72rem. The toolbar, sidebar
+  and content use the full window width, with the sidebar against the left edge.

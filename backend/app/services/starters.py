@@ -49,6 +49,7 @@ class StarterRecipe(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     description: str | None = None
     cuisine: str
+    flavors: tuple[str, ...] = ()
     tags: tuple[str, ...]
     base_servings: str
     yield_text: str | None = None

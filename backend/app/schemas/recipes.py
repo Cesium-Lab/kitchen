@@ -46,6 +46,10 @@ YieldText = Annotated[
     BeforeValidator(blank_to_none),
 ]
 LongText = Annotated[str, StringConstraints(max_length=20000)]
+Cuisine = Annotated[
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] | None,
+    BeforeValidator(blank_to_none),
+]
 Tier = Literal["can_make_now", "almost", "needs_more"]
 
 
@@ -78,6 +82,10 @@ class RecipeCreate(StrictModel):
     yield_text: YieldText = None
     instructions: LongText = ""
     tags: list[Tag] = Field(default_factory=list, max_length=12)
+    cuisine: Cuisine = None
+    flavors: list[Tag] = Field(
+        default_factory=list, max_length=12, description="Flavor/technique words, e.g. charred."
+    )
     total_minutes: int | None = Field(default=None, ge=1, le=10080)
     ingredients: list[IngredientIn] = Field(default_factory=list, max_length=100)
 
@@ -93,6 +101,8 @@ class RecipeUpdate(StrictModel):
     yield_text: YieldText = None
     instructions: LongText | None = None
     tags: list[Tag] | None = Field(default=None, max_length=12)
+    cuisine: Cuisine = None
+    flavors: list[Tag] | None = Field(default=None, max_length=12)
     total_minutes: int | None = Field(default=None, ge=1, le=10080)
     ingredients: list[IngredientIn] | None = Field(default=None, max_length=100)
 
@@ -127,6 +137,8 @@ class RecipeOut(BaseModel):
     yield_text: str | None
     instructions: str
     tags: list[str]
+    cuisine: str | None
+    flavors: list[str]
     total_minutes: int | None
     source: Literal["manual", "starter"]
     source_ref: str | None
@@ -142,6 +154,8 @@ class RecipeSummary(BaseModel):
     id: uuid.UUID
     title: str
     tags: list[str]
+    cuisine: str | None
+    flavors: list[str]
     total_minutes: int | None
     base_servings: str
     source: Literal["manual", "starter"]
@@ -306,6 +320,8 @@ class SuggestedRecipe(BaseModel):
     id: str = Field(description="Recipe UUID, or starter slug.")
     title: str
     tags: list[str]
+    cuisine: str | None
+    flavors: list[str]
     total_minutes: int | None
     quick: bool
     tier: Tier
@@ -326,7 +342,10 @@ class RecipeSuggestions(BaseModel):
     mode: Literal["make_now", "use_up"]
     can_make_now: list[SuggestedRecipe]
     almost: list[SuggestedRecipe]
-    ranked: list[SuggestedRecipe] = Field(description="use_up: recipes using picked items.")
+    ranked: list[SuggestedRecipe] = Field(
+        description="use_up: recipes using picked items. With `q`/`flavor`: the matching "
+        "recipes, by tier."
+    )
     unlocks: list[UnlockSuggestion] = Field(
         description="Buy one thing to move 'almost' recipes to 'can make now'. Never auto-added."
     )
@@ -349,6 +368,7 @@ class StarterOut(BaseModel):
     title: str
     description: str | None
     cuisine: str
+    flavors: list[str]
     tags: list[str]
     base_servings: str
     yield_text: str | None

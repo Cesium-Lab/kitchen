@@ -36,7 +36,7 @@ are generated from it (`make openapi`). In development, interactive docs live at
   gets 409 `IDEMPOTENCY_CONFLICT`. Explicit actions also need `expected_version`.
 - **Caching:** every API response is `Cache-Control: no-store`.
 
-## Endpoints (Checkpoints 1–4)
+## Endpoints (Checkpoints 1–5)
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
@@ -84,6 +84,16 @@ are generated from it (`make openapi`). In development, interactive docs live at
 | PATCH / DELETE | `/households/{H}/shopping-lists/{id}/items/{item}` | PATCH needs `expected_version` (409 `STALE_ITEM_VERSION`); fields `label`, `product_id` (null unlinks), `quantity`+`unit` (null clears), `notes`, `checked`. Ticking never changes stock. Bought items return 409. DELETE removes, or hides an item with purchase history. |
 | GET | `/households/{H}/shopping-lists/{id}/suggestions` | Low-stock products still short after every active list's open and ticked items (§7.1); `suggested` rounds up to whole packages; `confidence: incomplete` when unknown-amount packages exist. Never edits a list. |
 | POST | `/households/{H}/shopping-lists/{id}/checkout` | Idempotency-Key. `{merchant?, purchased_at?, lines[]}`. Each line has `shopping_item_id`, `expected_version`, `stock` (false only for free-text items), `product_id` (resolves free text), `location_id`, `quantity_mode`, `quantity`+`unit` per package, `package_count`, `expires_on`, `purchase_total`, `currency`, `mark_complete`. All or nothing. Returns `{receipt_id, batches, event_ids, items}`. |
+| GET / POST | `/households/{H}/recipes` | `search`, `tag`, `include_archived`; each with `availability` (tier, missing, probably, mapped_count). Create `{title, base_servings, yield_text?, description?, instructions, tags[], total_minutes?, ingredients[]}`; an ingredient is `{label, note?, product_id?, linked_recipe_id?, quantity?+unit?, optional}`. |
+| GET / PATCH / DELETE | `/households/{H}/recipes/{id}` | PATCH needs `expected_version` (409 `STALE_RECIPE_VERSION`), and `ingredients` replaces the list / archive. |
+| POST | `/households/{H}/recipes/{id}/preview` | `{servings, include_optional, acknowledged_past_batch_ids[]}` → per ingredient: status (covered, short, probably, unmeasured, incompatible, unmapped, skipped), scaled `required`, FEFO `allocations` with versions, `shortage`, `needs_check`, past-date and unknown-amount packages; plus `complete_possible` and `tier`. Changes nothing. |
+| POST | `/households/{H}/recipes/{id}/cook` | Idempotency-Key. `{recipe_version, servings, mode complete\|partial, include_optional, allocations[{ingredient_id, batch_id, quantity, expected_version}], acknowledged_past_batch_ids[], acknowledge_partial}`. All or nothing; returns the cook record (`deducted`, `not_deducted`), touched packages and `affected_product_ids`. |
+| GET | `/households/{H}/recipe-cooks` | Cook history (`recipe_id` filter), newest first. |
+| GET | `/households/{H}/recipe-suggestions` | `mode=make_now` → `can_make_now` (quick first), `almost` (missing item named) and `unlocks`. `mode=use_up&product_ids=…` → `ranked` by picked items used, then tier, then earliest expiry. Your recipes plus uncopied starters. Never edits a list. |
+| GET | `/starter-recipes` | The bundled starter collection, for any signed-in user (`search`, `tag`). |
+| GET | `/households/{H}/starter-recipes/{slug}` | A starter with suggested product `matches` (exact, partial, staple or none), availability, `copied_recipe_id` and linked starter titles. |
+| POST | `/households/{H}/starter-recipes/{slug}/copy` | `{products?: [uuid\|null per ingredient]}`; matches are used when omitted. 409 `ALREADY_EXISTS` if already copied. |
+| POST | `/households/{H}/leftovers` (added) | Optional `recipe_cook_id` links the leftover to the cook it came from. |
 | GET | `/households/{H}/purchases` | Shopping trips, newest first: lines, `recorded_total` (recorded spend only), `priced_line_count` / `line_count`. |
 
 ## Example: sign in and create a location

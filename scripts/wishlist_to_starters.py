@@ -35,6 +35,23 @@ UNITS = {
 }
 WORD_NUMBERS = {"fifteen-ounce": "15-oz"}
 SNACK_RE = re.compile(r"\b(snack|toast)\b", re.IGNORECASE)
+# Flavor and technique words recognised in a dish's tagline (D45). Synonyms map to one word.
+FLAVOR_WORDS = (
+    "charred", "citrusy", "smoky", "crisp", "tangy", "bold", "savory", "aromatic",
+    "sticky", "gingery", "spicy", "numbing", "saucy", "rich", "glossy", "mild",
+    "caramelized", "bright", "crunchy", "sweet", "nutty", "filling", "spiced",
+)
+FLAVOR_PHRASES = {
+    "savory-sweet": ("sweet-savory",),
+    "sweet-savory": ("sweet-savory",),
+    "sweet heat": ("sweet", "spicy"),
+    "black pepper": ("peppery",),
+}
+CUISINE_LABELS = {
+    "Korean barbecue–style": "Korean BBQ",
+    "Snacks and flexible pantry meals": "Pantry",
+    "Dipping sauces": "Sauces",
+}
 CUISINE_TAGS = {
     "Mexican": "mexican",
     "Chinese": "chinese",
@@ -75,6 +92,19 @@ def parse_number(token: str) -> Fraction:
 def decimal_text(value: Fraction) -> str:
     text = f"{float(value):.6f}".rstrip("0").rstrip(".")
     return text or "0"
+
+
+def flavors_of(tagline: str) -> list[str]:
+    text = tagline.lower()
+    found: list[str] = []
+    for phrase, words in FLAVOR_PHRASES.items():
+        if phrase in text:
+            found.extend(words)
+            text = text.replace(phrase, " ")
+    for word in FLAVOR_WORDS:
+        if re.search(rf"\b{re.escape(word)}\b", text):
+            found.append(word)
+    return sorted(set(found))
 
 
 def split_each(part: str) -> list[str]:
@@ -221,7 +251,8 @@ def convert(markdown: str) -> list[dict[str, Any]]:
                 "slug": slug,
                 "title": name,
                 "description": tagline or None,
-                "cuisine": cuisine,
+                "cuisine": CUISINE_LABELS.get(cuisine, cuisine),
+                "flavors": flavors_of(tagline),
                 "tags": sorted(set(tags)),
                 "base_servings": "1",
                 "yield_text": None,

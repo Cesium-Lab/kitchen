@@ -30,6 +30,10 @@ def test_bundled_starters_load_and_are_consistent() -> None:
     assert "snack" in data["peanut-butter-banana-and-cinnamon-toast"].tags
     assert "snack" not in data["lemon-rice-with-toasted-peanuts"].tags
     assert data["salmon-musubi-or-onigiri"].yield_text == "6 rice balls"
+    tacos_flavors = data["carne-asada-tacos-with-habanero-sauce"]
+    assert (tacos_flavors.cuisine, tacos_flavors.flavors) == ("Mexican", ("charred", "citrusy"))
+    assert data["spicy-grilled-pork"].flavors == ("spicy", "sweet")  # "sweet heat"
+    assert data["bulgogi-bowls-with-onions-and-mushrooms"].cuisine == "Korean BBQ"
 
 
 @pytest.mark.parametrize(

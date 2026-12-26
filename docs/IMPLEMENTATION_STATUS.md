@@ -1,14 +1,100 @@
 # Implementation status
 
-- **Current checkpoint:** 4: Shopping. Complete; gate A13, A14 and the shopping UI E2E
-  verified, plus the checkout/shopping cases of A02.
-- **Commit / revision:** working tree on `dev` (the owner committed Checkpoints 0–3
-  themselves). I haven't committed anything.
-- **Schema revision:** `0006` (shopping)
-- **Spec version:** 1.2 plus owner decisions D28–D31 and D39
-- **Next checkpoint:** 5: Recipes and discovery (A15, A16, A27 recipe parts, A30).
+- **Current checkpoint:** 5: Recipes and discovery. Complete; gate A15, A16, A27 (recipe
+  parts), A30, the recipe UI E2E and the cook cases of A02 all verified.
+- **Commit / revision:** working tree on `dev`; the owner commits each part. I haven't
+  committed anything.
+- **Schema revision:** `0007` (recipes)
+- **Spec version:** 1.2 plus owner decisions D28–D31, D39, D41, D42 and D44
+- **Next checkpoint:** 6: Analytics (A17), plus shopping trips with receipt photos (D41).
 
-## Checkpoint 4: implemented
+## Checkpoint 5: implemented
+
+- **Recipes:**
+  - Create, edit and archive.
+  - Ingredients are free text or linked to a product, with an optional note, an amount
+    as written, an optional flag, and an "or make it with" link to another recipe.
+  - Tags, total time, a yield ("¾ cup") and instructions.
+  - Edits are versioned; ingredients are replaced as a whole.
+- **Preview:**
+  - Scaling: servings ÷ base servings, with conversion within one dimension only.
+  - Allocation: first-expiring-first across ingredients, so repeated products never
+    double-spend a package.
+  - Packages: past-date ones are used only if ticked; unknown-amount ones are shown but
+    never deducted.
+  - Status per ingredient (covered, short, probably, no amount, incomparable unit, not
+    linked, optional), plus "check the amounts that matter". Previewing changes nothing.
+- **Cooking:**
+  - **Modes:** complete, or an explicitly acknowledged partial cook.
+  - **Safety:** one idempotent, all-or-nothing request, checked against recipe and
+    package versions under row locks.
+  - **Records:** each cook keeps what was and wasn't deducted.
+  - **Afterwards:** the post-cook review shows the affected packages with the usual
+    quick updates, plus "Save leftovers" (the name is prefilled and the leftover is
+    linked to the cook).
+- **Discovery:**
+  - **Home menus:** "Make something now" (quick and snack recipes first, then "almost"
+    with the missing item named, plus "Worth buying → unlocks N recipes") and "Use
+    something up" (expiring items and due leftovers pre-picked, ranked by picked items
+    used, then tier, then earliest expiry).
+  - **Unlocks:** these are added to the list only on a tap.
+- **Starter collection:**
+  - **Contents:** all 42 wishlist dishes and sauces, bundled and read-only (D42).
+  - **Matching:** ingredients are matched to your products by name, and you confirm the
+    matches when copying.
+  - **Sauce links:** links to sauces are kept when you already have a copy of the sauce.
+- **Layout (owner request, D44):** filters on the right; full-width shell with the
+  sidebar at the left edge.
+
+## Verification commands actually run (2026-12-26, macOS arm64)
+
+| Command | Result |
+| --- | --- |
+| `make verify` (backend) | ruff, ruff format, `mypy --strict app tests`: pass. `pytest --cov=app` against PostgreSQL 17.12: **463 passed**, 0 skipped, line coverage 97%; `services/recipes.py` 96%, `services/starters.py` 99%, `api/v1/recipes.py` 100% |
+| `make test-frontend`, `check-api-drift` | vitest **125 passed**; build ok; drift check passes |
+| `make lint-frontend` | my files pass. The final run failed only on `tests/flavorMap.test.tsx`, in-progress work from the parallel "btw" side session (not part of this checkpoint) |
+| `make test-e2e` | **22 passed** (11 specs × Chromium desktop + WebKit iPhone 13 at 375×812), including the side session's updated shopping spec |
+| `alembic check`; stepwise downgrade/upgrade round trip (test_migrations) | no drift; 0007 round trip ok |
+| Docker: `pg_dump` (`backups/pre-0007-…`, checked with `pg_restore -l`, 21 tables), then `migrate` 0006 → 0007, then `docker compose up --build -d` | `/health/ready` 200; data intact (33 products, 35 active packages); `/starter-recipes` returns 401 signed out |
+
+### Acceptance gate (Checkpoint 5)
+
+| ID | Evidence | Result |
+| --- | --- | --- |
+| A15 | test_recipes: servings 4 → 2 scale exactly (1 cup → 118.294118 ml); repeated flour lines allocate first-expiring-first without double-spending (300 from the Jan package, then 100 + 200 across both); shortage, unknown-amount "probably", incomparable units and unmeasured lines reported; past-date packages listed, used only when acknowledged at preview and cook; optional lines skipped unless included; partial cook needs `acknowledge_partial` and records "Deducted 200 of 300 g" and "Not linked to stock" | pass |
+| A16 | One cook record and two consume events tagged with the cook; balances exact; replay returns the same body with no new events; same key with a different body → 409; stale recipe version and stale package version → 409 with nothing deducted; more than the recipe needs → 422; package of another product, free-text line, unknown package → 422/404; amount re-checked under lock → 409. test_concurrency: two simultaneous cooks from one package → one 200, one 409 (×5). This test caught a real lost update, now fixed (D43) | pass |
+| A27 (recipe part) | Only estimated stock within 25% of the need is flagged (flour 260 g for 250 g); plenty (eggs) and exact amounts (milk) aren't. Frontend: "Looks right" dismisses it | pass |
+| A30 | Make now: Toast (snack) before Pancakes; free-text salt never blocks; "almost" names the missing cheese; cheese unlocks 2 recipes; no list item is created. Use up: two picked items rank first, then tier, then earliest expiry; leftovers count. Matching starters appear in make-now and disappear once copied | pass |
+| A02 (cook part) | Victim recipe IDs under either household path → 404 for read, edit, archive, preview and cook; victim products, linked recipes, packages and cook IDs can't be referenced from your own recipes, starter copies, cooks or leftovers; the endpoint-coverage test now covers 74 operations | pass |
+| Recipe UI E2E | `e2e/recipes.spec.ts`: write → cook at double servings → review shows 300 g left → save leftovers (name prefilled) → Home "Can make now"; copy a starter (each browser copies a different one, since the database is shared) | pass |
+
+### Bugs found and fixed while verifying (Checkpoint 5)
+
+- **Lost update under concurrency:** a `SELECT … FOR UPDATE` returned rows SQLAlchemy
+  had already loaded, so a second cook saw a stale version and overwrote the first
+  cook's deduction. Every locking read now uses `populate_existing` (D43).
+- **Tags:** "Snack" was rejected because the pattern was checked before lower-casing.
+- **Owner's Docker API:** it was rebuilt with 0007 code while the database was at 0006,
+  so `/health/ready` returned 503. I backed up the database and migrated it.
+
+### Side session (owner's "btw" chat), recorded at its request
+
+- Owner review of Checkpoint 4 fixed three bugs:
+  - a checkout-page crash when a ticked item appears mid-review;
+  - duplicate list items when checkout resolves free text to an already-listed
+    product, now 409 ALREADY_EXISTS unless it's fully bought or marked done;
+  - quick tick/untick ending in a stale-version 409.
+- Ticks are now sent once the box has stayed unchanged for 1 s (the owner's idea), and
+  pending ticks are flushed when leaving the page.
+- Backup tooling (A22, local part):
+  - `make backup` writes a dump, a sha256 and a manifest (revision and per-table
+    counts).
+  - `make backup-test` restores into a separate local database and checks the checksum,
+    the revision and every count.
+  - It passed on the owner's real data (revision 0006, 21 tables). A corrupted copy and
+    a mismatched manifest both fail with exit 1.
+
+## Checkpoint 4: implemented (earlier report)
 
 - **Low-stock alerts:** "keep at least" per product, in packages when the product has a
   size or in any unit of its dimension. Set them on the product page; Settings lists
@@ -33,7 +119,7 @@
 - **Dashboard:** "Running low" with "Add …" or "On your list".
 - **Product page:** "Add to shopping list" and the low-stock alert.
 
-## Verification commands actually run (2026-12-26, macOS arm64)
+## Checkpoint 4 verification (earlier run, 2026-12-26)
 
 | Command | Result |
 | --- | --- |

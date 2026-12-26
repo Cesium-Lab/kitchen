@@ -940,8 +940,8 @@ Implementation defaults chosen where the ideas left room. The owner may change a
 
 **Open decisions for the owner** (from `MORE_IDEAS.md`):
 
-1. Which starter recipes to include (placeholder: about 10 original recipes, several of them snacks).
-2. How snack ideas are presented: as short recipes, or as lighter "snack idea" cards without steps.
+1. ~~Which starter recipes to include~~ Decided 2026-12-26 (D42): every entry of `docs/RECIPE_WISHLIST.md` (42), bundled read-only.
+2. ~~How snack ideas are presented~~ Decided 2026-12-26 (D42): short recipes tagged `snack`.
 3. Provider contact (email alias or project URL) for Open Food Facts, if online lookup is to be enabled.
 4. Contents and slant of the ~200 common items (deferred to Checkpoint 8).
 

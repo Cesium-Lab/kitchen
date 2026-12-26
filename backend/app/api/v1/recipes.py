@@ -105,6 +105,8 @@ def recipe_out(db: DbSession, recipe: Recipe, feas: Feasibility) -> RecipeOut:
         yield_text=recipe.yield_text,
         instructions=recipe.instructions,
         tags=list(recipe.tags),
+        cuisine=recipe.cuisine,
+        flavors=list(recipe.flavors),
         total_minutes=recipe.total_minutes,
         source=recipe.source,
         source_ref=recipe.source_ref,
@@ -128,6 +130,7 @@ def starter_out(s: StarterRecipe) -> StarterOut:
         title=s.title,
         description=s.description,
         cuisine=s.cuisine,
+        flavors=list(s.flavors),
         tags=list(s.tags),
         base_servings=s.base_servings,
         yield_text=s.yield_text,
@@ -173,6 +176,8 @@ def list_recipes(
                 id=r.id,
                 title=r.title,
                 tags=list(r.tags),
+                cuisine=r.cuisine,
+                flavors=list(r.flavors),
                 total_minutes=r.total_minutes,
                 base_servings=_servings(r.base_servings),
                 source=r.source,
@@ -326,12 +331,25 @@ def recipe_suggestions(
     request: Request,
     mode: Literal["make_now", "use_up"] = "make_now",
     product_ids: Annotated[list[uuid.UUID] | None, Query(max_length=50)] = None,
+    q: Annotated[
+        str | None, Query(max_length=120, description="Craving, e.g. 'spicy noodles'.")
+    ] = None,
+    flavor: Annotated[
+        list[str] | None, Query(max_length=12, description="Repeatable flavor filter (any of).")
+    ] = None,
 ) -> RecipeSuggestions:
     """Feasibility tiers over your recipes and starters (spec §3.5). ``use_up`` ranks by
-    how many picked products a recipe uses, then tier, then earliest expiry."""
+    how many picked products a recipe uses, then tier, then earliest expiry. ``q`` (a
+    craving) and ``flavor`` filter recipes into ``ranked``, by tier."""
     view = _View(ctx, request, db)
     now, almost, ranked, unlocks = recipes.suggestions(
-        db, ctx.household_id, view.today, mode=mode, picked=product_ids or []
+        db,
+        ctx.household_id,
+        view.today,
+        mode=mode,
+        picked=product_ids or [],
+        craving=q.strip() if q and q.strip() else None,
+        flavors=[f.strip().lower() for f in flavor or [] if f.strip()],
     )
     return RecipeSuggestions(
         mode=mode, can_make_now=now, almost=almost, ranked=ranked, unlocks=unlocks

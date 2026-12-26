@@ -7,6 +7,10 @@
    "title": "Carne asada tacos with habanero sauce",
    "description": "charred, citrusy",
    "cuisine": "Mexican",
+   "flavors": [
+    "charred",
+    "citrusy"
+   ],
    "tags": [
     "mexican"
    ],
@@ -126,6 +130,7 @@
    "title": "Tomato-free habanero hot sauce",
    "description": "carrot, garlic, and vinegar",
    "cuisine": "Mexican",
+   "flavors": [],
    "tags": [
     "mexican",
     "sauce"
@@ -227,6 +232,7 @@
    "title": "Roasted tomato–habanero salsa",
    "description": "cooked tomato",
    "cuisine": "Mexican",
+   "flavors": [],
    "tags": [
     "mexican",
     "sauce"
@@ -288,6 +294,10 @@
    "title": "Chicken tinga quesadillas",
    "description": "smoky, crisp, good for leftovers",
    "cuisine": "Mexican",
+   "flavors": [
+    "crisp",
+    "smoky"
+   ],
    "tags": [
     "mexican"
    ],
@@ -380,6 +390,9 @@
    "title": "Pollo asado with roasted peppers",
    "description": "citrusy grilled chicken",
    "cuisine": "Mexican",
+   "flavors": [
+    "citrusy"
+   ],
    "tags": [
     "mexican"
    ],
@@ -480,6 +493,9 @@
    "title": "Carnitas",
    "description": "crisp pork for tacos or rice bowls",
    "cuisine": "Mexican",
+   "flavors": [
+    "crisp"
+   ],
    "tags": [
     "mexican"
    ],
@@ -588,6 +604,9 @@
    "title": "Chicken enchiladas verdes",
    "description": "tangy, good for a group",
    "cuisine": "Mexican",
+   "flavors": [
+    "tangy"
+   ],
    "tags": [
     "mexican"
    ],
@@ -696,6 +715,7 @@
    "title": "Bean and cheese quesadillas with sautéed onions",
    "description": "quick snack",
    "cuisine": "Mexican",
+   "flavors": [],
    "tags": [
     "mexican",
     "quick",
@@ -774,6 +794,10 @@
    "title": "Cumin beef with onions",
    "description": "bold, savory, quick",
    "cuisine": "Chinese",
+   "flavors": [
+    "bold",
+    "savory"
+   ],
    "tags": [
     "chinese",
     "quick"
@@ -891,6 +915,9 @@
    "title": "Ginger-scallion chicken with rice",
    "description": "aromatic, simple",
    "cuisine": "Chinese",
+   "flavors": [
+    "aromatic"
+   ],
    "tags": [
     "chinese"
    ],
@@ -967,6 +994,10 @@
    "title": "Three-cup chicken",
    "description": "sticky, gingery, basil-forward",
    "cuisine": "Chinese",
+   "flavors": [
+    "gingery",
+    "sticky"
+   ],
    "tags": [
     "chinese"
    ],
@@ -1059,6 +1090,11 @@
    "title": "Mapo tofu with ground pork",
    "description": "spicy, numbing, saucy",
    "cuisine": "Chinese",
+   "flavors": [
+    "numbing",
+    "saucy",
+    "spicy"
+   ],
    "tags": [
     "chinese"
    ],
@@ -1175,6 +1211,10 @@
    "title": "Red-braised pork belly",
    "description": "rich, sweet-savory, make-ahead",
    "cuisine": "Chinese",
+   "flavors": [
+    "rich",
+    "sweet-savory"
+   ],
    "tags": [
     "chinese"
    ],
@@ -1251,6 +1291,9 @@
    "title": "Beef and broccoli",
    "description": "savory, good for meal prep",
    "cuisine": "Chinese",
+   "flavors": [
+    "savory"
+   ],
    "tags": [
     "chinese"
    ],
@@ -1359,6 +1402,7 @@
    "title": "Ginger-scallion egg fried rice",
    "description": "quick use for leftover rice",
    "cuisine": "Chinese",
+   "flavors": [],
    "tags": [
     "chinese",
     "quick"
@@ -1452,6 +1496,9 @@
    "title": "Oyakodon",
    "description": "soft eggs, chicken, savory broth",
    "cuisine": "Japanese",
+   "flavors": [
+    "savory"
+   ],
    "tags": [
     "japanese"
    ],
@@ -1544,6 +1591,10 @@
    "title": "Chicken teriyaki bowls with blistered broccoli",
    "description": "glossy, sweet-savory",
    "cuisine": "Japanese",
+   "flavors": [
+    "glossy",
+    "sweet-savory"
+   ],
    "tags": [
     "japanese"
    ],
@@ -1628,6 +1679,10 @@
    "title": "Karaage",
    "description": "gingery, crisp chicken",
    "cuisine": "Japanese",
+   "flavors": [
+    "crisp",
+    "gingery"
+   ],
    "tags": [
     "japanese"
    ],
@@ -1712,6 +1767,7 @@
    "title": "Gyudon",
    "description": "simmered beef and onions",
    "cuisine": "Japanese",
+   "flavors": [],
    "tags": [
     "japanese"
    ],
@@ -1804,6 +1860,9 @@
    "title": "Ginger pork with sautéed cabbage",
    "description": "quick, savory",
    "cuisine": "Japanese",
+   "flavors": [
+    "savory"
+   ],
    "tags": [
     "japanese",
     "quick"
@@ -1889,6 +1948,10 @@
    "title": "Japanese beef curry",
    "description": "mild, rich, reheats well",
    "cuisine": "Japanese",
+   "flavors": [
+    "mild",
+    "rich"
+   ],
    "tags": [
     "japanese"
    ],
@@ -1973,6 +2036,7 @@
    "title": "Salmon musubi or onigiri",
    "description": "portable snack",
    "cuisine": "Japanese",
+   "flavors": [],
    "tags": [
     "japanese",
     "snack"
@@ -2033,7 +2097,11 @@
    "slug": "bulgogi-bowls-with-onions-and-mushrooms",
    "title": "Bulgogi bowls with onions and mushrooms",
    "description": "caramelized, savory-sweet",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "caramelized",
+    "sweet-savory"
+   ],
    "tags": [
     "korean"
    ],
@@ -2141,7 +2209,10 @@
    "slug": "la-galbi",
    "title": "LA galbi",
    "description": "charred short ribs, good for friends",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "charred"
+   ],
    "tags": [
     "korean"
    ],
@@ -2233,7 +2304,11 @@
    "slug": "grilled-pork-belly-with-grilled-scallions",
    "title": "Grilled pork belly with grilled scallions",
    "description": "crisp, rich",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "crisp",
+    "rich"
+   ],
    "tags": [
     "korean"
    ],
@@ -2293,7 +2368,11 @@
    "slug": "spicy-grilled-pork",
    "title": "Spicy grilled pork",
    "description": "sweet heat",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "spicy",
+    "sweet"
+   ],
    "tags": [
     "korean"
    ],
@@ -2393,7 +2472,10 @@
    "slug": "soy-garlic-grilled-chicken-thighs",
    "title": "Soy-garlic grilled chicken thighs",
    "description": "savory, easy to batch",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "savory"
+   ],
    "tags": [
     "korean"
    ],
@@ -2477,7 +2559,10 @@
    "slug": "japchae-with-beef-and-cooked-vegetables",
    "title": "Japchae with beef and cooked vegetables",
    "description": "savory-sweet noodles, good for a group",
-   "cuisine": "Korean barbecue–style",
+   "cuisine": "Korean BBQ",
+   "flavors": [
+    "sweet-savory"
+   ],
    "tags": [
     "korean"
    ],
@@ -2594,6 +2679,10 @@
    "title": "Chicken tikka",
    "description": "smoky, tangy, yogurt-marinated",
    "cuisine": "Indian",
+   "flavors": [
+    "smoky",
+    "tangy"
+   ],
    "tags": [
     "indian"
    ],
@@ -2702,6 +2791,10 @@
    "title": "Tandoori-style chicken thighs",
    "description": "charred, spiced, good for batch cooking",
    "cuisine": "Indian",
+   "flavors": [
+    "charred",
+    "spiced"
+   ],
    "tags": [
     "indian"
    ],
@@ -2818,6 +2911,9 @@
    "title": "Keema matar",
    "description": "spiced minced meat and peas",
    "cuisine": "Indian",
+   "flavors": [
+    "spiced"
+   ],
    "tags": [
     "indian"
    ],
@@ -2934,6 +3030,9 @@
    "title": "Chicken biryani",
    "description": "aromatic dinner-party main",
    "cuisine": "Indian",
+   "flavors": [
+    "aromatic"
+   ],
    "tags": [
     "indian"
    ],
@@ -3058,6 +3157,9 @@
    "title": "Kathi rolls with chicken and sautéed onions",
    "description": "portable, spiced",
    "cuisine": "Indian",
+   "flavors": [
+    "spiced"
+   ],
    "tags": [
     "indian"
    ],
@@ -3174,6 +3276,10 @@
    "title": "Lemon rice with toasted peanuts",
    "description": "bright, crunchy side or leftover rice meal",
    "cuisine": "Indian",
+   "flavors": [
+    "bright",
+    "crunchy"
+   ],
    "tags": [
     "indian"
    ],
@@ -3282,6 +3388,10 @@
    "title": "Pepper chicken fry",
    "description": "bold black pepper and curry leaves",
    "cuisine": "Indian",
+   "flavors": [
+    "bold",
+    "peppery"
+   ],
    "tags": [
     "indian"
    ],
@@ -3389,7 +3499,10 @@
    "slug": "white-bean-and-garlic-toast",
    "title": "White bean and garlic toast",
    "description": "savory, fast",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [
+    "savory"
+   ],
    "tags": [
     "pantry",
     "quick",
@@ -3467,7 +3580,10 @@
    "slug": "peanut-butter-banana-and-cinnamon-toast",
    "title": "Peanut butter, banana, and cinnamon toast",
    "description": "sweet, fast",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [
+    "sweet"
+   ],
    "tags": [
     "pantry",
     "quick",
@@ -3521,7 +3637,11 @@
    "slug": "peanut-lime-noodles-with-sauteed-cabbage",
    "title": "Peanut-lime noodles with sautéed cabbage",
    "description": "tangy, nutty",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [
+    "nutty",
+    "tangy"
+   ],
    "tags": [
     "pantry"
    ],
@@ -3629,7 +3749,11 @@
    "slug": "crisp-soy-ginger-tofu-with-broccoli",
    "title": "Crisp soy-ginger tofu with broccoli",
    "description": "savory, crunchy",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [
+    "crunchy",
+    "savory"
+   ],
    "tags": [
     "pantry"
    ],
@@ -3737,7 +3861,8 @@
    "slug": "roasted-chickpeas-and-vegetables-with-lemon-tahini",
    "title": "Roasted chickpeas and vegetables with lemon tahini",
    "description": "wraps or bowls",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [],
    "tags": [
     "pantry"
    ],
@@ -3853,7 +3978,10 @@
    "slug": "make-ahead-lentil-stew",
    "title": "Make-ahead lentil stew",
    "description": "filling, easy to scale",
-   "cuisine": "Snacks and flexible pantry meals",
+   "cuisine": "Pantry",
+   "flavors": [
+    "filling"
+   ],
    "tags": [
     "pantry"
    ],
@@ -3961,7 +4089,10 @@
    "slug": "canes-style-dipping-sauce",
    "title": "Cane’s-style dipping sauce",
    "description": "copycat with ketchup and black pepper",
-   "cuisine": "Dipping sauces",
+   "cuisine": "Sauces",
+   "flavors": [
+    "peppery"
+   ],
    "tags": [
     "sauce"
    ],

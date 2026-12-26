@@ -770,3 +770,52 @@ def test_viewing_and_previewing_never_change_stock(k: Kitchen, db: Session) -> N
     k.suggestions(mode="make_now")
     assert count(db, StockEvent) == events
     assert count(db, InventoryBatch) == 1
+
+
+# ---- flavor map data (D45) -----------------------------------------------------------------
+
+
+def test_cuisine_and_flavors_round_trip(k: Kitchen) -> None:
+    recipe = k.recipe("Tacos", [], cuisine=" Mexican ", flavors=["Charred", "citrusy", "charred"])
+    assert recipe["cuisine"] == "Mexican"
+    assert recipe["flavors"] == ["charred", "citrusy"]
+    updated = k.api.patch(
+        f"{k.base}/recipes/{recipe['id']}",
+        {"expected_version": 1, "cuisine": None, "flavors": ["smoky"]},
+    ).json()
+    assert (updated["cuisine"], updated["flavors"]) == (None, ["smoky"])
+    listed = k.api.get(f"{k.base}/recipes").json()["items"][0]
+    assert listed["flavors"] == ["smoky"]
+    bad = k.api.post(f"{k.base}/recipes", {"title": "x", "flavors": ["not ok"]})
+    assert bad.status_code == 422
+
+
+def test_copied_starter_keeps_cuisine_and_flavors(k: Kitchen) -> None:
+    copied = k.api.post(f"{k.base}/starter-recipes/mapo-tofu-with-ground-pork/copy", {}).json()
+    assert copied["cuisine"] == "Chinese"
+    assert copied["flavors"] == ["numbing", "saucy", "spicy"]
+
+
+def test_craving_and_flavor_filters_rank_by_tier(k: Kitchen) -> None:
+    k.stock(k.eggs, "6", "each")
+    k.recipe(
+        "Spicy eggs",
+        [{"label": "eggs", "product_id": k.eggs, "quantity": "2", "unit": "each"}],
+        flavors=["spicy"],
+        cuisine="Korean BBQ",
+    )
+    k.recipe(
+        "Spicy cheese bake",
+        [{"label": "cheese", "product_id": k.cheese, "quantity": "100", "unit": "g"}],
+        flavors=["spicy"],
+    )
+    by_flavor = k.suggestions(flavor="spicy")
+    mine = [r["title"] for r in by_flavor["ranked"] if r["source"] == "household"]
+    assert mine == ["Spicy eggs", "Spicy cheese bake"]  # can make now before almost
+    assert all("spicy" in r["flavors"] for r in by_flavor["ranked"])
+    assert any(r["id"] == "mapo-tofu-with-ground-pork" for r in by_flavor["ranked"])
+    craving = k.suggestions(q="spicy eggs")
+    assert [r["title"] for r in craving["ranked"]] == ["Spicy eggs"]
+    by_cuisine = k.suggestions(q="korean bbq")
+    assert "Spicy eggs" in [r["title"] for r in by_cuisine["ranked"]]
+    assert k.suggestions(q="zzzz")["ranked"] == []

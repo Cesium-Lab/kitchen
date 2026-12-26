@@ -217,7 +217,7 @@ describe("recipe page", () => {
     );
     renderApp(`/recipes/${RID}`);
     const list = await screen.findByRole("list", { name: "Ingredients" });
-    expect(within(list).getByText("Have enough")).toBeInTheDocument();
+    expect(await within(list).findByText("Have enough")).toBeInTheDocument();
     expect(within(list).getByText("Not linked to stock")).toBeInTheDocument();
     expect(posts(calls, "/cook")).toHaveLength(0); // viewing never cooks
     await userEvent.click(screen.getByRole("button", { name: "Cook it" }));

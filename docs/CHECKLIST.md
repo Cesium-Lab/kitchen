@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 4 complete. Next is Checkpoint 5 (recipes and discovery).
+**Current:** Checkpoint 5 complete. Next is Checkpoint 6 (analytics, plus shopping trips with receipt photos).
 
 ---
 
@@ -72,15 +72,16 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Low-stock section on the dashboard
 - **Gate:** [x] A13 · [x] A14 · [x] shopping UI E2E · [x] A02 checkout cases
 
-## [ ] 5: Recipes & discovery
+## [x] 5: Recipes & discovery
 
-- [ ] Recipe CRUD, ingredient mapping, serving scaling
-- [ ] Preview (FEFO allocation) and cook transactions
-- [ ] Pre-cook "check the amounts that matter"; post-cook quick review (used up / what's left / save leftover)
-- [ ] Feasibility tiers; home menus **Make something now** and **Use something up**
-- [ ] Unlock suggestions ("buy X → unlocks N recipes")
-- [ ] Starter recipe collection (contents pending owner decision)
-- **Gate:** [ ] A15 · [ ] A16 · [ ] A27 (recipe parts) · [ ] A30 · [ ] recipe UI E2E
+- [x] Recipe CRUD, ingredient mapping, serving scaling (versioned ingredient edits)
+- [x] Preview (FEFO allocation, past-date only when ticked, unknown amounts shown) and cook transactions
+- [x] Pre-cook "check the amounts that matter"; post-cook quick review (used up / what's left / save leftover)
+- [x] Feasibility tiers; home menus **Make something now** and **Use something up**
+- [x] Unlock suggestions ("buy X → unlocks N recipes", added only on a tap)
+- [x] Starter collection: all 42 wishlist entries (D42), name-matched to your products, copy with confirm
+- [x] Sauce links between recipes ("or make it"); full buy-or-make flow later (D42)
+- **Gate:** [x] A15 · [x] A16 · [x] A27 (recipe parts) · [x] A30 · [x] recipe UI E2E · [x] A02 cook cases
 
 ## [ ] 6: Analytics
 
@@ -117,7 +118,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | ID | What | Checkpoint | Status |
 | --- | --- | --- | --- |
 | A01 | Clean Compose startup, migrations, owner bootstrap, persistence | 1 | ✅ |
-| A02 | 401 unauthenticated; other households' IDs inaccessible | 1 (+4, 5) | ✅ (checkout ✅; cook cases in 5) |
+| A02 | 401 unauthenticated; other households' IDs inaccessible | 1 (+4, 5) | ✅ (checkout and cook cases included) |
 | A03 | Product with two lots, grouped view | 2 | ✅ |
 | A04 | Unit conversion 1.5 kg → 1500 g; bad input rejected | 2 | ✅ |
 | A05 | Consume, zero closes lot, no overdraw | 2 | ✅ |
@@ -130,8 +131,8 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A12 | Expiry buckets across timezones and DST | 2 | ✅ |
 | A13 | Low-stock suggestions | 4 | ✅ |
 | A14 | Shopping checkout | 4 | ✅ |
-| A15 | Recipe scaling, FEFO, partial cook | 5 | ⬜ |
-| A16 | Cook stale/insufficient fails cleanly; replay safe | 5 | ⬜ |
+| A15 | Recipe scaling, FEFO, partial cook | 5 | ✅ |
+| A16 | Cook stale/insufficient fails cleanly; replay safe | 5 | ✅ |
 | A17 | Analytics correctness | 6 | ⬜ |
 | A18 | Auth hardening (local ✅; OIDC pending) | 1 / 7 | 🟨 |
 | A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory + shopping screens: E2E at 375px; keyboard on inventory; settings checked) |
@@ -142,10 +143,10 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→…→0006 upgrades on the real volume done; drift check passing) |
 | A25 | Physical iPhone test | 8 | ⬜ |
 | A26 | Packages under one product row; "about 1½ boxes" | 2 | ✅ |
-| A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | 🟨 (inventory parts ✅; pre-cook check in 5) |
+| A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | ✅ |
 | A28 | Batch scanning session and atomic commit | 3 | ✅ |
 | A29 | Unknown barcode → name (common items in 8); match saved | 3 / 8 | 🟨 (name fallback ✅; common items in 8) |
-| A30 | Make now / use up / unlock ranking | 5 | ⬜ |
+| A30 | Make now / use up / unlock ranking | 5 | ✅ |
 | A31 | Leftovers quick add + reminders | 3 | ✅ |
 | A32 | Campus food finds | 3 | ✅ |
 
@@ -155,4 +156,4 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Re-check secret-file permissions on the Linux Heart host
 - [ ] Revisit "no password rules" (DECISIONS D17) before any public exposure
 - [ ] Create the baseline tag/branch and commit, when the owner approves
-- [ ] Owner decisions (spec §18): which starter recipes to include; how snack ideas are presented; Open Food Facts contact (lookup off until then); common-items contents (Checkpoint 8)
+- [ ] Owner decisions (spec §18): Open Food Facts contact (lookup off until then); common-items contents (Checkpoint 8). Starter recipes and snack format decided (D42)

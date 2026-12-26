@@ -4218,6 +4218,18 @@
             "title": "Base Servings",
             "type": "string"
           },
+          "cuisine": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
           "description": {
             "anyOf": [
               {
@@ -4229,6 +4241,15 @@
               }
             ],
             "title": "Description"
+          },
+          "flavors": {
+            "description": "Flavor/technique words, e.g. charred.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Flavors",
+            "type": "array"
           },
           "ingredients": {
             "items": {
@@ -4316,6 +4337,17 @@
             "title": "Created At",
             "type": "string"
           },
+          "cuisine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
           "description": {
             "anyOf": [
               {
@@ -4326,6 +4358,13 @@
               }
             ],
             "title": "Description"
+          },
+          "flavors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flavors",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -4413,6 +4452,8 @@
           "yield_text",
           "instructions",
           "tags",
+          "cuisine",
+          "flavors",
           "total_minutes",
           "source",
           "source_ref",
@@ -4479,7 +4520,7 @@
             "type": "string"
           },
           "ranked": {
-            "description": "use_up: recipes using picked items.",
+            "description": "use_up: recipes using picked items. With `q`/`flavor`: the matching recipes, by tier.",
             "items": {
               "$ref": "#/components/schemas/SuggestedRecipe"
             },
@@ -4525,6 +4566,24 @@
           "base_servings": {
             "title": "Base Servings",
             "type": "string"
+          },
+          "cuisine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
+          "flavors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flavors",
+            "type": "array"
           },
           "id": {
             "format": "uuid",
@@ -4577,6 +4636,8 @@
           "id",
           "title",
           "tags",
+          "cuisine",
+          "flavors",
           "total_minutes",
           "base_servings",
           "source",
@@ -4603,6 +4664,18 @@
             ],
             "title": "Base Servings"
           },
+          "cuisine": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
           "description": {
             "anyOf": [
               {
@@ -4619,6 +4692,21 @@
             "minimum": 1.0,
             "title": "Expected Version",
             "type": "integer"
+          },
+          "flavors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flavors"
           },
           "ingredients": {
             "anyOf": [
@@ -5760,6 +5848,13 @@
             ],
             "title": "Description"
           },
+          "flavors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flavors",
+            "type": "array"
+          },
           "ingredients": {
             "items": {
               "$ref": "#/components/schemas/StarterIngredientOut"
@@ -5821,6 +5916,7 @@
           "title",
           "description",
           "cuisine",
+          "flavors",
           "tags",
           "base_servings",
           "yield_text",
@@ -6085,6 +6181,17 @@
       },
       "SuggestedRecipe": {
         "properties": {
+          "cuisine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
           "earliest_expiry": {
             "anyOf": [
               {
@@ -6097,6 +6204,13 @@
             ],
             "description": "Among the picked products it uses.",
             "title": "Earliest Expiry"
+          },
+          "flavors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flavors",
+            "type": "array"
           },
           "id": {
             "description": "Recipe UUID, or starter slug.",
@@ -6172,6 +6286,8 @@
           "id",
           "title",
           "tags",
+          "cuisine",
+          "flavors",
           "total_minutes",
           "quick",
           "tier",
@@ -9368,7 +9484,7 @@
     },
     "/api/v1/households/{household_id}/recipe-suggestions": {
       "get": {
-        "description": "Feasibility tiers over your recipes and starters (spec \u00a73.5). ``use_up`` ranks by\nhow many picked products a recipe uses, then tier, then earliest expiry.",
+        "description": "Feasibility tiers over your recipes and starters (spec \u00a73.5). ``use_up`` ranks by\nhow many picked products a recipe uses, then tier, then earliest expiry. ``q`` (a\ncraving) and ``flavor`` filter recipes into ``ranked``, by tier.",
         "operationId": "recipe_suggestions_api_v1_households__household_id__recipe_suggestions_get",
         "parameters": [
           {
@@ -9414,6 +9530,47 @@
                 }
               ],
               "title": "Product Ids"
+            }
+          },
+          {
+            "description": "Craving, e.g. 'spicy noodles'.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Craving, e.g. 'spicy noodles'.",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "Repeatable flavor filter (any of).",
+            "in": "query",
+            "name": "flavor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 12,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable flavor filter (any of).",
+              "title": "Flavor"
             }
           }
         ],
