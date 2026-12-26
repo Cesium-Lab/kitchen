@@ -8,6 +8,7 @@ import { useHousehold } from "../auth/householdContext";
 import { useDashboard, type Reminder } from "../capture/api";
 import { addDays } from "../capture/dates";
 import { FindLine } from "../capture/FindLine";
+import { FindPhotos } from "../capture/FindPhotos";
 import { useConsume, useDiscard, useUpdateBatch } from "../inventory/api";
 import { EXPIRY_TONE, expiryLabel, formatQuantity } from "../inventory/format";
 import { SystemStatus } from "./SystemStatus";
@@ -117,6 +118,7 @@ export function DashboardPage(): ReactElement {
                   {d.food_finds_today.map((f) => (
                     <li key={f.id}>
                       <FindLine find={f} />
+                      <FindPhotos find={f} editable={false} />
                     </li>
                   ))}
                 </ul>
@@ -126,29 +128,32 @@ export function DashboardPage(): ReactElement {
               {d.expiring_soon.length === 0 ? (
                 <p className="text-text-muted">Nothing is close to its date.</p>
               ) : null}
-              <ul aria-label="Use soon" className="space-y-1">
+              <ul
+                aria-label="Use soon"
+                className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+              >
                 {d.expiring_soon.map((e) => (
-                  <li key={e.batch.id} className="flex flex-wrap gap-x-2">
+                  <li key={e.batch.id}>
                     <Link
                       to={`/inventory/products/${e.product_id}`}
-                      className="font-medium underline-offset-2 hover:underline"
+                      className="block h-full rounded-lg border border-border bg-bg p-2 text-sm hover:bg-surface-muted"
                     >
-                      {e.product_name}
+                      <span className="block truncate font-medium">{e.product_name}</span>
+                      <span className="block text-text-muted">
+                        {formatQuantity(
+                          e.batch.quantity_remaining,
+                          e.batch.unit,
+                          e.batch.quantity_estimated,
+                        )}
+                      </span>
+                      <span className={`block ${EXPIRY_TONE[e.batch.expiry_bucket]}`}>
+                        {expiryLabel(
+                          e.batch.expiry_bucket,
+                          e.batch.days_until_expiry,
+                          e.batch.expires_on,
+                        )}
+                      </span>
                     </Link>
-                    <span>
-                      {formatQuantity(
-                        e.batch.quantity_remaining,
-                        e.batch.unit,
-                        e.batch.quantity_estimated,
-                      )}
-                    </span>
-                    <span className={EXPIRY_TONE[e.batch.expiry_bucket]}>
-                      {expiryLabel(
-                        e.batch.expiry_bucket,
-                        e.batch.days_until_expiry,
-                        e.batch.expires_on,
-                      )}
-                    </span>
                   </li>
                 ))}
               </ul>

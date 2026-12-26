@@ -122,3 +122,13 @@ describe("formatting", () => {
     ).toBe("Marked used up");
   });
 });
+
+describe("barcode display", () => {
+  it("shows the printed form of a stored GTIN-14", async () => {
+    const { displayBarcode } = await import("../src/features/inventory/barcode");
+    expect(displayBarcode("00036000291452")).toBe("036000291452"); // UPC-A
+    expect(displayBarcode("04006381333931")).toBe("4006381333931"); // EAN-13
+    expect(displayBarcode("00000096385074")).toBe("96385074"); // EAN-8
+    expect(displayBarcode("10036000291459")).toBe("10036000291459"); // GTIN-14
+  });
+});

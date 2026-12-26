@@ -92,6 +92,19 @@ Off by default (`PRODUCT_LOOKUP_ENABLED=false`; enabling it requires
 - **Rate limit:** 30 lookups per minute per household. Any failure degrades to manual
   naming.
 
+## Food-find photos (D37)
+
+- **Who can view:** any signed-in user, by URL; signed-out requests get 401. This is a
+  deliberate exception to household isolation that the owner asked for, and it
+  covers only the image bytes. Adding and deleting photos stay household-scoped (404
+  across households, CSRF required).
+- **Processing:** every upload is decoded and re-encoded server-side as a JPEG with
+  no metadata, which removes GPS and camera details. Only JPEG/PNG/WebP are accepted,
+  so no SVG. Decompression bombs are refused, the longest edge is capped at 1600 px,
+  and uploads are capped at 8 MB (nginx allows 9 MB on that path only).
+- **Serving:** `image/jpeg` with `nosniff`, `Content-Security-Policy: default-src
+  'none'` and `Cache-Control: no-store`.
+
 ## Camera
 
 The camera starts only after a user gesture, prefers the rear camera, decodes retail

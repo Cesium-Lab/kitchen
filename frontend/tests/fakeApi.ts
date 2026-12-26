@@ -45,8 +45,17 @@ export function fakeApi(routes: Record<string, Handler>): { calls: Call[] } {
     "fetch",
     vi.fn(async (request: Request) => {
       const url = new URL(request.url);
-      const text = request.method === "GET" ? "" : await request.clone().text();
-      const body: unknown = text ? JSON.parse(text) : undefined;
+      const isJson = (request.headers.get("content-type") ?? "").includes("json");
+      let body: unknown = undefined;
+      if (request.method !== "GET" && isJson) {
+        const text = await request.clone().text();
+        body = text ? JSON.parse(text) : undefined;
+      } else if (request.method !== "GET" && request.body) {
+        body = await request
+          .clone()
+          .formData()
+          .catch(() => undefined);
+      }
       calls.push({ method: request.method, path: url.pathname, headers: request.headers, body });
       for (const route of compiled) {
         const match = route.method === request.method ? route.regex.exec(url.pathname) : null;

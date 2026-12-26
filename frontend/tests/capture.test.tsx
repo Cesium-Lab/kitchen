@@ -9,6 +9,7 @@ import type { Detection, StartDecoder } from "../src/features/scanner/decoder";
 import {
   EMPTY_DASHBOARD,
   fakeApi,
+  HID as HID_FOR_TESTS,
   json,
   signedInRoutes,
   TODAY,
@@ -345,8 +346,8 @@ describe("food finds", () => {
     renderApp("/food-finds");
     await user.type(await screen.findByLabelText("What"), "Pizza after the talk");
     await user.type(screen.getByLabelText("Where"), "Gates lobby");
-    await user.clear(screen.getByLabelText("Starts"));
-    await user.type(screen.getByLabelText("Starts"), "2026-12-26T18:30");
+    await user.clear(screen.getByLabelText("When"));
+    await user.type(screen.getByLabelText("When"), "2026-12-26T18:30");
     await user.click(screen.getByRole("button", { name: "Save find" }));
     await waitFor(() => {
       expect(posts(calls, "/food-finds")).toHaveLength(1);
@@ -356,5 +357,123 @@ describe("food finds", () => {
     expect(body.location_text).toBe("Gates lobby");
     expect(body.starts_at).toBe(new Date("2026-12-26T18:30").toISOString());
     expect(body.ends_at).toBeNull();
+  });
+});
+
+describe("home use-soon boxes", () => {
+  it("shows each use-soon item as its own box linking to the item", async () => {
+    const soon = {
+      ...LEFTOVER_BATCH,
+      id: "b-milk",
+      product_id: "p-milk",
+      quantity_mode: "measured" as const,
+      quantity_remaining: "500.000000",
+      unit: "ml" as const,
+      quantity_estimated: true,
+      remind_on: null,
+      expires_on: "2026-12-27",
+      expiry_bucket: "within_3_days" as const,
+      days_until_expiry: 1,
+    };
+    fakeApi({
+      ...withReminders(0),
+      "GET /api/v1/households/:hid/dashboard": () =>
+        json(200, {
+          ...EMPTY_DASHBOARD,
+          expiring_soon: [{ product_id: "p-milk", product_name: "Milk", batch: soon }],
+        }),
+    });
+    renderApp("/");
+    const list = await screen.findByRole("list", { name: "Use soon" });
+    const box = await within(list).findByRole("link", { name: /Milk/ });
+    expect(box).toHaveAttribute("href", "/inventory/products/p-milk");
+    expect(box).toHaveTextContent("about 500 ml");
+    expect(box).toHaveTextContent("Date is tomorrow");
+  });
+});
+
+describe("food find details and photos", () => {
+  const FIND = {
+    id: "f1",
+    title: "Pizza",
+    location_text: "Gates",
+    starts_at: "2026-12-26T18:00:00Z",
+    ends_at: null,
+    notes: null,
+    status: "upcoming",
+    happening_now: false,
+    created_at: "2026-12-26T17:00:00Z",
+    images: [],
+  };
+
+  it("shows What, Where, When and Photo up front; Ends and Notes in More details", async () => {
+    fakeApi({
+      ...withReminders(0),
+      "GET /api/v1/households/:hid/food-finds": () => json(200, { items: [] }),
+    });
+    renderApp("/food-finds");
+    const summary = await screen.findByText("More details (optional)");
+    const details = summary.closest("details");
+    expect(details).not.toHaveAttribute("open");
+    for (const label of ["What", "Where", "When", "Photo (optional)"]) {
+      expect(details).not.toContainElement(screen.getByLabelText(label));
+    }
+    expect(screen.getByLabelText("Photo (optional)")).toHaveAttribute("type", "file");
+    expect(details).toContainElement(screen.getByLabelText("Ends"));
+    expect(details).toContainElement(screen.getByLabelText("Notes"));
+    await userEvent.click(summary);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("saves notes from More details with the find", async () => {
+    // The multipart photo upload itself is covered by E2E in real browsers: jsdom's
+    // File/FormData can't be turned into a Node Request.
+    const { calls } = fakeApi({
+      ...withReminders(0),
+      "GET /api/v1/households/:hid/food-finds": () => json(200, { items: [] }),
+      "POST /api/v1/households/:hid/food-finds": () => json(201, FIND),
+    });
+    const user = userEvent.setup();
+    renderApp("/food-finds");
+    await user.type(await screen.findByLabelText("What"), "Pizza");
+    await user.type(screen.getByLabelText("Where"), "Gates");
+    await user.click(screen.getByText("More details (optional)"));
+    await user.type(screen.getByLabelText("Notes"), "veggie slices");
+    await user.click(screen.getByRole("button", { name: "Save find" }));
+    await waitFor(() => {
+      expect(posts(calls, "/food-finds")).toHaveLength(1);
+    });
+    expect(posts(calls, "/food-finds")[0]?.body).toMatchObject({
+      title: "Pizza",
+      notes: "veggie slices",
+      ends_at: null,
+    });
+    expect(posts(calls, "/images")).toHaveLength(0); // no photo chosen, no upload
+  });
+
+  it("shows photos with alt text and removes one", async () => {
+    const withPhoto = {
+      ...FIND,
+      images: [{ id: "img1", url: "/api/v1/food-find-images/img1", width: 40, height: 30 }],
+    };
+    const { calls } = fakeApi({
+      ...withReminders(0),
+      "GET /api/v1/households/:hid/food-finds": () => json(200, { items: [withPhoto] }),
+      "DELETE /api/v1/households/:hid/food-finds/:fid/images/:iid": () =>
+        new Response(null, { status: 204 }),
+    });
+    const user = userEvent.setup();
+    renderApp("/food-finds");
+    const img = await screen.findAllByRole("img", { name: "Photo 1 of Pizza" });
+    expect(img[0]).toHaveAttribute("src", "/api/v1/food-find-images/img1");
+    await user.click(
+      screen.getAllByRole("button", { name: "Remove photo 1 of Pizza" })[0] as HTMLElement,
+    );
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === "DELETE")).toBe(true);
+    });
+    expect(calls.find((c) => c.method === "DELETE")?.path).toBe(
+      `/api/v1/households/${HID_FOR_TESTS}/food-finds/f1/images/img1`,
+    );
   });
 });

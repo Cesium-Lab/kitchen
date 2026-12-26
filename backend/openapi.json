@@ -366,6 +366,21 @@
         "title": "BatchUpdate",
         "type": "object"
       },
+      "Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post",
+        "type": "object"
+      },
       "Candidate": {
         "properties": {
           "brand": {
@@ -944,6 +959,36 @@
         "title": "FoodFindCreate",
         "type": "object"
       },
+      "FoodFindImageOut": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "url": {
+            "description": "Same-origin URL; viewable by any signed-in user.",
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height"
+        ],
+        "title": "FoodFindImageOut",
+        "type": "object"
+      },
       "FoodFindList": {
         "properties": {
           "items": {
@@ -999,6 +1044,13 @@
             "title": "Id",
             "type": "string"
           },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/FoodFindImageOut"
+            },
+            "title": "Images",
+            "type": "array"
+          },
           "location_text": {
             "title": "Location Text",
             "type": "string"
@@ -1042,6 +1094,7 @@
           "notes",
           "status",
           "happening_now",
+          "images",
           "created_at"
         ],
         "title": "FoodFindOut",
@@ -3233,6 +3286,46 @@
         ]
       }
     },
+    "/api/v1/food-find-images/{image_id}": {
+      "get": {
+        "description": "Any signed-in user may view a food-find photo by its ID (owner decision D37).\nSigned-out requests get 401. IDs are random UUIDs, so they aren't guessable.",
+        "operationId": "get_food_find_image_api_v1_food_find_images__image_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            },
+            "description": "The photo"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Food Find Image",
+        "tags": [
+          "food finds"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "live_api_v1_health_live_get",
@@ -4769,6 +4862,129 @@
           }
         },
         "summary": "Update Food Find",
+        "tags": [
+          "food finds"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/food-finds/{find_id}/images": {
+      "post": {
+        "description": "Attach a photo (JPEG/PNG/WebP, up to 8 MB). Stored re-encoded without metadata.",
+        "operationId": "upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "find_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Find Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodFindImageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "413": {
+            "description": "Photo too large"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Upload Food Find Image",
+        "tags": [
+          "food finds"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/food-finds/{find_id}/images/{image_id}": {
+      "delete": {
+        "operationId": "delete_food_find_image_api_v1_households__household_id__food_finds__find_id__images__image_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "find_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Find Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Delete Food Find Image",
         "tags": [
           "food finds"
         ]

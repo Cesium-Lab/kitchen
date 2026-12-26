@@ -72,6 +72,9 @@ are generated from it (`make openapi`). In development, interactive docs live at
 | GET | `/households/{H}/reminders` | `{today, due_count, due[], upcoming[]}`, active packages only, by household-local date. Snooze or clear with PATCH `/batches/{id}` `remind_on`. |
 | GET / POST | `/households/{H}/food-finds` | `scope=upcoming\|recent` / create `{title, location_text, starts_at, ends_at?, notes?}`. |
 | PATCH / DELETE | `/households/{H}/food-finds/{id}` | Edit or set `status` attended/dismissed / archive. |
+| POST | `/households/{H}/food-finds/{id}/images` | multipart `file` (JPEG/PNG/WebP, ≤ 8 MB) → `{id, url, width, height}`. Re-encoded without metadata; at most 4 per find (409); 413 if too large; 422 if not a usable photo. |
+| DELETE | `/households/{H}/food-finds/{id}/images/{image}` | Remove a photo (household only). |
+| GET | `/food-find-images/{image}` | The JPEG. **Any signed-in user**; 401 when signed out (D37). |
 | GET | `/households/{H}/dashboard` | Stock counts, expiry counts, up to 8 use-soon packages, due reminders, today's food finds. |
 
 ## Example: sign in and create a location

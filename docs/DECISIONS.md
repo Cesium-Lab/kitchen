@@ -302,3 +302,36 @@ camera component. The server counts every add (scanning a code already in the tr
 increments its count, up to 50). Commit is idempotent and all-or-nothing, and a product
 named for an unknown barcode gets that barcode at commit. Each product holds one
 barcode, so linking a product that already has a different barcode is rejected (409).
+
+## D37. Food-find photos, viewable by anyone signed in (owner request, 2026-12-26)
+
+- **What:** each food find can have up to 4 photos. The form's "More details
+  (optional)" section holds Ends, Notes and a photo; photos can also be added or
+  removed later from the list.
+- **Who sees them:** any **signed-in** user, in any household, can view a photo by
+  URL (`GET /api/v1/food-find-images/{id}`). Signed-out requests get 401. IDs are
+  random UUIDs. The food find itself (title, place, time, notes) stays private to the
+  household; only the image bytes are shared. Only the household can add or delete
+  its photos.
+- **Processing:** see `app/services/images.py`.
+  - The server decodes every upload with Pillow. JPEG, PNG and WebP only (no SVG,
+    which can carry script), with decompression bombs refused.
+  - It applies the EXIF orientation, shrinks to at most 1600 px and re-encodes as a
+    JPEG with **no metadata**, so GPS coordinates in phone photos are removed.
+  - The browser also downsizes before upload to save time, but the server doesn't rely
+    on that.
+- **Storage:** photos live in PostgreSQL (`food_find_images.data`), at most 3 MB each
+  after processing, so ordinary database backups include them with no separate file
+  store. Revisit if photo volume grows a lot.
+- **Limits:**
+  - **Upload size:** uploads up to 8 MB, checked by `Content-Length` and by a bounded
+    read.
+  - **nginx:** accepts up to 9 MB on the upload path only; every other API path keeps
+    its 1 MB limit (checked with curl: 3 MB → API 401 on the photo path, nginx 413
+    elsewhere).
+  - **Page policy:** the CSP allows `blob:` images for the local preview.
+  - **Image responses:** these carry `Content-Security-Policy: default-src 'none'`,
+    `nosniff` and `no-store`.
+- **Testing limit:** jsdom/Vitest can't construct a multipart request from a jsdom
+  `File`, so the upload itself is verified in real browsers by E2E (Chromium and
+  WebKit).

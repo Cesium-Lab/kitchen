@@ -62,6 +62,9 @@ BUSINESS_ENDPOINTS: list[tuple[str, str]] = [
     ("PATCH", f"/api/v1/households/{ANY}/food-finds/{ANY}"),
     ("DELETE", f"/api/v1/households/{ANY}/food-finds/{ANY}"),
     ("GET", f"/api/v1/households/{ANY}/dashboard"),
+    ("POST", f"/api/v1/households/{ANY}/food-finds/{ANY}/images"),
+    ("DELETE", f"/api/v1/households/{ANY}/food-finds/{ANY}/images/{ANY}"),
+    ("GET", f"/api/v1/food-find-images/{ANY}"),
 ]
 
 
@@ -83,7 +86,7 @@ def test_endpoint_inventory_is_covered(client: TestClient) -> None:
             if (method.upper(), path) not in public:
                 documented.add((method.upper(), template))
     covered = {(m, p.replace(ANY, "{}")) for m, p in BUSINESS_ENDPOINTS}
-    assert len(documented) >= 44
+    assert len(documented) >= 47
     assert documented == covered
 
 

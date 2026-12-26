@@ -6,6 +6,8 @@ import { useReminders } from "../features/capture/api";
 import { AppShell, DEFAULT_PLATFORM_CONFIG, type NavItem } from "../platform";
 import { RequireAuth } from "./RequireAuth";
 
+const SIDEBAR_EXTRA: NavItem[] = [{ to: "/food-finds", label: "Food finds", icon: "food" }];
+
 const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Home", icon: "home", end: true },
   { to: "/inventory", label: "Inventory", icon: "inventory" },
@@ -25,7 +27,13 @@ function ShellWithNav(): ReactElement {
       : item,
   );
   return (
-    <AppShell config={DEFAULT_PLATFORM_CONFIG} appName="Kitchen" nav={nav} settingsPath="/settings">
+    <AppShell
+      config={DEFAULT_PLATFORM_CONFIG}
+      appName="Kitchen"
+      nav={nav}
+      sidebarExtra={SIDEBAR_EXTRA}
+      settingsPath="/settings"
+    >
       <Outlet />
     </AppShell>
   );

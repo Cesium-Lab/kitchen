@@ -36,10 +36,10 @@ export function Toolbar({ config, appName, settingsPath }: Props): ReactElement 
           <AppLauncher apps={launcherApps(config)} currentAppId={config.currentAppId} />
           <Link
             to={settingsPath}
-            aria-label="Settings"
-            className="flex size-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-muted hover:text-text"
+            className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-text-muted hover:bg-surface-muted hover:text-text"
           >
             <Icon name="settings" />
+            Settings
           </Link>
         </div>
       </div>

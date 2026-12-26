@@ -59,6 +59,13 @@ const ICONS: Record<string, (props: IconProps) => ReactElement> = {
       <path key="b" d="M6 10h12M9 6v2M9 13v3" />,
     ]),
   app: (p) => base(p, [<rect key="a" x="5" y="5" width="14" height="14" rx="3" />]),
+  // Pizza slice: campus food finds.
+  food: (p) =>
+    base(p, [
+      <path key="a" d="M4 7c5-3 11-3 16 0l-8 13z" />,
+      <circle key="b" cx="10" cy="10" r="1" />,
+      <circle key="c" cx="14" cy="11" r="1" />,
+    ]),
 };
 
 export function Icon({ name, ...props }: IconProps & { name: string }): ReactElement {

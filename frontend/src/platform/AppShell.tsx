@@ -25,6 +25,8 @@ type Props = {
   config: PlatformConfig;
   appName: string;
   nav: NavItem[];
+  /** Extra sidebar-only links (desktop), shown above Settings. */
+  sidebarExtra?: NavItem[];
   settingsPath: string;
   children: ReactNode;
 };
@@ -32,7 +34,14 @@ type Props = {
 const linkBase = "flex items-center rounded-lg font-medium text-text-muted hover:text-text";
 
 /** Shell: toolbar, sidebar nav on wide screens, bottom nav on phones (spec §3.1). */
-export function AppShell({ config, appName, nav, settingsPath, children }: Props): ReactElement {
+export function AppShell({
+  config,
+  appName,
+  nav,
+  sidebarExtra = [],
+  settingsPath,
+  children,
+}: Props): ReactElement {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -62,6 +71,30 @@ export function AppShell({ config, appName, nav, settingsPath, children }: Props
               </li>
             ))}
           </ul>
+          <div className="mt-3 space-y-1 border-t border-border pt-3">
+            {sidebarExtra.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end ?? false}
+                className={({ isActive }) =>
+                  `${linkBase} min-h-11 gap-3 px-3 ${isActive ? "bg-surface-muted text-text" : ""}`
+                }
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </NavLink>
+            ))}
+            <NavLink
+              to={settingsPath}
+              className={({ isActive }) =>
+                `${linkBase} min-h-11 gap-3 px-3 ${isActive ? "bg-surface-muted text-text" : ""}`
+              }
+            >
+              <Icon name="settings" />
+              Settings
+            </NavLink>
+          </div>
         </nav>
         <main
           id="main"

@@ -12,13 +12,13 @@ describe("app shell", () => {
 
   it("renders both navigation landmarks with the five primary sections", async () => {
     renderApp("/");
-    for (const name of ["Primary", "Primary mobile"]) {
-      const nav = await screen.findByRole("navigation", { name });
-      const labels = within(nav)
+    const sections = ["Home", "Inventory", "Shopping", "Recipes", "Insights"];
+    const labels = async (name: string): Promise<(string | null)[]> =>
+      within(await screen.findByRole("navigation", { name }))
         .getAllByRole("link")
         .map((link) => link.textContent);
-      expect(labels).toEqual(["Home", "Inventory", "Shopping", "Recipes", "Insights"]);
-    }
+    expect(await labels("Primary")).toEqual([...sections, "Food finds", "Settings"]); // sidebar
+    expect(await labels("Primary mobile")).toEqual(sections); // bottom bar stays at five
   });
 
   it("marks the current section and navigates between routes", async () => {
@@ -42,6 +42,24 @@ describe("app shell", () => {
   it("shows a not-found page for unknown routes", async () => {
     renderApp("/nope");
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+  });
+
+  it("links Food finds from the sidebar", async () => {
+    renderApp("/");
+    const sidebar = await screen.findByRole("navigation", { name: "Primary" });
+    expect(within(sidebar).getByRole("link", { name: "Food finds" })).toHaveAttribute(
+      "href",
+      "/food-finds",
+    );
+  });
+
+  it("shows a labelled Settings button in the top bar", async () => {
+    renderApp("/");
+    const banner = await screen.findByRole("banner");
+    expect(within(banner).getByRole("link", { name: "Settings" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
   });
 
   it("provides a skip link to the main content", async () => {

@@ -82,6 +82,27 @@ export function useProduct(hid: string, productId: string | null) {
   });
 }
 
+/** Every saved (non-archived) product, A–Z, for the add-groceries dropdown. */
+export function useAllProducts(hid: string) {
+  return useQuery({
+    queryKey: [...keys.all(hid), "all-products"] as const,
+    queryFn: async () => {
+      const products: Product[] = [];
+      let cursor: string | null = null;
+      for (;;) {
+        const page: Schemas["ProductPage"] = unwrap(
+          await api.GET("/api/v1/households/{household_id}/products", {
+            params: { path: { household_id: hid }, query: { limit: 100, cursor } },
+          }),
+        );
+        products.push(...page.items);
+        if (page.next_cursor === null) return products;
+        cursor = page.next_cursor;
+      }
+    },
+  });
+}
+
 export function useProductSearch(hid: string, search: string) {
   return useQuery({
     queryKey: keys.products(hid, search),

@@ -5,22 +5,34 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Request, Response, status
+from fastapi import APIRouter, Path, Request, Response, UploadFile, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.orm import defer
+from starlette.concurrency import run_in_threadpool
 
 from app.api.idempotent import IdempotencyKey
 from app.api.v1.inventory import _View
-from app.auth.dependencies import DbSession, HouseholdCtx
+from app.auth.dependencies import CurrentAuth, DbSession, HouseholdContext, HouseholdCtx
+from app.errors import ApiError, ErrorCode, not_found
 from app.integrations.product_lookup import ProductLookup
-from app.models import FoodFind, InventoryBatch, Location, Product, ScanSession, ScanSessionItem
+from app.models import (
+    FoodFind,
+    FoodFindImage,
+    InventoryBatch,
+    Location,
+    Product,
+    ScanSession,
+    ScanSessionItem,
+)
 from app.schemas.capture import (
     BarcodeLookupOut,
     Candidate,
     DashboardOut,
     ExpiringItem,
     FoodFindCreate,
+    FoodFindImageOut,
     FoodFindList,
     FoodFindOut,
     FoodFindUpdate,
@@ -38,7 +50,10 @@ from app.schemas.catalog import ProductOut
 from app.services import capture, scanning
 from app.services.barcodes import ScanFormat
 from app.services.expiry import BUCKET_ORDER
+from app.services.images import MAX_UPLOAD_BYTES, ImageRejected, process_image
 from app.services.inventory import active_batches
+
+MAX_IMAGES_PER_FIND = 4
 
 router = APIRouter(prefix="/households/{household_id}")
 
@@ -252,18 +267,54 @@ def get_reminders(ctx: HouseholdCtx, db: DbSession, request: Request) -> Reminde
 # ---- food finds ----------------------------------------------------------------------------
 
 
-def _find_out(find: FoodFind, view: _View) -> FoodFindOut:
-    return FoodFindOut(
-        id=find.id,
-        title=find.title,
-        location_text=find.location_text,
-        starts_at=find.starts_at,
-        ends_at=find.ends_at,
-        notes=find.notes,
-        status=find.status,
-        happening_now=capture.happening_now(find, view.now),
-        created_at=find.created_at,
+def _images_by_find(
+    db: DbSession, find_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[FoodFindImage]]:
+    """Image metadata for many finds in one query (photo bytes are not loaded)."""
+    grouped: dict[uuid.UUID, list[FoodFindImage]] = {fid: [] for fid in find_ids}
+    if not find_ids:
+        return grouped
+    rows = db.scalars(
+        select(FoodFindImage)
+        .options(defer(FoodFindImage.data))
+        .where(FoodFindImage.food_find_id.in_(find_ids))
+        .order_by(FoodFindImage.created_at, FoodFindImage.id)
+    ).all()
+    for image in rows:
+        grouped[image.food_find_id].append(image)
+    return grouped
+
+
+def _image_out(image: FoodFindImage) -> FoodFindImageOut:
+    return FoodFindImageOut(
+        id=image.id,
+        url=f"/api/v1/food-find-images/{image.id}",
+        width=image.width,
+        height=image.height,
     )
+
+
+def _finds_out(db: DbSession, finds: list[FoodFind], view: _View) -> list[FoodFindOut]:
+    images = _images_by_find(db, [f.id for f in finds])
+    return [
+        FoodFindOut(
+            id=find.id,
+            title=find.title,
+            location_text=find.location_text,
+            starts_at=find.starts_at,
+            ends_at=find.ends_at,
+            notes=find.notes,
+            status=find.status,
+            happening_now=capture.happening_now(find, view.now),
+            images=[_image_out(i) for i in images[find.id]],
+            created_at=find.created_at,
+        )
+        for find in finds
+    ]
+
+
+def _find_out(db: DbSession, find: FoodFind, view: _View) -> FoodFindOut:
+    return _finds_out(db, [find], view)[0]
 
 
 @router.get("/food-finds", response_model=FoodFindList, tags=["food finds"])
@@ -275,9 +326,7 @@ def list_food_finds(
 ) -> FoodFindList:
     view = _View(ctx, request, db)
     return FoodFindList(
-        items=[
-            _find_out(f, view) for f in capture.list_finds(db, ctx.household_id, scope, view.now)
-        ]
+        items=[*_finds_out(db, capture.list_finds(db, ctx.household_id, scope, view.now), view)]
     )
 
 
@@ -288,7 +337,7 @@ def create_food_find(
     view = _View(ctx, request, db)
     find = capture.create_find(db, view.actor, body)
     db.refresh(find)
-    out = _find_out(find, view)
+    out = _find_out(db, find, view)
     db.commit()
     return out
 
@@ -299,7 +348,7 @@ def update_food_find(
 ) -> FoodFindOut:
     view = _View(ctx, request, db)
     find = capture.update_find(db, ctx.household_id, find_id, body)
-    out = _find_out(find, view)
+    out = _find_out(db, find, view)
     db.commit()
     return out
 
@@ -311,6 +360,98 @@ def archive_food_find(
     capture.archive_find(db, ctx.household_id, find_id, _View(ctx, request, db).now)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/food-finds/{find_id}/images",
+    response_model=FoodFindImageOut,
+    status_code=201,
+    tags=["food finds"],
+    responses={413: {"description": "Photo too large"}},
+)
+async def upload_food_find_image(
+    find_id: uuid.UUID, file: UploadFile, ctx: HouseholdCtx, db: DbSession, request: Request
+) -> FoodFindImageOut:
+    """Attach a photo (JPEG/PNG/WebP, up to 8 MB). Stored re-encoded without metadata."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES + 64 * 1024:
+        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE, "The photo is too large (8 MB max).")
+    raw = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(raw) > MAX_UPLOAD_BYTES:
+        raise ApiError(413, ErrorCode.PAYLOAD_TOO_LARGE, "The photo is too large (8 MB max).")
+    return await run_in_threadpool(_store_image, find_id, raw, ctx, db, request)
+
+
+def _store_image(
+    find_id: uuid.UUID, raw: bytes, ctx: HouseholdContext, db: DbSession, request: Request
+) -> FoodFindImageOut:
+    find = capture.get_find(db, ctx.household_id, find_id)
+    count = db.scalar(
+        select(func.count()).select_from(FoodFindImage).where(FoodFindImage.food_find_id == find.id)
+    )
+    if (count or 0) >= MAX_IMAGES_PER_FIND:
+        raise ApiError(
+            409, ErrorCode.CONFLICT, f"A food find can have at most {MAX_IMAGES_PER_FIND} photos."
+        )
+    try:
+        processed = process_image(raw)
+    except ImageRejected as exc:
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, str(exc), {"field": "file"}) from exc
+    image = FoodFindImage(
+        household_id=ctx.household_id,
+        food_find_id=find.id,
+        content_type=processed.content_type,
+        data=processed.data,
+        byte_size=len(processed.data),
+        width=processed.width,
+        height=processed.height,
+        sha256=processed.sha256,
+        created_by=ctx.auth.user.id,
+    )
+    db.add(image)
+    db.flush()
+    out = _image_out(image)
+    db.commit()
+    return out
+
+
+@router.delete("/food-finds/{find_id}/images/{image_id}", status_code=204, tags=["food finds"])
+def delete_food_find_image(
+    find_id: uuid.UUID, image_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession
+) -> Response:
+    image = db.scalar(
+        select(FoodFindImage).where(
+            FoodFindImage.household_id == ctx.household_id,
+            FoodFindImage.food_find_id == find_id,
+            FoodFindImage.id == image_id,
+        )
+    )
+    if image is None:
+        raise not_found("Photo")
+    db.delete(image)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+images_router = APIRouter(tags=["food finds"])
+
+
+@images_router.get(
+    "/food-find-images/{image_id}",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}, "description": "The photo"}},
+)
+def get_food_find_image(image_id: uuid.UUID, auth: CurrentAuth, db: DbSession) -> Response:
+    """Any signed-in user may view a food-find photo by its ID (owner decision D37).
+    Signed-out requests get 401. IDs are random UUIDs, so they aren't guessable."""
+    image = db.get(FoodFindImage, image_id)
+    if image is None:
+        raise not_found("Photo")
+    return Response(
+        content=image.data,
+        media_type=image.content_type,
+        headers={"Content-Disposition": "inline", "Content-Security-Policy": "default-src 'none'"},
+    )
 
 
 # ---- dashboard -----------------------------------------------------------------------------
@@ -350,7 +491,5 @@ def dashboard(ctx: HouseholdCtx, db: DbSession, request: Request) -> DashboardOu
         ],
         reminders_due=_reminder_out(view, due),
         reminders_due_count=len(due),
-        food_finds_today=[
-            _find_out(f, view) for f in capture.finds_today(db, ctx.household, view.now)
-        ],
+        food_finds_today=[*_finds_out(db, capture.finds_today(db, ctx.household, view.now), view)],
     )

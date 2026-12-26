@@ -72,7 +72,11 @@ test("add groceries as packages, then use, update, move and discard them", async
   await page.getByPlaceholder("Search food").fill(name);
   const row = page.getByRole("list", { name: "Products in stock" }).getByRole("listitem").first();
   await expect(row).toContainText(name);
-  await expect(row).toContainText("about ½ bags · 1 package");
+  // One package left: the row shows its own quantity line, with nothing to expand.
+  await expect(row).toContainText("about 250 g · Fridge");
+  await expect(row.getByRole("button")).toHaveCount(0);
+  await row.getByRole("link", { name: `Open ${name}` }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 

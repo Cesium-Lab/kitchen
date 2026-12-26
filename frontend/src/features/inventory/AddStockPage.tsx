@@ -12,7 +12,7 @@ import { useCategories, useLocations } from "../settings/api";
 import {
   useCreateProduct,
   useProduct,
-  useProductSearch,
+  useAllProducts,
   useStockIn,
   type Product,
   type ProductCreate,
@@ -50,8 +50,7 @@ function ProductPicker({
   selected: Product | null;
   onSelect: (product: Product | null) => void;
 }): ReactElement {
-  const [search, setSearch] = useState("");
-  const results = useProductSearch(householdId, search.trim());
+  const products = useAllProducts(householdId);
   if (selected) {
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -75,35 +74,27 @@ function ProductPicker({
     <div>
       <label className="block">
         <span className="text-sm font-medium">Find a product you've added before</span>
-        <input
-          type="search"
-          value={search}
-          placeholder="e.g. milk"
+        <select
+          value=""
+          disabled={products.isPending}
           onChange={(e) => {
-            setSearch(e.target.value);
+            const product = products.data?.find((p) => p.id === e.target.value);
+            if (product) onSelect(product);
           }}
           className={`${inputClass} mt-1`}
-        />
+        >
+          <option value="">{products.isPending ? "Loading products…" : "Choose a product…"}</option>
+          {products.data?.map((product) => (
+            <option key={product.id} value={product.id}>
+              {product.brand ? `${product.name} · ${product.brand}` : product.name}
+            </option>
+          ))}
+        </select>
       </label>
-      <ul aria-label="Matching products" className="mt-2 space-y-1">
-        {results.data?.map((product) => (
-          <li key={product.id}>
-            <button
-              type="button"
-              onClick={() => {
-                onSelect(product);
-              }}
-              className="min-h-11 w-full rounded-lg border border-border px-3 text-left hover:bg-surface-muted"
-            >
-              {product.name}
-              {product.brand ? <span className="text-text-muted"> · {product.brand}</span> : null}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {results.data?.length === 0 && search ? (
-        <p className="mt-2 text-sm text-text-muted">No saved product matches. Create it below.</p>
+      {products.data?.length === 0 ? (
+        <p className="mt-2 text-sm text-text-muted">No saved products yet. Create one below.</p>
       ) : null}
+      <ErrorText error={products.error} />
     </div>
   );
 }

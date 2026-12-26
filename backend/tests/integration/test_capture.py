@@ -503,3 +503,100 @@ def test_dashboard_summary(home: Home) -> None:
     assert dash["expiry_counts"]["past"] == 1
     assert dash["expiry_counts"]["unknown"] == 1
     assert [e["product_name"] for e in dash["expiring_soon"]] == ["Oats"]
+
+
+# ---- food find photos (D37) --------------------------------------------------------------
+
+import io as _io  # noqa: E402
+
+from PIL import Image as _Image  # noqa: E402
+
+from app.models import FoodFindImage  # noqa: E402
+
+
+def photo_bytes(fmt: str = "PNG", size: tuple[int, int] = (120, 90)) -> bytes:
+    out = _io.BytesIO()
+    _Image.new("RGB", size, (30, 160, 90)).save(out, format=fmt)
+    return out.getvalue()
+
+
+def upload(
+    home: Home, find_id: str, data: bytes, name: str = "pizza.png", ctype: str = "image/png"
+) -> Response:
+    return home.api.client.post(
+        f"/api/v1{home.base}/food-finds/{find_id}/images",
+        files={"file": (name, data, ctype)},
+        headers={"Origin": "http://localhost:8080", "X-CSRF-Token": home.api.csrf or ""},
+    )
+
+
+def test_food_find_photo_lifecycle(home: Home, api: Api, db: Session) -> None:
+    fid = find(home).json()["id"]
+    uploaded = upload(home, fid, photo_bytes())
+    assert uploaded.status_code == 201, uploaded.text
+    image = uploaded.json()
+    assert image["url"] == f"/api/v1/food-find-images/{image['id']}"
+    assert (image["width"], image["height"]) == (120, 90)
+    listed = home.api.get(f"{home.base}/food-finds").json()["items"][0]
+    assert [i["id"] for i in listed["images"]] == [image["id"]]
+
+    got = home.api.client.get(image["url"])
+    assert got.status_code == 200
+    assert got.headers["content-type"] == "image/jpeg"
+    assert got.headers["x-content-type-options"] == "nosniff"
+    assert got.content[:3] == b"\xff\xd8\xff"  # re-encoded JPEG, not what was sent
+
+    # Any signed-in user can view it, even from another household...
+    api.post("/auth/logout")
+    other = make_account(db, email="classmate@example.test")
+    api.login(other.email)
+    assert api.client.get(image["url"]).status_code == 200
+    # ...but cannot add or delete photos on a find that isn't theirs.
+    own = f"/households/{other.household.id}"
+    assert (
+        api.client.post(
+            f"/api/v1{own}/food-finds/{fid}/images",
+            files={"file": ("x.png", photo_bytes(), "image/png")},
+            headers={"Origin": "http://localhost:8080", "X-CSRF-Token": api.csrf or ""},
+        ).status_code
+        == 404
+    )
+    assert api.delete(f"{own}/food-finds/{fid}/images/{image['id']}").status_code == 404
+
+    # Signed out: no access.
+    api.post("/auth/logout")
+    assert api.client.get(image["url"]).status_code == 401
+
+    # The owning household can delete it.
+    home.api.login(home.account.email)
+    assert home.api.delete(f"{home.base}/food-finds/{fid}/images/{image['id']}").status_code == 204
+    assert home.api.client.get(image["url"]).status_code == 404
+    assert db.scalar(select(func.count()).select_from(FoodFindImage)) == 0
+
+
+def test_photo_validation_and_limits(home: Home) -> None:
+    fid = find(home).json()["id"]
+    svg = b"<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"
+    rejected = upload(home, fid, svg, "evil.svg", "image/svg+xml")
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["details"] == {"field": "file"}
+    assert upload(home, fid, b"x" * (8 * 1024 * 1024 + 10)).status_code == 413
+    for _ in range(4):
+        assert upload(home, fid, photo_bytes("JPEG")).status_code == 201
+    fifth = upload(home, fid, photo_bytes())
+    assert fifth.status_code == 409
+    assert "at most 4" in fifth.json()["error"]["message"]
+
+
+def test_photo_upload_requires_csrf(home: Home) -> None:
+    fid = find(home).json()["id"]
+    response = home.api.client.post(
+        f"/api/v1{home.base}/food-finds/{fid}/images",
+        files={"file": ("p.png", photo_bytes(), "image/png")},
+        headers={"Origin": "http://localhost:8080"},
+    )
+    assert response.status_code == 403
+
+
+def test_photo_upload_to_unknown_find(home: Home) -> None:
+    assert upload(home, str(uuid.uuid4()), photo_bytes()).status_code == 404

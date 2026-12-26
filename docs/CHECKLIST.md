@@ -58,7 +58,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Product lookup adapter (Open Food Facts) + cache: built and mock-tested, **off by default** (owner decision)
 - [x] Unknown barcode → "enter a name" fallback; confirmed barcode matches saved (common-items list moved to Checkpoint 8)
 - [x] Leftovers quick add + optional in-app reminder, with a due-count badge on the Home nav item (owner decision)
-- [x] Campus food finds (name, time, location)
+- [x] Campus food finds (name, time, location); extra details (ends, notes, photos up to 4) in "More details"; photos viewable by any signed-in user, GPS stripped (D37)
 - [x] Camera limitations documented (real-camera check on a phone pending, A25)
 - [x] Single-item scan on Add groceries; repeat scans prefill from your last stock-in
 - **Gate:** [x] A11 · [x] A28 · [x] A29 (name fallback) · [x] A31 · [x] A32 · [x] A19 inventory parts

@@ -101,23 +101,81 @@ const posts = (calls: Call[], suffix: string): Call[] =>
   calls.filter((c) => c.method === "POST" && c.path.endsWith(suffix));
 
 describe("inventory list", () => {
-  it("shows one row per product with combined packages, earliest expiry first", async () => {
+  it("expands a multi-package row from the card, keeps the name link to the item", async () => {
     fakeApi(routes());
     const user = userEvent.setup();
-    renderApp("/inventory");
+    const { router } = renderApp("/inventory");
     const list = await screen.findByRole("list", { name: "Products in stock" });
     expect(await within(list).findByRole("link", { name: "Flour" })).toHaveAttribute(
       "href",
       "/inventory/products/prod-flour",
     );
-    expect(within(list).getByText("about 1½ bags · 2 packages")).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Open Flour" })).toHaveAttribute(
+      "href",
+      "/inventory/products/prod-flour",
+    );
 
-    await user.click(screen.getByRole("button", { name: "Show packages for Flour" }));
-    const packages = screen.getByRole("list", { name: "Flour packages" });
-    const items = within(packages).getAllByRole("listitem");
+    // Tapping the card itself (here: its summary line) shows the packages below.
+    const toggle = within(list).getByRole("button", { name: "Show packages for Flour" });
+    const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+    expect(panel).not.toBeVisible();
+    await user.click(within(list).getByText("about 1½ bags · 2 packages"));
+    expect(panel).toBeVisible();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const items = within(screen.getByRole("list", { name: "Flour packages" })).getAllByRole(
+      "listitem",
+    );
     expect(items[0]).toHaveTextContent("about 500 g");
     expect(items[0]).toHaveTextContent("Use first");
     expect(items[1]).toHaveTextContent("about 1 kg");
+
+    // The arrow button toggles too (keyboard/screen readers).
+    await user.click(within(list).getByRole("button", { name: "Hide packages for Flour" }));
+    expect(panel).not.toBeVisible();
+
+    // The name still goes to the item, without toggling.
+    await user.click(within(list).getByRole("link", { name: "Flour" }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/inventory/products/prod-flour");
+    });
+  });
+
+  it("shows a single package as a plain quantity line with nothing to expand", async () => {
+    fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/inventory": () =>
+          json(200, {
+            today: "2026-12-26",
+            next_cursor: null,
+            items: [
+              {
+                product: { ...FLOUR, package_quantity: null },
+                measured_total: "500.000000",
+                unit: "g",
+                any_estimated: true,
+                package_count: 1,
+                unknown_package_count: 0,
+                approx_packages: null,
+                earliest_expiry: "2027-05-01",
+                expiry_bucket: "later",
+                packages: [MAY],
+              },
+            ],
+          }),
+      }),
+    );
+    renderApp("/inventory");
+    const list = await screen.findByRole("list", { name: "Products in stock" });
+    expect(await within(list).findByText("about 500 g · Pantry")).toBeInTheDocument();
+    expect(within(list).queryByRole("button")).not.toBeInTheDocument(); // no expand toggle
+    expect(
+      screen.queryByRole("list", { name: "Flour packages", hidden: true }),
+    ).not.toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Open Flour" })).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Flour" })).toHaveAttribute(
+      "href",
+      "/inventory/products/prod-flour",
+    );
   });
 
   it("keeps filters in the URL and sends them to the API", async () => {
@@ -364,6 +422,31 @@ describe("package actions", () => {
   });
 });
 
+describe("product dropdown on add groceries", () => {
+  it("lists saved products and prefills from the chosen one", async () => {
+    const OATS = { ...FLOUR, id: "prod-oats", name: "Oats", brand: "Acme", package_quantity: null };
+    fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/products": () =>
+          json(200, { items: [FLOUR, OATS], next_cursor: null }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory/new");
+    const dropdown = await screen.findByLabelText("Find a product you've added before");
+    await screen.findByRole("option", { name: "Oats · Acme" });
+    expect(
+      within(dropdown)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Choose a product…", "Flour", "Oats · Acme"]);
+    await user.selectOptions(dropdown, "prod-flour");
+    expect(screen.getByRole("button", { name: "Change product" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount per package")).toHaveValue("1000");
+    expect(screen.getByLabelText("Stored in")).toHaveValue("loc-pantry");
+  });
+});
+
 describe("single-item barcode entry", () => {
   it("picks the saved product for a known barcode", async () => {
     fakeApi(
@@ -404,5 +487,47 @@ describe("single-item barcode entry", () => {
     await user.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByLabelText("Product name")).toHaveValue("");
     expect(screen.getByLabelText("Barcode (optional)")).toHaveValue("4006381333931");
+  });
+});
+
+describe("product barcode", () => {
+  it("shows Not set and lets the item page add a barcode", async () => {
+    const { calls } = fakeApi(
+      routes({
+        "PATCH /api/v1/households/:hid/products/:id": ({ body }) =>
+          json(200, { ...FLOUR, barcode: "00036000291452", ...(body as object) }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory/products/prod-flour");
+    const details = await screen.findByRole("region", { name: "Product details" });
+    expect(within(details).getByText("Barcode").nextElementSibling).toHaveTextContent("Not set");
+    await user.click(within(details).getByRole("button", { name: "Edit product" }));
+    await user.type(within(details).getByLabelText("Barcode (optional)"), "036000291452");
+    await user.click(within(details).getByRole("button", { name: "Save product" }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === "PATCH")).toBe(true);
+    });
+    expect(calls.find((c) => c.method === "PATCH")?.body).toMatchObject({
+      barcode: "036000291452",
+    });
+  });
+
+  it("shows a rejected barcode's reason", async () => {
+    fakeApi(
+      routes({
+        "PATCH /api/v1/households/:hid/products/:id": () =>
+          apiError(422, "VALIDATION_ERROR", "barcode check digit is invalid"),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory/products/prod-flour");
+    const details = await screen.findByRole("region", { name: "Product details" });
+    await user.click(within(details).getByRole("button", { name: "Edit product" }));
+    await user.type(within(details).getByLabelText("Barcode (optional)"), "036000291453");
+    await user.click(within(details).getByRole("button", { name: "Save product" }));
+    expect(await within(details).findByRole("alert")).toHaveTextContent(
+      "barcode check digit is invalid",
+    );
   });
 });

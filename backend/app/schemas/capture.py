@@ -169,6 +169,13 @@ class FoodFindUpdate(StrictModel):
     status: Literal["upcoming", "attended", "dismissed"] | None = None
 
 
+class FoodFindImageOut(BaseModel):
+    id: uuid.UUID
+    url: str = Field(description="Same-origin URL; viewable by any signed-in user.")
+    width: int
+    height: int
+
+
 class FoodFindOut(BaseModel):
     id: uuid.UUID
     title: str
@@ -178,6 +185,7 @@ class FoodFindOut(BaseModel):
     notes: str | None
     status: Literal["upcoming", "attended", "dismissed"]
     happening_now: bool
+    images: list[FoodFindImageOut]
     created_at: datetime
 
 

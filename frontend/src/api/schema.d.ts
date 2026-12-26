@@ -59,6 +59,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/food-find-images/{image_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Food Find Image
+     * @description Any signed-in user may view a food-find photo by its ID (owner decision D37).
+     *     Signed-out requests get 401. IDs are random UUIDs, so they aren't guessable.
+     */
+    get: operations["get_food_find_image_api_v1_food_find_images__image_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health/live": {
     parameters: {
       query?: never;
@@ -378,6 +399,43 @@ export interface paths {
     head?: never;
     /** Update Food Find */
     patch: operations["update_food_find_api_v1_households__household_id__food_finds__find_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/food-finds/{find_id}/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Food Find Image
+     * @description Attach a photo (JPEG/PNG/WebP, up to 8 MB). Stored re-encoded without metadata.
+     */
+    post: operations["upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/food-finds/{find_id}/images/{image_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Food Find Image */
+    delete: operations["delete_food_find_image_api_v1_households__household_id__food_finds__find_id__images__image_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/households/{household_id}/inventory": {
@@ -745,6 +803,14 @@ export interface components {
        */
       remind_on?: string | null;
     };
+    /** Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post */
+    Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
     /** Candidate */
     Candidate: {
       /** Brand */
@@ -944,6 +1010,23 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** FoodFindImageOut */
+    FoodFindImageOut: {
+      /** Height */
+      height: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Url
+       * @description Same-origin URL; viewable by any signed-in user.
+       */
+      url: string;
+      /** Width */
+      width: number;
+    };
     /** FoodFindList */
     FoodFindList: {
       /** Items */
@@ -967,6 +1050,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Images */
+      images: components["schemas"]["FoodFindImageOut"][];
       /** Location Text */
       location_text: string;
       /** Notes */
@@ -1745,6 +1830,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_food_find_image_api_v1_food_find_images__image_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        image_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The photo */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": unknown;
         };
       };
       /** @description Error (see error.code) */
@@ -2591,6 +2707,80 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["FoodFindOut"];
         };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        find_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodFindImageOut"];
+        };
+      };
+      /** @description Photo too large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  delete_food_find_image_api_v1_households__household_id__food_finds__find_id__images__image_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        find_id: string;
+        image_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Error (see error.code) */
       default: {

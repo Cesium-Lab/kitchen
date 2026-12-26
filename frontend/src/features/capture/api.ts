@@ -118,3 +118,50 @@ export function useArchiveFind(hid: string) {
     onSuccess: () => refreshFinds(client, hid),
   });
 }
+
+export type FoodFindImage = Schemas["FoodFindImageOut"];
+
+export async function uploadFindImage(
+  hid: string,
+  findId: string,
+  photo: Blob,
+): Promise<FoodFindImage> {
+  return unwrap(
+    await api.POST("/api/v1/households/{household_id}/food-finds/{find_id}/images", {
+      params: { path: { household_id: hid, find_id: findId } },
+      // The generated type models the multipart file as a string; send the Blob.
+      body: { file: photo as unknown as string },
+      bodySerializer: (body) => {
+        const form = new FormData();
+        form.append("file", body.file as unknown as Blob, "photo.jpg");
+        return form;
+      },
+    }),
+  );
+}
+
+export function useUploadFindImage(hid: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ findId, photo }: { findId: string; photo: Blob }) =>
+      uploadFindImage(hid, findId, photo),
+    onSuccess: () => refreshFinds(client, hid),
+  });
+}
+
+export function useDeleteFindImage(hid: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ findId, imageId }: { findId: string; imageId: string }) => {
+      unwrap(
+        await api.DELETE(
+          "/api/v1/households/{household_id}/food-finds/{find_id}/images/{image_id}",
+          {
+            params: { path: { household_id: hid, find_id: findId, image_id: imageId } },
+          },
+        ),
+      );
+    },
+    onSuccess: () => refreshFinds(client, hid),
+  });
+}

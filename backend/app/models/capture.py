@@ -16,6 +16,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -138,3 +139,34 @@ class FoodFind(Base):
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()
+
+
+class FoodFindImage(Base):
+    """A photo attached to a food find. Stored re-encoded (metadata such as GPS stripped).
+    Viewable by any signed-in user by ID (owner decision D37); managed by the household."""
+
+    __tablename__ = "food_find_images"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["household_id", "food_find_id"], ["food_finds.household_id", "food_finds.id"]
+        ),
+        CheckConstraint("content_type IN ('image/jpeg')", name="content_type"),
+        CheckConstraint("byte_size > 0 AND byte_size <= 3145728", name="byte_size_range"),
+        Index("ix_food_find_images_find", "food_find_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    household_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("households.id"), nullable=False
+    )
+    food_find_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    byte_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    height: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+    created_at: Mapped[datetime] = created_at_column()

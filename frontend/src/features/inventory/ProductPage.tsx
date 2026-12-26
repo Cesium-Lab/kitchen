@@ -14,6 +14,7 @@ import {
   type Batch,
   type Product,
 } from "./api";
+import { displayBarcode } from "./barcode";
 import { fromMicro, toMicro, trim } from "./decimal";
 import { formatPackages, formatQuantity } from "./format";
 import { History } from "./History";
@@ -52,6 +53,7 @@ function EditProduct({ product, onDone }: { product: Product; onDone: () => void
   const [size, setSize] = useState(product.package_quantity ? trim(product.package_quantity) : "");
   const [label, setLabel] = useState(product.package_label ?? "");
   const [notes, setNotes] = useState(product.notes ?? "");
+  const [barcode, setBarcode] = useState(product.barcode ? displayBarcode(product.barcode) : "");
 
   const onSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
@@ -64,6 +66,8 @@ function EditProduct({ product, onDone }: { product: Product; onDone: () => void
         package_quantity: size.trim() || null,
         package_label: label.trim() || null,
         notes: notes.trim() || null,
+        // Optional; the server validates the check digit and keeps barcodes unique.
+        barcode: barcode.trim() || null,
       },
       { onSuccess: onDone },
     );
@@ -147,6 +151,19 @@ function EditProduct({ product, onDone }: { product: Product; onDone: () => void
           value={label}
           onChange={(e) => {
             setLabel(e.target.value);
+          }}
+          className={`${inputClass} mt-1`}
+        />
+      </label>
+      <label className="block sm:col-span-2">
+        <span className="text-sm font-medium">Barcode (optional)</span>
+        <input
+          inputMode="numeric"
+          maxLength={20}
+          placeholder="Scan or type the number under the bars"
+          value={barcode}
+          onChange={(e) => {
+            setBarcode(e.target.value);
           }}
           className={`${inputClass} mt-1`}
         />
@@ -243,12 +260,8 @@ export function ProductPage(): ReactElement {
                     ? `${formatQuantity(p.package_quantity, p.base_unit, false)}${p.package_label ? ` per ${p.package_label}` : ""}`
                     : "Not set"}
                 </dd>
-                {p.barcode ? (
-                  <>
-                    <dt className="text-text-muted">Barcode</dt>
-                    <dd>{p.barcode}</dd>
-                  </>
-                ) : null}
+                <dt className="text-text-muted">Barcode</dt>
+                <dd>{p.barcode ? displayBarcode(p.barcode) : "Not set"}</dd>
                 {p.notes ? (
                   <>
                     <dt className="text-text-muted">Notes</dt>

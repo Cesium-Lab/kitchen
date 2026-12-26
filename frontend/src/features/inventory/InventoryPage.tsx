@@ -47,12 +47,47 @@ function Row({
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const first = row.packages[0];
+  const multiple = row.packages.length > 1;
+  // One package: its own quantity line (amount · where). Several: the combined summary.
+  const summary =
+    !multiple && first
+      ? `${formatQuantity(first.quantity_remaining, first.unit, first.quantity_estimated)} · ${locationName(first.location_id)}`
+      : rowSummary(row);
+
+  const toggle = (): void => {
+    setOpen((v) => !v);
+  };
+  const productPath = `/inventory/products/${row.product.id}`;
+
   return (
     <li className="rounded-xl border border-border bg-surface">
-      <div className="flex items-start gap-3 p-3">
+      {/* Tapping the card (outside its links) expands the packages for mouse and touch;
+          keyboard and screen-reader users get the same toggle from the arrow button. */}
+      <div
+        className={`flex items-start gap-2 p-3 ${multiple ? "cursor-pointer rounded-xl hover:bg-surface-muted" : ""}`}
+        onClick={multiple ? toggle : undefined}
+      >
+        {multiple ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={`${open ? "Hide" : "Show"} packages for ${row.product.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggle();
+            }}
+            className="-ml-1 flex size-8 shrink-0 items-center justify-center rounded text-text-muted hover:bg-surface"
+          >
+            <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+          </button>
+        ) : null}
         <div className="min-w-0 flex-1">
           <Link
-            to={`/inventory/products/${row.product.id}`}
+            to={productPath}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
             className="font-semibold underline-offset-2 hover:underline"
           >
             {row.product.name}
@@ -60,47 +95,49 @@ function Row({
           {row.product.brand ? (
             <span className="ml-2 text-sm text-text-muted">{row.product.brand}</span>
           ) : null}
-          <p className="text-sm">{rowSummary(row)}</p>
+          <p className="text-sm">{summary}</p>
           {first ? (
             <p className={`text-sm ${EXPIRY_TONE[row.expiry_bucket]}`}>
               {expiryLabel(row.expiry_bucket, first.days_until_expiry, first.expires_on)}
             </p>
           ) : null}
         </div>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={`${open ? "Hide" : "Show"} packages for ${row.product.name}`}
-          onClick={() => {
-            setOpen((v) => !v);
+        <Link
+          to={productPath}
+          aria-label={`Open ${row.product.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
           }}
-          className="min-h-11 shrink-0 rounded-lg border border-border px-3 text-sm font-medium"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium hover:bg-surface-muted"
         >
-          {open ? "Hide" : "Packages"}
-        </button>
+          Open
+        </Link>
       </div>
-      <ul
-        id={panelId}
-        hidden={!open}
-        aria-label={`${row.product.name} packages`}
-        className="border-t border-border"
-      >
-        {row.packages.map((pkg, index) => (
-          <li key={pkg.id} className="flex flex-wrap items-center gap-x-3 px-3 py-2 text-sm">
-            <span className="font-medium">
-              {formatQuantity(pkg.quantity_remaining, pkg.unit, pkg.quantity_estimated)}
-            </span>
-            <span className="text-text-muted">{locationName(pkg.location_id)}</span>
-            <span className={EXPIRY_TONE[pkg.expiry_bucket]}>
-              {expiryLabel(pkg.expiry_bucket, pkg.days_until_expiry, pkg.expires_on)}
-            </span>
-            {index === 0 && row.packages.length > 1 ? (
-              <span className="rounded bg-surface-muted px-1.5 text-xs font-medium">Use first</span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      {multiple ? (
+        <ul
+          id={panelId}
+          hidden={!open}
+          aria-label={`${row.product.name} packages`}
+          className="border-t border-border"
+        >
+          {row.packages.map((pkg, index) => (
+            <li key={pkg.id} className="flex flex-wrap items-center gap-x-3 px-3 py-2 text-sm">
+              <span className="font-medium">
+                {formatQuantity(pkg.quantity_remaining, pkg.unit, pkg.quantity_estimated)}
+              </span>
+              <span className="text-text-muted">{locationName(pkg.location_id)}</span>
+              <span className={EXPIRY_TONE[pkg.expiry_bucket]}>
+                {expiryLabel(pkg.expiry_bucket, pkg.days_until_expiry, pkg.expires_on)}
+              </span>
+              {index === 0 ? (
+                <span className="rounded bg-surface-muted px-1.5 text-xs font-medium">
+                  Use first
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   );
 }

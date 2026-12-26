@@ -107,3 +107,60 @@ test("food find captured now appears on Home", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Recent food finds" })).toContainText(title);
   await expectNoHorizontalOverflow(page);
 });
+
+test("food find with a photo: uploaded, re-encoded, hidden from signed-out visitors", async ({
+  page,
+  browser,
+}) => {
+  const title = uniqueName("Sushi platter");
+  await signIn(page, "/food-finds");
+  await page.getByLabel("What").fill(title);
+  await page.getByLabel("Where").fill("Packard atrium");
+  await page.getByText("More details (optional)").click();
+  await page.getByLabel("Notes").fill("leftover from a lab lunch");
+  // A real PNG made in the page (canvas), uploaded through the file input.
+  const png = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 300;
+    canvas.height = 200;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    ctx.fillStyle = "#2f6b4f";
+    ctx.fillRect(0, 0, 300, 200);
+    const blob: Blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (b) resolve(b);
+        else reject(new Error("toBlob"));
+      }, "image/png");
+    });
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page
+    .getByLabel("Photo (optional)", { exact: true })
+    .setInputFiles({ name: "sushi.png", mimeType: "image/png", buffer: Buffer.from(png) });
+  await expect(page.getByAltText("Selected photo preview")).toBeVisible();
+  await page.getByRole("button", { name: "Save find" }).click();
+
+  const photo = page.getByRole("img", { name: `Photo 1 of ${title}` }).first();
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(300);
+  const src = await photo.getAttribute("src");
+  expect(src).toMatch(/^\/api\/v1\/food-find-images\/[0-9a-f-]{36}$/);
+  const served = await page.request.get(src ?? "");
+  expect(served.status()).toBe(200);
+  expect(served.headers()["content-type"]).toBe("image/jpeg"); // re-encoded, not the PNG we sent
+
+  // Signed out (fresh context): the photo is not viewable.
+  const anonymous = await browser.newContext();
+  const outside = await anonymous.request.get(new URL(src ?? "", page.url()).toString());
+  expect(outside.status()).toBe(401);
+  await anonymous.close();
+
+  // Remove it again.
+  await page
+    .getByRole("button", { name: `Remove photo 1 of ${title}` })
+    .first()
+    .click();
+  await expect(page.getByRole("img", { name: `Photo 1 of ${title}` })).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+});

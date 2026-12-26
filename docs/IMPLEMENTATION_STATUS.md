@@ -5,7 +5,7 @@
   installable phone app (PWA, A20) and UI polish moved to Checkpoint 8 (D31).
 - **Commit / revision:** uncommitted working tree on `main`, based on `c36618c`. The owner
   asked for no commits; no tag or branch was created.
-- **Schema revision:** `0004` (capture)
+- **Schema revision:** `0005` (food-find images)
 - **Spec version:** 1.2 plus owner decisions D28–D31
 - **Next checkpoint:** 4: Shopping (thresholds, lists, suggestions, atomic checkout;
   A13, A14).
@@ -79,6 +79,48 @@
   the production build (D32).
 - **Repeat scans weren't one-tap** for products without a package size or usual
   location; they now prefill from your last stock-in (D33).
+
+## Owner UI requests after Checkpoint 3 (2026-12-26)
+
+- **Inventory rows:** only multi-package rows expand, and tapping the card (outside its
+  links) shows the packages just below it. An arrow button does the same for keyboard and
+  screen-reader users. The product name stays a link to the item, and an "Open" button
+  does the same. Single-package rows show their own quantity line ("about 250 g ·
+  Fridge").
+- **Add groceries:** "Find a product you've added before" is a dropdown of all saved
+  products (A–Z; brand shown) that prefills amount and location.
+- **Settings:** a labelled "Settings" button in the top bar, plus a Settings link at the
+  bottom of the desktop sidebar. The phone bottom bar stays at five tabs.
+- **Home:** each "Use soon" item is its own small box (name, amount, date) linking to
+  the item.
+- **Item page:** Barcode always shown under Product details ("Not set" when empty) and
+  editable (optional). Shown in printed form (UPC-A / EAN-13 / EAN-8). The server
+  validates the check digit and uniqueness.
+- **Verified:** `make verify` (backend 327, frontend 85), `make test-e2e` 14/14 (E2E
+  updated for the single-package row and the Open button); `web` and `api` images
+  rebuilt.
+
+## Owner request: food-find details and photos (2026-12-26)
+
+- **Form:** What, Where, When (renamed from "Starts") and a bordered Photo picker (with
+  a preview) are shown by default; Ends and Notes sit in a collapsed "More details
+  (optional)" section. Food finds is also linked in the desktop sidebar, above
+  Settings.
+- **Photos:** up to 4 per find. Added at creation or later ("Add photo"), removable,
+  shown in the list and on Home. Viewable by **any signed-in user**; 401 when signed out.
+  The server re-encodes them without metadata, which strips GPS (D37). Migration
+  `0005`, Pillow 13.0, python-multipart 0.0.37.
+- **Verified:**
+  - backend 349 tests: image processing (formats, GPS removal, downscale, orientation,
+    transparency, SVG/text/truncated/GIF/BMP refused, size and bomb limits) and the
+    API (lifecycle, cross-household view 200 but add/delete 404, signed-out 401, CSRF,
+    4-photo limit, 413);
+  - frontend 88 tests;
+  - E2E 16/16: a real multipart upload in Chromium and WebKit returning a re-encoded
+    JPEG at the right size, 401 when signed out, removal;
+  - Docker: backup, then 0004 → 0005 with data intact; `nginx -t` passes; curl shows
+    a 3 MB upload passes nginx on the photo path (API 401) and is refused elsewhere
+    (413).
 
 ## Checkpoints 0–2: summary
 
