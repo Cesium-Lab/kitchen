@@ -1,19 +1,173 @@
 import type { ReactElement } from "react";
+import { Link } from "react-router";
 
-import { NotYetAvailable } from "../../components/NotYetAvailable";
+import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
+import { secondaryButton, Section } from "../../components/Section";
+import { useHousehold } from "../auth/householdContext";
+import { useDashboard, type Reminder } from "../capture/api";
+import { addDays } from "../capture/dates";
+import { FindLine } from "../capture/FindLine";
+import { useConsume, useDiscard, useUpdateBatch } from "../inventory/api";
+import { EXPIRY_TONE, expiryLabel, formatQuantity } from "../inventory/format";
 import { SystemStatus } from "./SystemStatus";
 
+function ReminderRow({ reminder, today }: { reminder: Reminder; today: string }): ReactElement {
+  const { householdId } = useHousehold();
+  const consume = useConsume(householdId);
+  const discard = useDiscard(householdId);
+  const update = useUpdateBatch(householdId);
+  const { batch } = reminder;
+  const whole =
+    batch.quantity_mode === "unknown" ? { close_unknown: true } : { all_remaining: true };
+  const busy = consume.isPending || discard.isPending || update.isPending;
+  return (
+    <li className="flex flex-wrap items-center gap-2 border-b border-border py-2 last:border-b-0">
+      <span className="min-w-0 flex-1">
+        <Link
+          to={`/inventory/products/${reminder.product_id}`}
+          className="font-semibold underline-offset-2 hover:underline"
+        >
+          {reminder.product_name}
+        </Link>
+        <span className="text-sm text-text-muted"> · {reminder.location_name}</span>
+      </span>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          consume.mutate({
+            batchId: batch.id,
+            body: { expected_version: batch.version, ...whole },
+          });
+        }}
+        className={secondaryButton}
+      >
+        Used it
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          update.mutate({
+            batchId: batch.id,
+            body: { expected_version: batch.version, remind_on: addDays(today, 1) },
+          });
+        }}
+        className={secondaryButton}
+      >
+        Snooze a day
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          discard.mutate({
+            batchId: batch.id,
+            body: { expected_version: batch.version, ...whole, reason: "Leftover not eaten" },
+          });
+        }}
+        className={secondaryButton}
+      >
+        Discard
+      </button>
+      <ErrorText error={consume.error ?? discard.error ?? update.error} />
+    </li>
+  );
+}
+
+const QUICK_ACTIONS: { to: string; label: string }[] = [
+  { to: "/inventory/scan", label: "Scan groceries" },
+  { to: "/inventory/new", label: "Add groceries" },
+  { to: "/leftovers/new", label: "Add a leftover" },
+  { to: "/food-finds", label: "Food finds" },
+];
+
 export function DashboardPage(): ReactElement {
+  const { householdId } = useHousehold();
+  const dashboard = useDashboard(householdId);
+  const d = dashboard.data;
   return (
     <>
       <PageHeader title="Home" />
       <div className="space-y-4">
+        <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
+          {QUICK_ACTIONS.map((a) => (
+            <Link key={a.to} to={a.to} className={`${secondaryButton} inline-flex items-center`}>
+              {a.label}
+            </Link>
+          ))}
+        </nav>
+        {dashboard.isPending ? <p role="status">Loading…</p> : null}
+        <ErrorText error={dashboard.error} />
+        {d ? (
+          <>
+            {d.reminders_due_count > 0 ? (
+              <Section title={`Leftover reminders (${String(d.reminders_due_count)})`}>
+                <ul aria-label="Leftover reminders">
+                  {d.reminders_due.map((r) => (
+                    <ReminderRow key={r.batch.id} reminder={r} today={d.today} />
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+            {d.food_finds_today.length > 0 ? (
+              <Section title="Free food today">
+                <ul aria-label="Food finds today" className="space-y-1">
+                  {d.food_finds_today.map((f) => (
+                    <li key={f.id}>
+                      <FindLine find={f} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+            <Section title="Use soon">
+              {d.expiring_soon.length === 0 ? (
+                <p className="text-text-muted">Nothing is close to its date.</p>
+              ) : null}
+              <ul aria-label="Use soon" className="space-y-1">
+                {d.expiring_soon.map((e) => (
+                  <li key={e.batch.id} className="flex flex-wrap gap-x-2">
+                    <Link
+                      to={`/inventory/products/${e.product_id}`}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {e.product_name}
+                    </Link>
+                    <span>
+                      {formatQuantity(
+                        e.batch.quantity_remaining,
+                        e.batch.unit,
+                        e.batch.quantity_estimated,
+                      )}
+                    </span>
+                    <span className={EXPIRY_TONE[e.batch.expiry_bucket]}>
+                      {expiryLabel(
+                        e.batch.expiry_bucket,
+                        e.batch.days_until_expiry,
+                        e.batch.expires_on,
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+            <Section title="In stock">
+              <p>
+                {d.products_in_stock} products in {d.active_packages} packages
+                {d.unknown_amount_packages
+                  ? ` (${String(d.unknown_amount_packages)} without an amount)`
+                  : ""}
+                .{" "}
+                <Link to="/inventory" className="font-medium text-accent underline">
+                  See inventory
+                </Link>
+              </p>
+            </Section>
+          </>
+        ) : null}
         <SystemStatus />
-        <NotYetAvailable
-          what="The inventory overview (expiring soon, low stock, quick add)"
-          checkpoint={3}
-        />
       </div>
     </>
   );

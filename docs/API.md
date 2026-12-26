@@ -36,7 +36,7 @@ are generated from it (`make openapi`). In development, interactive docs live at
   gets 409 `IDEMPOTENCY_CONFLICT`. Explicit actions also need `expected_version`.
 - **Caching:** every API response is `Cache-Control: no-store`.
 
-## Endpoints (Checkpoints 1–2)
+## Endpoints (Checkpoints 1–3)
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
@@ -62,6 +62,17 @@ are generated from it (`make openapi`). In development, interactive docs live at
 | POST | `/households/{H}/batches/{id}/move` | `destination_location_id` with `all_remaining` or a partial `quantity`. Returns `{source, destination}`; the destination inherits dates and provenance. |
 | POST | `/households/{H}/batches/{id}/correct` | `target_quantity`+`unit` or `remaining_fraction` ("0.5"), plus a required `reason`. |
 | GET | `/households/{H}/events` | History, newest first: `batch_id`, `product_id`, `event_type` (repeatable), `occurred_from`/`occurred_to`. |
+| GET | `/households/{H}/barcodes/{code}` | `format=ean_13\|ean_8\|upc_a\|upc_e`. Returns `status` local (saved product; no network), cached/provider (suggestion), not_found, disabled (lookup off, the default) or unavailable. 422 for a bad check digit or length. |
+| POST | `/households/{H}/scan-sessions` | Open a batch scan. |
+| GET / DELETE | `/households/{H}/scan-sessions/{id}` | Session with items / abandon. |
+| POST | `/households/{H}/scan-sessions/{id}/items` | `{code, format?}`. The same code again increments `count`. Items are prefilled from the product (package size, else last stock-in; usual location, else last location). |
+| PATCH / DELETE | `/households/{H}/scan-sessions/{id}/items/{item}` | Set `product_id`, `quantity`+`unit` or `quantity_mode: unknown`, `count`, `expires_on`, `location_id` / remove. |
+| POST | `/households/{H}/scan-sessions/{id}/commit` | Idempotency-Key. All items must be `ready`. Stocks everything atomically and saves confirmed barcodes on products. |
+| POST | `/households/{H}/leftovers` | Idempotency-Key. `{name, location_id, quantity_mode (default unknown), quantity?, unit?, expires_on?, remind_on?}`. Reuses the leftover product with that name. |
+| GET | `/households/{H}/reminders` | `{today, due_count, due[], upcoming[]}`, active packages only, by household-local date. Snooze or clear with PATCH `/batches/{id}` `remind_on`. |
+| GET / POST | `/households/{H}/food-finds` | `scope=upcoming\|recent` / create `{title, location_text, starts_at, ends_at?, notes?}`. |
+| PATCH / DELETE | `/households/{H}/food-finds/{id}` | Edit or set `status` attended/dismissed / archive. |
+| GET | `/households/{H}/dashboard` | Stock counts, expiry counts, up to 8 use-soon packages, due reminders, today's food finds. |
 
 ## Example: sign in and create a location
 

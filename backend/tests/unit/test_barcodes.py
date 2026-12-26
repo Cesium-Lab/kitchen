@@ -37,3 +37,37 @@ def test_normalize_invalid(raw: str, message: str) -> None:
 def test_check_digit() -> None:
     assert gtin_check_digit_valid("4006381333931")
     assert not gtin_check_digit_valid("4006381333932")
+
+
+# ---- UPC-E (Checkpoint 3) ---------------------------------------------------------------
+
+from app.services.barcodes import expand_upce, normalize_scanned  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    ("upce", "upca"),
+    [
+        ("04252614", "042100005264"),  # last digit 0-2 rule
+        ("01234565", "012345000065"),  # last digit 5-9 rule
+        ("01234531", "012300000451"),  # last digit 3 rule
+        ("01234548", "012340000058"),  # last digit 4 rule
+    ],
+)
+def test_expand_upce(upce: str, upca: str) -> None:
+    assert expand_upce(upce) == upca
+
+
+def test_scanned_upce_matches_its_upca_product() -> None:
+    assert normalize_scanned("04252614", "upc_e") == normalize_gtin("042100005264")
+
+
+def test_typed_eight_digits_are_ean8_not_upce() -> None:
+    assert normalize_scanned("96385074") == "00000096385074"
+    with pytest.raises(ValueError, match="check digit"):
+        normalize_scanned("04252614")  # not a valid EAN-8
+
+
+@pytest.mark.parametrize("code", ["24252614", "0425261", "0425261X"])
+def test_bad_upce(code: str) -> None:
+    with pytest.raises(ValueError, match="barcode"):
+        normalize_scanned(code, "upc_e")

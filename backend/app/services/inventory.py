@@ -83,7 +83,7 @@ def _event(
     )
 
 
-def _usable[T: (Product, Location)](
+def require_usable[T: (Product, Location)](
     db: Session,
     model: type[T],
     household_id: uuid.UUID,
@@ -155,9 +155,9 @@ def stock_in(
     db: Session, actor: Actor, req: StockInRequest
 ) -> tuple[list[InventoryBatch], list[StockEvent]]:
     hid = actor.household.id
-    product = _usable(db, Product, hid, req.product_id, "product_id", lock_share=True)
+    product = require_usable(db, Product, hid, req.product_id, "product_id", lock_share=True)
     assert isinstance(product, Product)
-    _usable(db, Location, hid, req.location_id, "location_id")
+    require_usable(db, Location, hid, req.location_id, "location_id")
     base: BaseUnit = product.base_unit  # type: ignore[assignment]  # DB CHECK guarantees it
 
     per_package: Decimal | None = None
@@ -196,6 +196,7 @@ def stock_in(
             purchased_at=purchased_at,
             expires_on=req.expires_on,
             opened_at=req.opened_at,
+            remind_on=req.remind_on,
             version=1,
             notes=req.notes,
         )
@@ -304,7 +305,7 @@ def move(
     batch, product = lock_batch(db, hid, batch_id)
     _check_version(batch, req.expected_version)
     _check_active(batch)
-    _usable(db, Location, hid, req.destination_location_id, "destination_location_id")
+    require_usable(db, Location, hid, req.destination_location_id, "destination_location_id")
     if req.destination_location_id == batch.location_id:
         raise _validation("The package is already in that location.", "destination_location_id")
     base: BaseUnit = product.base_unit  # type: ignore[assignment]
@@ -344,6 +345,8 @@ def move(
         expires_on=batch.expires_on,
         opened_at=batch.opened_at,
         origin_batch_id=batch.origin_batch_id or batch.id,
+        remind_on=batch.remind_on,
+        recipe_cook_id=batch.recipe_cook_id,
         version=1,
         notes=batch.notes,
     )

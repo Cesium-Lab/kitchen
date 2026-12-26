@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 15+ (developed on 17). Schema revision **0003**. All IDs are UUIDs with a
+PostgreSQL 15+ (developed on 17). Schema revision **0004**. All IDs are UUIDs with a
 `gen_random_uuid()` default. Timestamps are `timestamptz` in UTC. Nothing is
 hard-deleted: catalog rows are archived with `archived_at`.
 
@@ -51,6 +51,17 @@ fabricated.
 - Concurrent writers serialise on `SELECT … FOR UPDATE`; a writer holding a stale
   `expected_version` gets 409 instead of overwriting.
 
+## Capture (Checkpoint 3)
+
+| Table | Notes |
+| ----- | ----- |
+| `products` (added) | `kind` ingredient/leftover (CHECK). Leftovers are ordinary products and stock. |
+| `inventory_batches` (added) | `remind_on` DATE (optional in-app reminder; partial index for active rows with a date); `recipe_cook_id` (leftover origin; FK in Checkpoint 5). Both are inherited on moves. |
+| `product_lookup_cache` | PK `normalized_barcode` (GTIN-14); `source`; `status` found/not_found; `metadata` JSONB (name, brand, printed quantity text, source ref: public data only); `fetched_at`, `expires_at`. No household columns. |
+| `scan_sessions` | Household-scoped batch scan; `status` open/committed/abandoned; `actor_user_id`; `committed_at`. |
+| `scan_session_items` | `raw_code`, `normalized_barcode`, optional `product_id` / `location_id` (composite FKs), `candidate` JSONB (provider suggestion), `quantity_mode`, per-package `quantity` (base unit, > 0), `quantity_estimated`, `expires_on`, `count` 1–50, `sort_order`. Nothing here is inventory until commit. |
+| `food_finds` | `title`, `location_text`, `starts_at`, optional `ends_at` (≥ start), `notes`, `status` upcoming/attended/dismissed, `created_by`, `archived_at`. Never creates stock. "Over" means `COALESCE(ends_at, starts_at + 3 h)` has passed. |
+
 ## Archival rules
 
 - Archiving a location or category keeps existing product references; new references
@@ -69,8 +80,9 @@ fabricated.
 | `0001`   | Baseline; requires PostgreSQL ≥ 15. |
 | `0002`   | Identity and catalog tables above. The downgrade **drops them and all their data**. |
 | `0003`   | Inventory tables, append-only trigger, product package size. The downgrade **drops all inventory history**. |
+| `0004`   | Lookup cache, scan sessions, food finds; `products.kind`, `batches.remind_on` / `recipe_cook_id`. The downgrade drops those tables and reminder dates. |
 
 Tests check fresh upgrade, stepwise upgrade with a downgrade/upgrade round trip,
-and `alembic check` (models match migrations). Both upgrades (0001 → 0002 and
-0002 → 0003) were also run on the persisted Compose volume, the second after a
+and `alembic check` (models match migrations). Every upgrade (0001 → 0002 →
+0003 → 0004) was also run on the persisted Compose volume, the last two after a
 `pg_dump` backup (see IMPLEMENTATION_STATUS).

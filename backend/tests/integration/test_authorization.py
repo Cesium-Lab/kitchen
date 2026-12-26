@@ -47,6 +47,21 @@ BUSINESS_ENDPOINTS: list[tuple[str, str]] = [
     ("POST", f"/api/v1/households/{ANY}/batches/{ANY}/move"),
     ("POST", f"/api/v1/households/{ANY}/batches/{ANY}/correct"),
     ("GET", f"/api/v1/households/{ANY}/events"),
+    ("GET", f"/api/v1/households/{ANY}/barcodes/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/scan-sessions"),
+    ("GET", f"/api/v1/households/{ANY}/scan-sessions/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/scan-sessions/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/scan-sessions/{ANY}/items"),
+    ("PATCH", f"/api/v1/households/{ANY}/scan-sessions/{ANY}/items/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/scan-sessions/{ANY}/items/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/scan-sessions/{ANY}/commit"),
+    ("POST", f"/api/v1/households/{ANY}/leftovers"),
+    ("GET", f"/api/v1/households/{ANY}/reminders"),
+    ("GET", f"/api/v1/households/{ANY}/food-finds"),
+    ("POST", f"/api/v1/households/{ANY}/food-finds"),
+    ("PATCH", f"/api/v1/households/{ANY}/food-finds/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/food-finds/{ANY}"),
+    ("GET", f"/api/v1/households/{ANY}/dashboard"),
 ]
 
 
@@ -68,7 +83,7 @@ def test_endpoint_inventory_is_covered(client: TestClient) -> None:
             if (method.upper(), path) not in public:
                 documented.add((method.upper(), template))
     covered = {(m, p.replace(ANY, "{}")) for m, p in BUSINESS_ENDPOINTS}
-    assert len(documented) >= 29
+    assert len(documented) >= 44
     assert documented == covered
 
 

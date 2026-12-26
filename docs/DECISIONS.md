@@ -241,3 +241,64 @@ Due leftover reminders also show as a count badge on the Home navigation item, i
 the bottom nav and the sidebar. The count is part of the accessible name ("Home, 2
 reminders due") and the badge is hidden at zero. Still in-app only; push stays later
 work.
+
+## D29. Online barcode lookup off by default (owner decision, 2026-12-26)
+
+`PRODUCT_LOOKUP_ENABLED` defaults to false. Open Food Facts expects a User-Agent that
+identifies the app and gives a contact, and the owner hasn't chosen one yet. The
+adapter is still built and tested with mocks in Checkpoint 3. With lookup off, a scan
+resolves only against the household's saved barcodes; otherwise the user types a name,
+and the barcode is saved on the confirmed product for next time. Enabling lookup later
+needs only the flag plus `PRODUCT_LOOKUP_CONTACT`.
+
+## D30. Common-items list deferred to the end (owner decision, 2026-12-26)
+
+The bundled ~200 common items and their picker move from Checkpoint 3 to Checkpoint 8.
+Until then the unknown-barcode fallback is "enter a name". Their contents and slant are
+still to be decided.
+
+## D31. Functionality first; phone app and UI polish last (owner decision, 2026-12-26)
+
+The PWA work (manifest, icons, service worker, offline state; A20) moves from
+Checkpoint 3 to Checkpoint 8, together with a UI polish pass. Until then screens stay
+plain and functional, but keep accessibility basics: labels, keyboard use, text
+rather than colour alone, and no horizontal overflow at 375px.
+
+## D32. E2E against the production build, not the dev server
+
+Playwright now serves `vite build` output with `vite preview`, using the same `/api`
+proxy. On the dev server, Tailwind's file scanner rebuilt the CSS whenever files under
+`frontend/` changed, including Playwright's own outputs during a run. Each hot CSS swap
+re-laid out the page, and WebKit clicks then missed ("<html> intercepts pointer
+events"), so every WebKit test timed out. The build is also closer to what ships.
+
+## D33. Scan prefill reuses your own last entry
+
+When a scanned product has no package size or usual location, the item is prefilled
+from that product's most recent stock-in: its per-package amount, still marked as an
+estimate, and its location. A repeat scan is then ready in one step. Nothing is
+inferred from external data.
+
+## D34. UPC-E only on the scanner's word
+
+Eight digits are ambiguous: they could be EAN-8 or UPC-E. Codes are expanded as UPC-E
+only when the scanner reports that symbology (`format=upc_e`); typed codes are treated
+as EAN-8. An expanded UPC-E matches the same product as its UPC-A form.
+
+## D35. Lookup cache and limits
+
+Provider results are cached by GTIN-14: found for 30 days, not-found for 7 days.
+Errors and timeouts are never cached, so the next scan retries. Outbound calls are
+limited to 30 per minute per household, in memory (single API process, like D11).
+Over the limit, a scan reports "unavailable" and the user names the item. GTIN-14 maps
+to the provider's code as: a leading 0 is dropped (EAN-13/UPC-A), padded EAN-8 becomes
+its 8 digits, and a true GTIN-14 is sent as is.
+
+## D36. Scan sessions: tray on the server, cooldown in the client
+
+The tray lives in `scan_sessions` / `scan_session_items`, so a reload or a dropped
+connection loses nothing. The roughly 2-second same-code cooldown is enforced by the
+camera component. The server counts every add (scanning a code already in the tray
+increments its count, up to 50). Commit is idempotent and all-or-nothing, and a product
+named for an unknown barcode gets that barcode at commit. Each product holds one
+barcode, so linking a product that already has a different barcode is rejected (409).

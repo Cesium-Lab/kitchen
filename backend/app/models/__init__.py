@@ -1,6 +1,7 @@
 """ORM models. Importing this package registers every table on ``Base.metadata``."""
 
 from app.models.base import NAMING_CONVENTION, Base
+from app.models.capture import FoodFind, ProductLookupCache, ScanSession, ScanSessionItem
 from app.models.catalog import Category, Location, Product
 from app.models.identity import AuthSession, Household, HouseholdMember, User
 from app.models.inventory import IdempotencyRecord, InventoryBatch, PurchaseLine, StockEvent
@@ -10,13 +11,17 @@ __all__ = [
     "AuthSession",
     "Base",
     "Category",
+    "FoodFind",
     "Household",
     "HouseholdMember",
     "IdempotencyRecord",
     "InventoryBatch",
     "Location",
     "Product",
+    "ProductLookupCache",
     "PurchaseLine",
+    "ScanSession",
+    "ScanSessionItem",
     "StockEvent",
     "User",
 ]

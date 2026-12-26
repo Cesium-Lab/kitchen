@@ -97,6 +97,7 @@ class Product(Base):
         CheckConstraint("source IN ('manual', 'open_food_facts')", name="source"),
         CheckConstraint("barcode ~ '^[0-9]{14}$'", name="barcode_gtin14"),
         CheckConstraint("package_quantity > 0", name="package_quantity_positive"),
+        CheckConstraint("kind IN ('ingredient', 'leftover')", name="kind"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -111,6 +112,9 @@ class Product(Base):
     # User-entered package size in base units (display/prefill only, never inferred).
     package_quantity: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
     package_label: Mapped[str | None] = mapped_column(String(40))
+    kind: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'ingredient'")
+    )
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     source: Mapped[str] = mapped_column(String(32), nullable=False, server_default=text("'manual'"))
     source_ref: Mapped[str | None] = mapped_column(String(255))

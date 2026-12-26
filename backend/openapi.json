@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "BarcodeLookupOut": {
+        "properties": {
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "normalized_barcode": {
+            "title": "Normalized Barcode",
+            "type": "string"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "local: matches a saved product; cached/provider: suggestion from the external catalogue; not_found; disabled: lookup off; unavailable: provider down.",
+            "enum": [
+              "local",
+              "cached",
+              "provider",
+              "not_found",
+              "disabled",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "normalized_barcode",
+          "status",
+          "product",
+          "candidate"
+        ],
+        "title": "BarcodeLookupOut",
+        "type": "object"
+      },
       "BatchActionResponse": {
         "properties": {
           "batch": {
@@ -147,6 +196,18 @@
             "description": "In the product's base unit.",
             "title": "Quantity Remaining"
           },
+          "remind_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind On"
+          },
           "status": {
             "enum": [
               "active",
@@ -189,6 +250,7 @@
           "expires_on",
           "opened_at",
           "origin_batch_id",
+          "remind_on",
           "version",
           "notes",
           "expiry_bucket",
@@ -283,12 +345,72 @@
               }
             ],
             "title": "Quantity Estimated"
+          },
+          "remind_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set, snooze or clear (null).",
+            "title": "Remind On"
           }
         },
         "required": [
           "expected_version"
         ],
         "title": "BatchUpdate",
+        "type": "object"
+      },
+      "Candidate": {
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Text"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "quantity_text",
+          "source",
+          "source_ref"
+        ],
+        "title": "Candidate",
         "type": "object"
       },
       "CategoryCreate": {
@@ -469,6 +591,74 @@
           "reason"
         ],
         "title": "CorrectRequest",
+        "type": "object"
+      },
+      "DashboardOut": {
+        "properties": {
+          "active_packages": {
+            "title": "Active Packages",
+            "type": "integer"
+          },
+          "expiring_soon": {
+            "description": "Up to 8 packages that are past date or within the warning window.",
+            "items": {
+              "$ref": "#/components/schemas/ExpiringItem"
+            },
+            "title": "Expiring Soon",
+            "type": "array"
+          },
+          "expiry_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Active packages per expiry bucket.",
+            "title": "Expiry Counts",
+            "type": "object"
+          },
+          "food_finds_today": {
+            "items": {
+              "$ref": "#/components/schemas/FoodFindOut"
+            },
+            "title": "Food Finds Today",
+            "type": "array"
+          },
+          "products_in_stock": {
+            "title": "Products In Stock",
+            "type": "integer"
+          },
+          "reminders_due": {
+            "items": {
+              "$ref": "#/components/schemas/ReminderOut"
+            },
+            "title": "Reminders Due",
+            "type": "array"
+          },
+          "reminders_due_count": {
+            "title": "Reminders Due Count",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "unknown_amount_packages": {
+            "title": "Unknown Amount Packages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "today",
+          "products_in_stock",
+          "active_packages",
+          "unknown_amount_packages",
+          "expiry_counts",
+          "expiring_soon",
+          "reminders_due",
+          "reminders_due_count",
+          "food_finds_today"
+        ],
+        "title": "DashboardOut",
         "type": "object"
       },
       "ErrorDetail": {
@@ -676,6 +866,270 @@
           "next_cursor"
         ],
         "title": "EventPage",
+        "type": "object"
+      },
+      "ExpiringItem": {
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/BatchOut"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "batch"
+        ],
+        "title": "ExpiringItem",
+        "type": "object"
+      },
+      "FoodFindCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "location_text": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Location Text",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "location_text",
+          "starts_at"
+        ],
+        "title": "FoodFindCreate",
+        "type": "object"
+      },
+      "FoodFindList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FoodFindOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FoodFindList",
+        "type": "object"
+      },
+      "FoodFindOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "happening_now": {
+            "title": "Happening Now",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_text": {
+            "title": "Location Text",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "upcoming",
+              "attended",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "location_text",
+          "starts_at",
+          "ends_at",
+          "notes",
+          "status",
+          "happening_now",
+          "created_at"
+        ],
+        "title": "FoodFindOut",
+        "type": "object"
+      },
+      "FoodFindUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "location_text": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Text"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "upcoming",
+                  "attended",
+                  "dismissed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "FoodFindUpdate",
         "type": "object"
       },
       "HouseholdList": {
@@ -965,6 +1419,133 @@
           "packages"
         ],
         "title": "InventoryRow",
+        "type": "object"
+      },
+      "LeftoverCreate": {
+        "additionalProperties": false,
+        "description": "Quick leftover capture: reuse a leftover product by name, or create one.",
+        "properties": {
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "location_id": {
+            "format": "uuid",
+            "title": "Location Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "quantity_mode": {
+            "default": "unknown",
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "remind_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind On"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "name",
+          "location_id"
+        ],
+        "title": "LeftoverCreate",
+        "type": "object"
+      },
+      "LeftoverResponse": {
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/BatchOut"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductOut"
+          }
+        },
+        "required": [
+          "product",
+          "batch",
+          "event_id"
+        ],
+        "title": "LeftoverResponse",
         "type": "object"
       },
       "LiveStatus": {
@@ -1500,6 +2081,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "ingredient",
+              "leftover"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -1562,6 +2151,7 @@
           "notes",
           "package_quantity",
           "package_label",
+          "kind",
           "source",
           "archived_at",
           "created_at",
@@ -1776,6 +2366,70 @@
         "title": "ReadyStatus",
         "type": "object"
       },
+      "ReminderOut": {
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/BatchOut"
+          },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch",
+          "product_id",
+          "product_name",
+          "location_name"
+        ],
+        "title": "ReminderOut",
+        "type": "object"
+      },
+      "RemindersOut": {
+        "properties": {
+          "due": {
+            "items": {
+              "$ref": "#/components/schemas/ReminderOut"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "due_count": {
+            "title": "Due Count",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "upcoming": {
+            "description": "Reminders in the next 7 days.",
+            "items": {
+              "$ref": "#/components/schemas/ReminderOut"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "due_count",
+          "due",
+          "upcoming"
+        ],
+        "title": "RemindersOut",
+        "type": "object"
+      },
       "RemoveRequest": {
         "additionalProperties": false,
         "description": "Consume (use) or discard (waste). Exactly one of quantity, all_remaining or\nclose_unknown (for unknown-quantity packages).",
@@ -1853,6 +2507,386 @@
         "title": "RemoveRequest",
         "type": "object"
       },
+      "ScanCommitResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "event_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "session": {
+            "$ref": "#/components/schemas/ScanSessionOut"
+          }
+        },
+        "required": [
+          "session",
+          "batches",
+          "event_ids"
+        ],
+        "title": "ScanCommitResponse",
+        "type": "object"
+      },
+      "ScanItemAdd": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ean_13",
+                  "ean_8",
+                  "upc_a",
+                  "upc_e",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Symbology from the scanner.",
+            "title": "Format"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "ScanItemAdd",
+        "type": "object"
+      },
+      "ScanItemOut": {
+        "properties": {
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "lookup_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "local",
+                  "cached",
+                  "provider",
+                  "not_found",
+                  "disabled",
+                  "unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lookup Status"
+          },
+          "normalized_barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Barcode"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per package, in the product's base unit.",
+            "title": "Quantity"
+          },
+          "quantity_estimated": {
+            "title": "Quantity Estimated",
+            "type": "boolean"
+          },
+          "quantity_mode": {
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "raw_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Code"
+          },
+          "ready": {
+            "description": "Has a product, a location and a valid amount.",
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "raw_code",
+          "normalized_barcode",
+          "product",
+          "candidate",
+          "lookup_status",
+          "quantity_mode",
+          "quantity",
+          "quantity_estimated",
+          "expires_on",
+          "location_id",
+          "count",
+          "ready"
+        ],
+        "title": "ScanItemOut",
+        "type": "object"
+      },
+      "ScanItemUpdate": {
+        "additionalProperties": false,
+        "description": "Omitted fields are unchanged.",
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per package.",
+            "title": "Quantity"
+          },
+          "quantity_estimated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Estimated"
+          },
+          "quantity_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "measured",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Mode"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "title": "ScanItemUpdate",
+        "type": "object"
+      },
+      "ScanSessionOut": {
+        "properties": {
+          "committed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScanItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "committed",
+              "abandoned"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "items",
+          "created_at",
+          "committed_at"
+        ],
+        "title": "ScanSessionOut",
+        "type": "object"
+      },
       "StockInRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1873,7 +2907,8 @@
             "enum": [
               "purchase",
               "initial_stock",
-              "adjustment"
+              "adjustment",
+              "leftover"
             ],
             "title": "Kind",
             "type": "string"
@@ -1985,6 +3020,19 @@
             ],
             "title": "Quantity Mode",
             "type": "string"
+          },
+          "remind_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional in-app reminder date.",
+            "title": "Remind On"
           },
           "unit": {
             "anyOf": [
@@ -2379,6 +3427,84 @@
         "summary": "Update Household",
         "tags": [
           "households"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/barcodes/{barcode}": {
+      "get": {
+        "description": "Local match first (no network); then cache/provider when lookup is enabled.",
+        "operationId": "lookup_barcode_api_v1_households__household_id__barcodes__barcode__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "barcode",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Barcode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ean_13",
+                    "ean_8",
+                    "upc_a",
+                    "upc_e",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarcodeLookupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Lookup Barcode",
+        "tags": [
+          "scanning"
         ]
       }
     },
@@ -3220,6 +4346,50 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/dashboard": {
+      "get": {
+        "description": "Stock and expiry summary, due reminders and today's food finds. Low stock arrives\nwith thresholds in Checkpoint 4.",
+        "operationId": "dashboard_api_v1_households__household_id__dashboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Dashboard",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/events": {
       "get": {
         "description": "Stock history, newest first.",
@@ -3389,6 +4559,221 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/food-finds": {
+      "get": {
+        "operationId": "list_food_finds_api_v1_households__household_id__food_finds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "upcoming",
+              "enum": [
+                "upcoming",
+                "recent"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodFindList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Food Finds",
+        "tags": [
+          "food finds"
+        ]
+      },
+      "post": {
+        "operationId": "create_food_find_api_v1_households__household_id__food_finds_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodFindCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodFindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Create Food Find",
+        "tags": [
+          "food finds"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/food-finds/{find_id}": {
+      "delete": {
+        "operationId": "archive_food_find_api_v1_households__household_id__food_finds__find_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "find_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Find Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Archive Food Find",
+        "tags": [
+          "food finds"
+        ]
+      },
+      "patch": {
+        "operationId": "update_food_find_api_v1_households__household_id__food_finds__find_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "find_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Find Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodFindUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodFindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Food Find",
+        "tags": [
+          "food finds"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/inventory": {
       "get": {
         "description": "One row per in-stock product with its packages (spec \u00a73.3). Offset-paged.",
@@ -3551,6 +4936,71 @@
         "summary": "Get Inventory",
         "tags": [
           "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/leftovers": {
+      "post": {
+        "operationId": "add_leftover_api_v1_households__household_id__leftovers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeftoverCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeftoverResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Add Leftover",
+        "tags": [
+          "leftovers"
         ]
       }
     },
@@ -4186,6 +5636,446 @@
         "summary": "Restore Product",
         "tags": [
           "products"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/reminders": {
+      "get": {
+        "operationId": "get_reminders_api_v1_households__household_id__reminders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemindersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Reminders",
+        "tags": [
+          "leftovers"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/scan-sessions": {
+      "post": {
+        "operationId": "open_session_api_v1_households__household_id__scan_sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Open Session",
+        "tags": [
+          "scanning"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/scan-sessions/{session_id}": {
+      "delete": {
+        "operationId": "abandon_session_api_v1_households__household_id__scan_sessions__session_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Abandon Session",
+        "tags": [
+          "scanning"
+        ]
+      },
+      "get": {
+        "operationId": "get_session_api_v1_households__household_id__scan_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Session",
+        "tags": [
+          "scanning"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/scan-sessions/{session_id}/commit": {
+      "post": {
+        "description": "Stock every reviewed item at once (all or nothing).",
+        "operationId": "commit_session_api_v1_households__household_id__scan_sessions__session_id__commit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanCommitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Commit Session",
+        "tags": [
+          "scanning"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/scan-sessions/{session_id}/items": {
+      "post": {
+        "description": "Add a scanned or typed code. The same code again increments its count.",
+        "operationId": "add_scan_item_api_v1_households__household_id__scan_sessions__session_id__items_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanItemAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Add Scan Item",
+        "tags": [
+          "scanning"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/scan-sessions/{session_id}/items/{item_id}": {
+      "delete": {
+        "operationId": "remove_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Remove Scan Item",
+        "tags": [
+          "scanning"
+        ]
+      },
+      "patch": {
+        "operationId": "update_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Scan Item",
+        "tags": [
+          "scanning"
         ]
       }
     }

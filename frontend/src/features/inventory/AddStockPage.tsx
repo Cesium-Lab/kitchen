@@ -5,6 +5,9 @@ import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
 import { inputClass, primaryButton, secondaryButton, Section } from "../../components/Section";
 import { useHousehold } from "../auth/householdContext";
+import { lookupBarcode } from "../scanner/api";
+import { CameraScanner } from "../scanner/CameraScanner";
+import type { ScanFormat } from "../scanner/decoder";
 import { useCategories, useLocations } from "../settings/api";
 import {
   useCreateProduct,
@@ -246,6 +249,63 @@ export function AddStockPage(): ReactElement {
   );
 }
 
+/** Single-item scan (spec §6.1): known barcode -> that product; unknown -> a new product
+ * with the barcode filled in (and the provider's name suggestion when lookup is on). */
+function BarcodeEntry({
+  householdId,
+  onKnown,
+  onUnknown,
+}: {
+  householdId: string;
+  onKnown: (product: Product) => void;
+  onUnknown: (barcode: string, suggestion: string | null) => void;
+}): ReactElement {
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const resolve = async (raw: string, format?: ScanFormat): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await lookupBarcode(householdId, raw, format);
+      if (result.product) onKnown(result.product);
+      else onUnknown(raw, result.candidate?.name ?? null);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mb-3 space-y-2 border-b border-border pb-3">
+      <CameraScanner mode="single" onDetect={(d) => void resolve(d.code, d.format)} />
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (code.trim()) void resolve(code.trim());
+        }}
+      >
+        <label className="min-w-48 flex-1">
+          <span className="text-sm font-medium">Barcode (optional)</span>
+          <input
+            inputMode="numeric"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+            }}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
+        <button type="submit" disabled={busy || !code.trim()} className={secondaryButton}>
+          Look up
+        </button>
+      </form>
+      <ErrorText error={error} />
+    </div>
+  );
+}
+
 function AddStockForm({ initialProduct }: { initialProduct: Product | null }): ReactElement {
   const { householdId } = useHousehold();
   const navigate = useNavigate();
@@ -365,6 +425,16 @@ function AddStockForm({ initialProduct }: { initialProduct: Product | null }): R
       ) : null}
       <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-4">
         <Section title="What is it?">
+          {!product && !creating ? (
+            <BarcodeEntry
+              householdId={householdId}
+              onKnown={choose}
+              onUnknown={(barcode, suggestion) => {
+                setDraft({ ...EMPTY_PRODUCT, barcode, name: suggestion ?? "" });
+                setCreating(true);
+              }}
+            />
+          ) : null}
           {creating ? (
             <>
               <NewProductFields value={draft} onChange={setDraft} householdId={householdId} />

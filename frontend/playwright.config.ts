@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// E2E runs the real API (fresh seeded database, scripts/e2e-api.sh) behind the Vite dev
-// server's same-origin proxy. Tests share one database, so they run serially.
+// E2E runs the real API (fresh seeded database, scripts/e2e-api.sh) behind the built
+// app served by `vite preview` with its same-origin proxy. Tests share one database, so they run serially.
 const WEB = "http://127.0.0.1:5174";
 const API = "http://127.0.0.1:8001";
 
@@ -28,11 +28,13 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: "npx vite --port 5174 --strictPort",
+      // Production build + preview (same-origin /api proxy), not the dev server: hot
+      // module reloads during a run made WebKit clicks flaky (DECISIONS D32).
+      command: "npx vite build --logLevel warn && npx vite preview --port 5174 --strictPort",
       url: WEB,
       env: { KITCHEN_API_PROXY: API },
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 120_000,
     },
   ],
 });

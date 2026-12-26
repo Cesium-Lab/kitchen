@@ -38,7 +38,8 @@ class StockInRequest(StrictModel):
     purchased_at: datetime | None = None
     expires_on: date | None = None
     opened_at: datetime | None = None
-    kind: Literal["purchase", "initial_stock", "adjustment"] = "purchase"
+    kind: Literal["purchase", "initial_stock", "adjustment", "leftover"] = "purchase"
+    remind_on: date | None = Field(default=None, description="Optional in-app reminder date.")
     purchase_total: MoneyStr | None = Field(
         default=None, description="Total paid for all packages in this request."
     )
@@ -130,6 +131,7 @@ class BatchUpdate(StrictModel):
     opened_at: datetime | None = None
     notes: Notes | None = None
     quantity_estimated: bool | None = None
+    remind_on: date | None = Field(default=None, description="Set, snooze or clear (null).")
 
 
 class BatchOut(BaseModel):
@@ -145,6 +147,7 @@ class BatchOut(BaseModel):
     expires_on: date | None
     opened_at: datetime | None
     origin_batch_id: uuid.UUID | None
+    remind_on: date | None
     version: int
     notes: str | None
     expiry_bucket: ExpiryBucket

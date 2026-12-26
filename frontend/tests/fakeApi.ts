@@ -79,8 +79,25 @@ export function signedInRoutes(me: MeResponse = OWNER_ME): Record<string, Handle
       }),
     "GET /api/v1/households/:hid/locations": () => json(200, { items: [], next_cursor: null }),
     "GET /api/v1/households/:hid/categories": () => json(200, { items: [], next_cursor: null }),
+    "GET /api/v1/households/:hid/reminders": () =>
+      json(200, { today: TODAY, due_count: 0, due: [], upcoming: [] }),
+    "GET /api/v1/households/:hid/dashboard": () => json(200, EMPTY_DASHBOARD),
   };
 }
+
+export const TODAY = "2026-12-26";
+
+export const EMPTY_DASHBOARD = {
+  today: TODAY,
+  products_in_stock: 0,
+  active_packages: 0,
+  unknown_amount_packages: 0,
+  expiry_counts: {},
+  expiring_soon: [],
+  reminders_due: [],
+  reminders_due_count: 0,
+  food_finds_today: [],
+};
 
 export const signedOutRoutes: Record<string, Handler> = {
   "GET /api/v1/auth/me": () => apiError(401, "NOT_AUTHENTICATED", "Sign in to continue."),

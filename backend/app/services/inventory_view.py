@@ -40,6 +40,7 @@ def batch_out(batch: InventoryBatch, unit: str, today: date, warning_days: int) 
         expires_on=batch.expires_on,
         opened_at=batch.opened_at,
         origin_batch_id=batch.origin_batch_id,
+        remind_on=batch.remind_on,
         version=batch.version,
         notes=batch.notes,
         expiry_bucket=classify(batch.expires_on, today, warning_days),

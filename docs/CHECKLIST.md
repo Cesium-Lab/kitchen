@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 2 complete. Next is Checkpoint 3.
+**Current:** Checkpoint 3 complete. Next is Checkpoint 4.
 
 ---
 
@@ -50,20 +50,22 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] US kitchen measures (cup/tbsp/tsp, oz/lb), owner decision D18
 - **Gate:** [x] A03 · [x] A04 · [x] A05 · [x] A06 · [x] A07 · [x] A08 · [x] A09 · [x] A10 · [x] A12 · [x] A26 · [x] A27 (inventory parts) · [x] concurrent integration tests
 
-## [ ] 3: Mobile/PWA, scanning & quick capture
+## [x] 3: Scanning & quick capture
 
-- [ ] Dashboard (stock, expiring soon, low stock, quick add)
-- [ ] Manifest, icons, service worker, offline state
-- [ ] Barcode scanner + manual fallback, UPC-E
-- [ ] Batch scanning: camera stays open, tray, end-of-batch review, atomic commit
-- [ ] Product lookup adapter (Open Food Facts) + cache
-- [ ] Bundled ~200 common items fallback; confirmed barcode matches saved
-- [ ] Leftovers quick add + optional in-app reminder, with a due-count badge on the Home nav item (owner decision)
-- [ ] Campus food finds (name, time, location)
-- [ ] Camera limitations documented
-- **Gate:** [ ] A11 · [ ] A28 · [ ] A29 · [ ] A31 · [ ] A32 · [ ] A19 inventory parts · [ ] A20 inventory parts
+- [x] Dashboard (stock, use soon, reminders, food finds, quick actions); low stock arrives with thresholds in Checkpoint 4
+- [x] Barcode scanner + manual fallback, UPC-E
+- [x] Batch scanning: camera stays open, tray, end-of-batch review, atomic commit
+- [x] Product lookup adapter (Open Food Facts) + cache: built and mock-tested, **off by default** (owner decision)
+- [x] Unknown barcode → "enter a name" fallback; confirmed barcode matches saved (common-items list moved to Checkpoint 8)
+- [x] Leftovers quick add + optional in-app reminder, with a due-count badge on the Home nav item (owner decision)
+- [x] Campus food finds (name, time, location)
+- [x] Camera limitations documented (real-camera check on a phone pending, A25)
+- [x] Single-item scan on Add groceries; repeat scans prefill from your last stock-in
+- **Gate:** [x] A11 · [x] A28 · [x] A29 (name fallback) · [x] A31 · [x] A32 · [x] A19 inventory parts
 
 ## [ ] 4: Shopping
+
+- [ ] Low-stock section on the dashboard
 
 - [ ] Low-stock thresholds
 - [ ] Shopping lists and items
@@ -97,10 +99,14 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 
 ## [ ] 8: Release readiness
 
+- [ ] Installable phone app: manifest, icons, service worker, offline state (moved here by owner: functionality first)
+- [ ] UI polish pass
+- [ ] Bundled ~200 common items + picker in the unknown-barcode fallback (deferred here by owner)
+
 - [ ] Backup / restore scripts, tested restore
 - [ ] Final E2E, upgrade test
 - [ ] Runbooks (Heart deployment, backup/restore), device checklist
-- **Gate:** [ ] A01–A24 and A26–A32 automated where applicable · [ ] A25 physical iPhone (or explicitly pending)
+- **Gate:** [ ] A20 · [ ] A01–A24 and A26–A32 automated where applicable · [ ] A25 physical iPhone (or explicitly pending)
 
 ---
 
@@ -118,7 +124,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A08 | Partial move keeps totals, no duplicate spend | 2 | ✅ |
 | A09 | Unknown-quantity lots | 2 | ✅ |
 | A10 | Corrections with reason | 2 | ✅ |
-| A11 | Barcode lookup paths and fallbacks | 3 | ⬜ |
+| A11 | Barcode lookup paths and fallbacks | 3 | ✅ |
 | A12 | Expiry buckets across timezones and DST | 2 | ✅ |
 | A13 | Low-stock suggestions | 4 | ⬜ |
 | A14 | Shopping checkout | 4 | ⬜ |
@@ -127,7 +133,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A17 | Analytics correctness | 6 | ⬜ |
 | A18 | Auth hardening (local ✅; OIDC pending) | 1 / 7 | 🟨 |
 | A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory screens: E2E at 375px + keyboard; settings checked) |
-| A20 | PWA manifest, offline, no private caching | 3 | ⬜ |
+| A20 | PWA manifest, offline, no private caching | 8 | ⬜ |
 | A21 | Toolbar/catalog safety and fallback | 7 | ⬜ |
 | A22 | Backup → restore to separate DB | 8 | ⬜ |
 | A23 | Production Compose exposure, secrets, images | 7 | ⬜ |
@@ -135,11 +141,11 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A25 | Physical iPhone test | 8 | ⬜ |
 | A26 | Packages under one product row; "about 1½ boxes" | 2 | ✅ |
 | A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | 🟨 (inventory parts ✅; pre-cook check in 5) |
-| A28 | Batch scanning session and atomic commit | 3 | ⬜ |
-| A29 | Unknown barcode → common items / name; match saved | 3 | ⬜ |
+| A28 | Batch scanning session and atomic commit | 3 | ✅ |
+| A29 | Unknown barcode → name (common items in 8); match saved | 3 / 8 | 🟨 (name fallback ✅; common items in 8) |
 | A30 | Make now / use up / unlock ranking | 5 | ⬜ |
-| A31 | Leftovers quick add + reminders | 3 | ⬜ |
-| A32 | Campus food finds | 3 | ⬜ |
+| A31 | Leftovers quick add + reminders | 3 | ✅ |
+| A32 | Campus food finds | 3 | ✅ |
 
 ## Open items carried forward
 
@@ -147,4 +153,4 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Re-check secret-file permissions on the Linux Heart host
 - [ ] Revisit "no password rules" (DECISIONS D17) before any public exposure
 - [ ] Create the baseline tag/branch and commit, when the owner approves
-- [ ] Owner decisions (spec §18): which starter recipes to include; how snack ideas are presented
+- [ ] Owner decisions (spec §18): which starter recipes to include; how snack ideas are presented; Open Food Facts contact (lookup off until then); common-items contents (Checkpoint 8)

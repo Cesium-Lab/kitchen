@@ -77,6 +77,12 @@ class InventoryBatch(Base):
         Index("ix_batches_household_status_expiry", "household_id", "status", "expires_on"),
         Index("ix_batches_household_product_status", "household_id", "product_id", "status"),
         Index("ix_batches_household_location_status", "household_id", "location_id", "status"),
+        Index(
+            "ix_batches_household_remind_on",
+            "household_id",
+            "remind_on",
+            postgresql_where=text("remind_on IS NOT NULL AND status = 'active'"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -96,6 +102,9 @@ class InventoryBatch(Base):
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Provenance: the package this one was split or moved from (None for purchased stock).
     origin_batch_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # Leftovers: optional in-app reminder date; recipe cook it came from (FK in Checkpoint 5).
+    remind_on: Mapped[date | None] = mapped_column(Date)
+    recipe_cook_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
     notes: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at_column()

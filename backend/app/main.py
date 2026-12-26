@@ -18,16 +18,29 @@ from app.clock import Clock, utc_now
 from app.config import Settings, get_settings
 from app.db import build_engine
 from app.errors import install_error_handlers
+from app.integrations.product_lookup import DisabledLookup, OpenFoodFactsLookup, ProductLookup
 from app.observability import RequestContextMiddleware, configure_logging
+from app.services.scanning import LookupRateLimiter
 
 API_TITLE = "Cesium Kitchen API"
 API_VERSION = "0.2.0"
+
+
+def build_lookup(settings: Settings) -> ProductLookup:
+    if settings.product_lookup_enabled and settings.product_lookup_contact:
+        return OpenFoodFactsLookup(
+            contact=settings.product_lookup_contact,
+            version=API_VERSION,
+            timeout=settings.product_lookup_timeout_seconds,
+        )
+    return DisabledLookup()
 
 
 def create_app(
     settings: Settings | None = None,
     engine: Engine | None = None,
     clock: Clock = utc_now,
+    product_lookup: ProductLookup | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.app_log_level)
@@ -57,6 +70,8 @@ def create_app(
     app.state.session_factory = sessionmaker(bind=db_engine, expire_on_commit=False)
     app.state.clock = clock
     app.state.session_secret = settings.session_secret()
+    app.state.product_lookup = product_lookup or build_lookup(settings)
+    app.state.lookup_limiter = LookupRateLimiter(settings.product_lookup_per_minute)
     app.state.login_throttle = LoginThrottle(
         clock=clock,
         max_per_account=settings.login_max_failures_per_account,

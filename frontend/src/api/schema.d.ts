@@ -128,6 +128,26 @@ export interface paths {
     patch: operations["update_household_api_v1_households__household_id__patch"];
     trace?: never;
   };
+  "/api/v1/households/{household_id}/barcodes/{barcode}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lookup Barcode
+     * @description Local match first (no network); then cache/provider when lookup is enabled.
+     */
+    get: operations["lookup_barcode_api_v1_households__household_id__barcodes__barcode__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/batches": {
     parameters: {
       query?: never;
@@ -283,6 +303,27 @@ export interface paths {
     patch: operations["update_category_api_v1_households__household_id__categories__category_id__patch"];
     trace?: never;
   };
+  "/api/v1/households/{household_id}/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dashboard
+     * @description Stock and expiry summary, due reminders and today's food finds. Low stock arrives
+     *     with thresholds in Checkpoint 4.
+     */
+    get: operations["dashboard_api_v1_households__household_id__dashboard_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/events": {
     parameters: {
       query?: never;
@@ -303,6 +344,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/food-finds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Food Finds */
+    get: operations["list_food_finds_api_v1_households__household_id__food_finds_get"];
+    put?: never;
+    /** Create Food Find */
+    post: operations["create_food_find_api_v1_households__household_id__food_finds_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/food-finds/{find_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Archive Food Find */
+    delete: operations["archive_food_find_api_v1_households__household_id__food_finds__find_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Food Find */
+    patch: operations["update_food_find_api_v1_households__household_id__food_finds__find_id__patch"];
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/inventory": {
     parameters: {
       query?: never;
@@ -317,6 +394,23 @@ export interface paths {
     get: operations["get_inventory_api_v1_households__household_id__inventory_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/leftovers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Leftover */
+    post: operations["add_leftover_api_v1_households__household_id__leftovers_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -413,10 +507,133 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/reminders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Reminders */
+    get: operations["get_reminders_api_v1_households__household_id__reminders_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/scan-sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Open Session */
+    post: operations["open_session_api_v1_households__household_id__scan_sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/scan-sessions/{session_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Session */
+    get: operations["get_session_api_v1_households__household_id__scan_sessions__session_id__get"];
+    put?: never;
+    post?: never;
+    /** Abandon Session */
+    delete: operations["abandon_session_api_v1_households__household_id__scan_sessions__session_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/scan-sessions/{session_id}/commit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Commit Session
+     * @description Stock every reviewed item at once (all or nothing).
+     */
+    post: operations["commit_session_api_v1_households__household_id__scan_sessions__session_id__commit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/scan-sessions/{session_id}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Scan Item
+     * @description Add a scanned or typed code. The same code again increments its count.
+     */
+    post: operations["add_scan_item_api_v1_households__household_id__scan_sessions__session_id__items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/scan-sessions/{session_id}/items/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Scan Item */
+    delete: operations["remove_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Scan Item */
+    patch: operations["update_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__patch"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** BarcodeLookupOut */
+    BarcodeLookupOut: {
+      candidate: components["schemas"]["Candidate"] | null;
+      /** Normalized Barcode */
+      normalized_barcode: string;
+      product: components["schemas"]["ProductOut"] | null;
+      /**
+       * Status
+       * @description local: matches a saved product; cached/provider: suggestion from the external catalogue; not_found; disabled: lookup off; unavailable: provider down.
+       * @enum {string}
+       */
+      status: "local" | "cached" | "provider" | "not_found" | "disabled" | "unavailable";
+    };
     /** BatchActionResponse */
     BatchActionResponse: {
       batch: components["schemas"]["BatchOut"];
@@ -477,6 +694,8 @@ export interface components {
        * @description In the product's base unit.
        */
       quantity_remaining: string | null;
+      /** Remind On */
+      remind_on: string | null;
       /**
        * Status
        * @enum {string}
@@ -520,6 +739,24 @@ export interface components {
       opened_at?: string | null;
       /** Quantity Estimated */
       quantity_estimated?: boolean | null;
+      /**
+       * Remind On
+       * @description Set, snooze or clear (null).
+       */
+      remind_on?: string | null;
+    };
+    /** Candidate */
+    Candidate: {
+      /** Brand */
+      brand: string | null;
+      /** Name */
+      name: string;
+      /** Quantity Text */
+      quantity_text: string | null;
+      /** Source */
+      source: string;
+      /** Source Ref */
+      source_ref: string;
     };
     /** CategoryCreate */
     CategoryCreate: {
@@ -572,6 +809,38 @@ export interface components {
       /** Unit */
       unit?:
         ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** DashboardOut */
+    DashboardOut: {
+      /** Active Packages */
+      active_packages: number;
+      /**
+       * Expiring Soon
+       * @description Up to 8 packages that are past date or within the warning window.
+       */
+      expiring_soon: components["schemas"]["ExpiringItem"][];
+      /**
+       * Expiry Counts
+       * @description Active packages per expiry bucket.
+       */
+      expiry_counts: {
+        [key: string]: number;
+      };
+      /** Food Finds Today */
+      food_finds_today: components["schemas"]["FoodFindOut"][];
+      /** Products In Stock */
+      products_in_stock: number;
+      /** Reminders Due */
+      reminders_due: components["schemas"]["ReminderOut"][];
+      /** Reminders Due Count */
+      reminders_due_count: number;
+      /**
+       * Today
+       * Format: date
+       */
+      today: string;
+      /** Unknown Amount Packages */
+      unknown_amount_packages: number;
     };
     /** ErrorDetail */
     ErrorDetail: {
@@ -647,6 +916,88 @@ export interface components {
       items: components["schemas"]["EventOut"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** ExpiringItem */
+    ExpiringItem: {
+      batch: components["schemas"]["BatchOut"];
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
+    };
+    /** FoodFindCreate */
+    FoodFindCreate: {
+      /** Ends At */
+      ends_at?: string | null;
+      /** Location Text */
+      location_text: string;
+      /** Notes */
+      notes?: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /** Title */
+      title: string;
+    };
+    /** FoodFindList */
+    FoodFindList: {
+      /** Items */
+      items: components["schemas"]["FoodFindOut"][];
+      /** Next Cursor */
+      next_cursor?: string | null;
+    };
+    /** FoodFindOut */
+    FoodFindOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Ends At */
+      ends_at: string | null;
+      /** Happening Now */
+      happening_now: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Location Text */
+      location_text: string;
+      /** Notes */
+      notes: string | null;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "upcoming" | "attended" | "dismissed";
+      /** Title */
+      title: string;
+    };
+    /** FoodFindUpdate */
+    FoodFindUpdate: {
+      /** Ends At */
+      ends_at?: string | null;
+      /** Location Text */
+      location_text?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Starts At */
+      starts_at?: string | null;
+      /** Status */
+      status?: ("upcoming" | "attended" | "dismissed") | null;
+      /** Title */
+      title?: string | null;
     };
     /** HouseholdList */
     HouseholdList: {
@@ -754,6 +1105,46 @@ export interface components {
       unit: "each" | "g" | "ml";
       /** Unknown Package Count */
       unknown_package_count: number;
+    };
+    /**
+     * LeftoverCreate
+     * @description Quick leftover capture: reuse a leftover product by name, or create one.
+     */
+    LeftoverCreate: {
+      /** Expires On */
+      expires_on?: string | null;
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes?: string | null;
+      /** Quantity */
+      quantity?: string | null;
+      /**
+       * Quantity Mode
+       * @default unknown
+       * @enum {string}
+       */
+      quantity_mode?: "measured" | "unknown";
+      /** Remind On */
+      remind_on?: string | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** LeftoverResponse */
+    LeftoverResponse: {
+      batch: components["schemas"]["BatchOut"];
+      /**
+       * Event Id
+       * Format: uuid
+       */
+      event_id: string;
+      product: components["schemas"]["ProductOut"];
     };
     /** LiveStatus */
     LiveStatus: {
@@ -927,6 +1318,11 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "ingredient" | "leftover";
       /** Name */
       name: string;
       /** Notes */
@@ -1001,6 +1397,36 @@ export interface components {
        */
       status: "ready" | "not_ready";
     };
+    /** ReminderOut */
+    ReminderOut: {
+      batch: components["schemas"]["BatchOut"];
+      /** Location Name */
+      location_name: string;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
+    };
+    /** RemindersOut */
+    RemindersOut: {
+      /** Due */
+      due: components["schemas"]["ReminderOut"][];
+      /** Due Count */
+      due_count: number;
+      /**
+       * Today
+       * Format: date
+       */
+      today: string;
+      /**
+       * Upcoming
+       * @description Reminders in the next 7 days.
+       */
+      upcoming: components["schemas"]["ReminderOut"][];
+    };
     /**
      * RemoveRequest
      * @description Consume (use) or discard (waste). Exactly one of quantity, all_remaining or
@@ -1030,6 +1456,112 @@ export interface components {
       unit?:
         ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
     };
+    /** ScanCommitResponse */
+    ScanCommitResponse: {
+      /** Batches */
+      batches: components["schemas"]["BatchOut"][];
+      /** Event Ids */
+      event_ids: string[];
+      session: components["schemas"]["ScanSessionOut"];
+    };
+    /** ScanItemAdd */
+    ScanItemAdd: {
+      /** Code */
+      code: string;
+      /**
+       * Format
+       * @description Symbology from the scanner.
+       */
+      format?: ("ean_13" | "ean_8" | "upc_a" | "upc_e" | "unknown") | null;
+    };
+    /** ScanItemOut */
+    ScanItemOut: {
+      candidate: components["schemas"]["Candidate"] | null;
+      /** Count */
+      count: number;
+      /** Expires On */
+      expires_on: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Location Id */
+      location_id: string | null;
+      /** Lookup Status */
+      lookup_status:
+        ("local" | "cached" | "provider" | "not_found" | "disabled" | "unavailable") | null;
+      /** Normalized Barcode */
+      normalized_barcode: string | null;
+      product: components["schemas"]["ProductOut"] | null;
+      /**
+       * Quantity
+       * @description Per package, in the product's base unit.
+       */
+      quantity: string | null;
+      /** Quantity Estimated */
+      quantity_estimated: boolean;
+      /**
+       * Quantity Mode
+       * @enum {string}
+       */
+      quantity_mode: "measured" | "unknown";
+      /** Raw Code */
+      raw_code: string | null;
+      /**
+       * Ready
+       * @description Has a product, a location and a valid amount.
+       */
+      ready: boolean;
+    };
+    /**
+     * ScanItemUpdate
+     * @description Omitted fields are unchanged.
+     */
+    ScanItemUpdate: {
+      /** Count */
+      count?: number | null;
+      /** Expires On */
+      expires_on?: string | null;
+      /** Location Id */
+      location_id?: string | null;
+      /** Product Id */
+      product_id?: string | null;
+      /**
+       * Quantity
+       * @description Per package.
+       */
+      quantity?: string | null;
+      /** Quantity Estimated */
+      quantity_estimated?: boolean | null;
+      /** Quantity Mode */
+      quantity_mode?: ("measured" | "unknown") | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** ScanSessionOut */
+    ScanSessionOut: {
+      /** Committed At */
+      committed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Items */
+      items: components["schemas"]["ScanItemOut"][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "open" | "committed" | "abandoned";
+    };
     /** StockInRequest */
     StockInRequest: {
       /** Expires On */
@@ -1039,7 +1571,7 @@ export interface components {
        * @default purchase
        * @enum {string}
        */
-      kind?: "purchase" | "initial_stock" | "adjustment";
+      kind?: "purchase" | "initial_stock" | "adjustment" | "leftover";
       /**
        * Location Id
        * Format: uuid
@@ -1086,6 +1618,11 @@ export interface components {
        * @enum {string}
        */
       quantity_mode?: "measured" | "unknown";
+      /**
+       * Remind On
+       * @description Optional in-app reminder date.
+       */
+      remind_on?: string | null;
       /** Unit */
       unit?:
         ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
@@ -1370,6 +1907,40 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HouseholdOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  lookup_barcode_api_v1_households__household_id__barcodes__barcode__get: {
+    parameters: {
+      query?: {
+        format?: ("ean_13" | "ean_8" | "upc_a" | "upc_e" | "unknown") | null;
+      };
+      header?: never;
+      path: {
+        barcode: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BarcodeLookupOut"];
         };
       };
       /** @description Error (see error.code) */
@@ -1818,6 +2389,37 @@ export interface operations {
       };
     };
   };
+  dashboard_api_v1_households__household_id__dashboard_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DashboardOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_events_api_v1_households__household_id__events_get: {
     parameters: {
       query?: {
@@ -1867,6 +2469,140 @@ export interface operations {
       };
     };
   };
+  list_food_finds_api_v1_households__household_id__food_finds_get: {
+    parameters: {
+      query?: {
+        scope?: "upcoming" | "recent";
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodFindList"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_food_find_api_v1_households__household_id__food_finds_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoodFindCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodFindOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_food_find_api_v1_households__household_id__food_finds__find_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        find_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_food_find_api_v1_households__household_id__food_finds__find_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        find_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoodFindUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoodFindOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_inventory_api_v1_households__household_id__inventory_get: {
     parameters: {
       query?: {
@@ -1894,6 +2630,44 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InventoryPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  add_leftover_api_v1_households__household_id__leftovers_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LeftoverCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeftoverResponse"];
         };
       };
       /** @description Error (see error.code) */
@@ -2233,6 +3007,269 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_reminders_api_v1_households__household_id__reminders_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RemindersOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  open_session_api_v1_households__household_id__scan_sessions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanSessionOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_session_api_v1_households__household_id__scan_sessions__session_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanSessionOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  abandon_session_api_v1_households__household_id__scan_sessions__session_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  commit_session_api_v1_households__household_id__scan_sessions__session_id__commit_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        session_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanCommitResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  add_scan_item_api_v1_households__household_id__scan_sessions__session_id__items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScanItemAdd"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanItemOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  remove_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        item_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+        item_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScanItemUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScanItemOut"];
         };
       };
       /** @description Error (see error.code) */

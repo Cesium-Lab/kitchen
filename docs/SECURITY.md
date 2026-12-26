@@ -77,6 +77,28 @@ arrive in Checkpoint 7.
   operation (enumerated from OpenAPI so new routes cannot be missed), and 404 for
   foreign IDs in paths, nested paths and request bodies.
 
+## External lookup (Open Food Facts)
+
+Off by default (`PRODUCT_LOOKUP_ENABLED=false`; enabling it requires
+`PRODUCT_LOOKUP_CONTACT`). When on:
+- **Fixed endpoint:** a fixed HTTPS origin; only digits are interpolated into the path,
+  with a 3 s timeout and a 256 KiB response cap.
+- **Minimal data:** each request carries only the barcode and the app's User-Agent
+  with the configured contact. Never household IDs, inventory or user data.
+- **Untrusted results:** responses are parsed defensively (control characters
+  stripped, lengths capped) and stored only as public metadata in
+  `product_lookup_cache`. They're only suggestions the user must confirm. Quantity,
+  expiry, allergens and nutrition are never inferred.
+- **Rate limit:** 30 lookups per minute per household. Any failure degrades to manual
+  naming.
+
+## Camera
+
+The camera starts only after a user gesture, prefers the rear camera, decodes retail
+symbologies (EAN-13/8, UPC-A/E) on the device, and stops every track on Stop, single-scan
+completion, navigation or unmount. No images leave the device. Production needs HTTPS,
+because browsers only allow cameras in secure contexts.
+
 ## Logging
 
 Access logs record method, **route template**, status, latency and request ID. They

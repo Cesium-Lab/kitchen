@@ -19,4 +19,7 @@ export type NavItem = {
   label: string;
   icon: string;
   end?: boolean;
+  /** Count badge, hidden at 0. badgeLabel completes the accessible name, e.g. "2 reminders due". */
+  badge?: number;
+  badgeLabel?: string;
 };

@@ -125,6 +125,7 @@ class ProductOut(OrmModel):
     notes: str | None
     package_quantity: str | None
     package_label: str | None
+    kind: Literal["ingredient", "leftover"]
     source: Literal["manual", "open_food_facts"]
     archived_at: datetime | None
     created_at: datetime

@@ -23,6 +23,7 @@ const FLOUR: Product = {
   notes: null,
   package_quantity: "1000.000000",
   package_label: "bag",
+  kind: "ingredient",
   source: "manual",
   archived_at: null,
   created_at: "2026-12-01T00:00:00Z",
@@ -43,6 +44,7 @@ function batch(overrides: Partial<Batch>): Batch {
     expires_on: "2027-05-01",
     opened_at: "2026-12-20T00:00:00Z",
     origin_batch_id: null,
+    remind_on: null,
     version: 1,
     notes: null,
     expiry_bucket: "later",
@@ -359,5 +361,48 @@ describe("package actions", () => {
       all_remaining: true,
       reason: "Spoiled",
     });
+  });
+});
+
+describe("single-item barcode entry", () => {
+  it("picks the saved product for a known barcode", async () => {
+    fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/barcodes/:code": () =>
+          json(200, {
+            normalized_barcode: "00036000291452",
+            status: "local",
+            product: FLOUR,
+            candidate: null,
+          }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory/new");
+    await user.type(await screen.findByLabelText("Barcode (optional)"), "036000291452");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByRole("button", { name: "Change product" })).toBeInTheDocument();
+    expect(screen.getByText("Flour")).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount per package")).toHaveValue("1000");
+  });
+
+  it("starts a new product with the barcode for an unknown code", async () => {
+    fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/barcodes/:code": () =>
+          json(200, {
+            normalized_barcode: "04006381333931",
+            status: "disabled",
+            product: null,
+            candidate: null,
+          }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/inventory/new");
+    await user.type(await screen.findByLabelText("Barcode (optional)"), "4006381333931");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByLabelText("Product name")).toHaveValue("");
+    expect(screen.getByLabelText("Barcode (optional)")).toHaveValue("4006381333931");
   });
 });

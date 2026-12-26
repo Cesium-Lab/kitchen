@@ -676,7 +676,7 @@ Document `.env.example` with names and example values only. Validate required co
 | TRUSTED_PROXY_CIDRS / ALLOWED_HOSTS | explicit proxy trust and host allowlist |
 | HEART_HOME_URL / HEART_CATALOG_URL | optional proposed integration |
 | HEART_ALLOWED_HOSTS | catalog/link allowlist |
-| PRODUCT_LOOKUP_ENABLED | feature flag, defaults true if compliant adapter configured |
+| PRODUCT_LOOKUP_ENABLED | feature flag; **defaults false** (owner decision 2026-12-26) until a provider contact is configured; when false, scans resolve only against saved household products |
 | PRODUCT_LOOKUP_CONTACT | provider-identifying contact; optional feature disabled if absent when required |
 | APP_LOG_LEVEL | INFO production; no secret dump |
 | BACKUP_DIR / BACKUP_RETENTION_DAYS | host backup destination and retention; default 14 daily copies |
@@ -832,12 +832,12 @@ Each checkpoint ends with runnable application, schema revision, relevant tests,
 | 0 — Foundation | Brief legacy audit, baseline commit/branch, replace obsolete scaffold, pinned toolchains, Compose, API readiness, React shell, env example, CI skeleton, first migration, fixtures | No uncommitted user work lost; clean local startup, lint/typecheck, health and DB migration tests |
 | 1 — Identity & schema | Local auth, sessions/CSRF, owner bootstrap, household scoping, products/categories/locations | A01, A02, local portions of A18 |
 | 2 — Inventory vertical slice | Measured/unknown lots, add/edit, expiry filters, history, consume/discard/move/correct, locks + idempotency; one row per product with packages underneath, package size display, estimated quantities and one-tap quick updates (§3.3) | A03–A10, A12, A26, A27 (inventory parts); concurrent integration tests pass |
-| 3 — Mobile/PWA, scanning & quick capture | Dashboard, mobile nav, install manifest/icons/service worker, barcode adapter/cache/manual fallback; batch scanning sessions with end-of-batch review; bundled common-items list and saved barcode matches; leftovers quick add with in-app reminders; campus food finds (§3.6) | A11, A28, A29, A31, A32, inventory parts of A19/A20; document camera limitations |
+| 3 — Scanning & quick capture | Dashboard, barcode adapter/cache/manual fallback (online lookup built and mock-tested but **off by default**); batch scanning sessions with end-of-batch review; saved barcode matches with "enter a name" fallback; leftovers quick add with in-app reminders and Home badge; campus food finds (§3.6) | A11, A28, A29 (name fallback), A31, A32, inventory parts of A19; document camera limitations. PWA install (manifest, icons, service worker, A20) moved to Checkpoint 8 by owner 2026-12-26: functionality first, UI and phone app last |
 | 4 — Shopping | Thresholds, shopping items, suggestions, atomic checkout + purchase history | A13, A14, shopping UI e2e |
 | 5 — Recipes & discovery | CRUD, ingredient matching/serving scaling, preview/cook transactions; pre-cook "check the amounts that matter" and post-cook quick review; feasibility tiers, "Make something now" / "Use something up" home menus, unlock suggestions, starter collection (§3.5) | A15, A16, A27 (recipe parts), A30, recipe UI e2e |
 | 6 — Analytics | Spending and coverage, waste/consumption by unit, date filters and empty states | A17; test cost/moves and incomplete data |
 | 7 — Platform & production | Toolbar/catalog adapter, optional OIDC, prod compose, reverse proxy template, Heart registration example, secrets | A18 remaining, A21, A23 |
-| 8 — Release readiness | Backup/restore, final E2E, upgrade test, runbooks, device checklist, bug fixes | A01–A24 and A26–A32 automated as applicable, A25 physical/manual result or explicit pending |
+| 8 — Release readiness | PWA install: manifest, icons, service worker, offline state (A20; moved here by owner 2026-12-26); UI polish pass; bundled ~200 common-items list and its picker in the unknown-barcode fallback (deferred here by owner, 2026-12-26); backup/restore, final E2E, upgrade test, runbooks, device checklist, bug fixes | A01–A24 and A26–A32 automated as applicable, A25 physical/manual result or explicit pending |
 
 Stop at a gate if critical security, data integrity or restore test fails. Fix rather than stacking new features. If blocker is external (no server or physical iPhone), complete local alternatives and mark external verification pending, with exact test instructions.
 
@@ -934,10 +934,14 @@ Implementation defaults chosen where the ideas left room. The owner may change a
 | Leftover reminders | In-app on the home screen, plus a due-count badge on the Home nav item (owner confirmed 2026-12-26) | Push / Heart notifications (§16.1) |
 | Food finds | Separate list, not inventory; auto-archive after the event | Shared/campus-wide feed (out of scope) |
 | Batch-scan duplicate handling | ~2 s cooldown per code, then rescans increment the count | Always ask "add another?" |
-| Common items | ~200 bundled, original, read-only list shipped as seed data | User-maintained only |
+| Common items | ~200 bundled, original, read-only list shipped as seed data, **built last (Checkpoint 8)**; until then the fallback is "enter a name" | User-maintained only |
+
+**Owner decisions recorded 2026-12-26:** functionality first; UI polish and the installable phone app (PWA, A20) come last, in Checkpoint 8. Online barcode lookup (Open Food Facts) is off by default until a contact for its User-Agent is chosen; the common-items list is deferred to Checkpoint 8; leftover reminders also badge the Home nav item.
 
 **Open decisions for the owner** (from `MORE_IDEAS.md`):
 
 1. Which starter recipes to include (placeholder: about 10 original recipes, several of them snacks).
 2. How snack ideas are presented: as short recipes, or as lighter "snack idea" cards without steps.
+3. Provider contact (email alias or project URL) for Open Food Facts, if online lookup is to be enabled.
+4. Contents and slant of the ~200 common items (deferred to Checkpoint 8).
 

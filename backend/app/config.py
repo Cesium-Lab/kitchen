@@ -94,6 +94,13 @@ class Settings(BaseSettings):
 
     heart_home_url: HttpUrl | None = None
 
+    # External barcode lookup (Open Food Facts). Off until the owner picks a contact for
+    # the provider's User-Agent policy (DECISIONS D29).
+    product_lookup_enabled: bool = False
+    product_lookup_contact: str | None = None
+    product_lookup_timeout_seconds: float = Field(default=3.0, gt=0, le=10)
+    product_lookup_per_minute: int = Field(default=30, ge=1, le=600)
+
     @field_validator("allowed_hosts", "trusted_origins_extra", mode="before")
     @classmethod
     def split_hosts(cls, value: object) -> object:
@@ -111,6 +118,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_production(self) -> Settings:
         self.trusted_origins()  # raises ConfigError on malformed TRUSTED_ORIGINS_EXTRA
+        if self.product_lookup_enabled and not (self.product_lookup_contact or "").strip():
+            raise ConfigError("PRODUCT_LOOKUP_ENABLED requires PRODUCT_LOOKUP_CONTACT")
         if self.app_env != "production":
             return self
         problems: list[str] = []

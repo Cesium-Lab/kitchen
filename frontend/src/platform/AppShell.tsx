@@ -2,6 +2,22 @@ import type { ReactElement, ReactNode } from "react";
 import { NavLink } from "react-router";
 
 import { Icon } from "./icons";
+
+function Badge({ item }: { item: NavItem }): ReactElement | null {
+  if (!item.badge) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="ml-1 min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-bold leading-5 text-white"
+    >
+      {item.badge > 99 ? "99+" : item.badge}
+    </span>
+  );
+}
+
+function accessibleName(item: NavItem): string | undefined {
+  return item.badge ? `${item.label}, ${item.badgeLabel ?? String(item.badge)}` : undefined;
+}
 import { Toolbar } from "./Toolbar";
 import type { NavItem, PlatformConfig } from "./types";
 
@@ -34,12 +50,14 @@ export function AppShell({ config, appName, nav, settingsPath, children }: Props
                 <NavLink
                   to={item.to}
                   end={item.end ?? false}
+                  aria-label={accessibleName(item)}
                   className={({ isActive }) =>
                     `${linkBase} min-h-11 gap-3 px-3 ${isActive ? "bg-surface-muted text-text" : ""}`
                   }
                 >
                   <Icon name={item.icon} />
                   {item.label}
+                  <Badge item={item} />
                 </NavLink>
               </li>
             ))}
@@ -63,11 +81,15 @@ export function AppShell({ config, appName, nav, settingsPath, children }: Props
               <NavLink
                 to={item.to}
                 end={item.end ?? false}
+                aria-label={accessibleName(item)}
                 className={({ isActive }) =>
                   `${linkBase} min-h-14 flex-col justify-center gap-0.5 text-xs ${isActive ? "text-accent" : ""}`
                 }
               >
-                <Icon name={item.icon} />
+                <span className="flex items-center">
+                  <Icon name={item.icon} />
+                  <Badge item={item} />
+                </span>
                 {item.label}
               </NavLink>
             </li>

@@ -3,10 +3,11 @@
 Mobile-first kitchen inventory and planning PWA: what food you have and where, what to
 use first, what to buy, what you can cook, and how much is wasted or spent.
 
-**Status:** Kitchen v2 rewrite, **Checkpoint 2 (inventory)**. You can sign in, add
-groceries as packages (measured, rough estimates, or "no idea how much"), and use, update,
-move, discard and correct them with full history. Scanning and the home screen come in
-Checkpoint 3. Progress checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md); details in
+**Status:** Kitchen v2 rewrite, **Checkpoint 3 (scanning & quick capture)**. You can sign
+in, add groceries as packages (measured, rough estimates, or "no idea how much"), scan them
+one at a time or as a whole batch, track leftovers with reminders, log campus food finds,
+and see what to use soon on Home. Shopping comes next. Online barcode lookup is off until a
+contact is configured (DECISIONS D29). The installable phone app and UI polish come last. Progress checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md); details in
 [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 The full specification is `Cesium-Kitchen-Implementation-Spec.md`.
 
