@@ -8,6 +8,7 @@ import { useHousehold } from "../auth/householdContext";
 import { useAllProducts } from "../inventory/api";
 import { useCopyStarter, useStarter, type StarterDetail } from "./api";
 import { AvailabilityText } from "./AvailabilityText";
+import { LinkedText } from "./LinkedText";
 
 const UNIT_TEXT: Record<string, string> = { each: "", l: " L" };
 
@@ -108,19 +109,25 @@ function StarterView({ detail }: { detail: StarterDetail }): ReactElement {
         </Section>
 
         <Section title="Method">
-          <p className="whitespace-pre-line">{starter.instructions}</p>
+          <LinkedText className="whitespace-pre-line" text={starter.instructions} />
           {starter.references.length ? (
-            <p className="mt-3 text-sm text-text-muted">
-              References:{" "}
-              {starter.references.map((url, i) => (
-                <span key={url}>
-                  {i ? " · " : ""}
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="underline">
-                    {new URL(url).hostname}
-                  </a>
-                </span>
-              ))}
-            </p>
+            <div className="mt-3 text-sm text-text-muted">
+              <p>References:</p>
+              <ul className="list-disc pl-5">
+                {starter.references.map((url) => (
+                  <li key={url}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="break-all text-accent underline"
+                    >
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           <p className="mt-1 text-xs text-text-muted">{starter.attribution}</p>
         </Section>

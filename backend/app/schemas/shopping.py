@@ -268,10 +268,27 @@ class PurchaseLineOut(BaseModel):
     currency: str | None
 
 
+class ReceiptImageOut(BaseModel):
+    id: uuid.UUID
+    url: str = Field(description="Household members only.")
+    width: int
+    height: int
+    created_at: datetime
+
+
+class ReceiptUpdate(StrictModel):
+    """Edit a trip afterwards. Omitted fields are unchanged; ``merchant: null`` clears it.
+    Changing the date moves the trip's purchase lines with it (recorded spending)."""
+
+    merchant: Merchant = None
+    occurred_at: datetime | None = None
+
+
 class ReceiptOut(BaseModel):
     id: uuid.UUID
     merchant: str | None
     occurred_at: datetime
+    updated_at: datetime
     actor_display_name: str
     line_count: int
     priced_line_count: int
@@ -280,6 +297,7 @@ class ReceiptOut(BaseModel):
     )
     currency: str | None
     lines: list[PurchaseLineOut]
+    images: list[ReceiptImageOut]
 
 
 class ReceiptPage(BaseModel):

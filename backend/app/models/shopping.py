@@ -20,6 +20,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -157,6 +158,39 @@ class PurchaseReceipt(Base):
     merchant: Mapped[str | None] = mapped_column(String(120))
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     actor_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    )
+    created_at: Mapped[datetime] = created_at_column()
+    updated_at: Mapped[datetime] = updated_at_column()
+
+
+class PurchaseReceiptImage(Base):
+    """A receipt photo on a shopping trip. Stored re-encoded (metadata such as GPS
+    stripped). Household members only (receipts can show card digits and spending)."""
+
+    __tablename__ = "purchase_receipt_images"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["household_id", "receipt_id"],
+            ["purchase_receipts.household_id", "purchase_receipts.id"],
+        ),
+        CheckConstraint("content_type IN ('image/jpeg')", name="content_type"),
+        CheckConstraint("byte_size > 0 AND byte_size <= 3145728", name="byte_size_range"),
+        Index("ix_purchase_receipt_images_receipt", "receipt_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    household_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("households.id"), nullable=False
+    )
+    receipt_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    byte_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    height: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
     )
     created_at: Mapped[datetime] = created_at_column()

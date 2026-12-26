@@ -579,3 +579,10 @@ flavor words, and for a "flavor map" to be recorded as a planned feature.
   - **Prototype:** the owner's prototype (demo data only, outside the repo) is
     `~/Documents/Codex/2026-12-26/in-the-cesium-kitchen-directory-i/outputs/flavor-map.html`.
     The side session is building a demo-only version in `frontend/src/features/flavorMap/`.
+
+## D46. MVP scope after Checkpoint 5 (owner decision, 2026-12-26)
+
+- **Checkpoint 6** is shopping trips with receipt photos only (D41).
+- **Analytics** move after the MVP: spending and coverage, waste and consumption, date
+  ranges and charts (A17).
+- **Next after 6:** the UI polish pass, ahead of the phone app and deployment.

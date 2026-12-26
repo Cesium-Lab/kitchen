@@ -21,6 +21,7 @@ MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_STORED_BYTES = 3 * 1024 * 1024
 MAX_SOURCE_PIXELS = 40_000_000
 MAX_EDGE = 1600
+RECEIPT_MAX_EDGE = 2400  # long receipts need more pixels to stay legible
 JPEG_QUALITY = 82
 ALLOWED_FORMATS = frozenset({"JPEG", "PNG", "WEBP"})
 
@@ -38,7 +39,8 @@ class ProcessedImage:
     content_type: str = "image/jpeg"
 
 
-def process_image(raw: bytes) -> ProcessedImage:
+def process_image(raw: bytes, *, max_edge: int = MAX_EDGE) -> ProcessedImage:
+    """Re-encode as JPEG without metadata, longest edge at most ``max_edge``."""
     if not raw:
         raise ImageRejected("The photo is empty.")
     if len(raw) > MAX_UPLOAD_BYTES:
@@ -64,7 +66,7 @@ def process_image(raw: bytes) -> ProcessedImage:
         except (OSError, SyntaxError, ValueError) as exc:  # truncated or corrupt data
             raise ImageRejected("That file isn't a usable photo.") from exc
 
-    image.thumbnail((MAX_EDGE, MAX_EDGE))
+    image.thumbnail((max_edge, max_edge))
     if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
         rgba = image.convert("RGBA")
         flattened = Image.new("RGB", rgba.size, (255, 255, 255))
@@ -77,7 +79,7 @@ def process_image(raw: bytes) -> ProcessedImage:
     # No exif/icc arguments: Pillow writes none, so all source metadata is gone.
     image.save(out, format="JPEG", quality=JPEG_QUALITY, optimize=True, progressive=True)
     data = out.getvalue()
-    if len(data) > MAX_STORED_BYTES:  # unreachable at 1600 px / q82; defensive
+    if len(data) > MAX_STORED_BYTES:  # rare even at 2400 px / q82; defensive
         raise ImageRejected("The photo is too large after processing.")
     return ProcessedImage(
         data=data, width=image.width, height=image.height, sha256=hashlib.sha256(data).hexdigest()

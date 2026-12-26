@@ -254,6 +254,25 @@ describe("recipe page", () => {
     );
   });
 
+  it("turns reference URLs in the description into links", async () => {
+    fakeApi(
+      routes({
+        "GET /api/v1/households/:hid/recipes/:rid": () =>
+          json(200, {
+            ...RECIPE,
+            description:
+              "charred, citrusy\n\nReferences:\nhttps://example.org/tacos.\njavascript:alert(1)",
+          }),
+      }),
+    );
+    renderApp(`/recipes/${RID}`);
+    const link = await screen.findByRole("link", { name: "https://example.org/tacos" });
+    expect(link).toHaveAttribute("href", "https://example.org/tacos");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.queryByRole("link", { name: /javascript/ })).not.toBeInTheDocument();
+  });
+
   it("asks to confirm rough amounts close to what's needed", async () => {
     fakeApi(
       routes({
@@ -409,7 +428,7 @@ describe("starter recipes", () => {
     );
     renderApp("/recipes/starters/toast");
     expect(await screen.findByRole("heading", { name: "Toast" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "example.org" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "https://example.org/toast" })).toHaveAttribute(
       "rel",
       "noopener noreferrer",
     );

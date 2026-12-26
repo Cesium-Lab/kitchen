@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 import { cravingWords, followTrail, matchScore } from "../src/features/flavorMap/craving";
 import { DEMO_RECIPES } from "../src/features/flavorMap/demoData";
 import { FlavorMap } from "../src/features/flavorMap/FlavorMap";
-import { DISH_SPACING, distance, layoutMap } from "../src/features/flavorMap/layout";
+import {
+  crossings,
+  DISH_SPACING,
+  distance,
+  layoutMap,
+  obstacleBoxes,
+  routeMap,
+} from "../src/features/flavorMap/layout";
 import type { MapRecipe } from "../src/features/flavorMap/types";
 
 function must<T>(value: T | undefined): T {
@@ -48,6 +55,41 @@ describe("flavor map layout", () => {
       expect(must(points[i]).y).toBeGreaterThan(0);
       expect(must(points[i]).x).toBeLessThan(layout.width);
       expect(must(points[i]).y).toBeLessThan(layout.height);
+    }
+  });
+
+  it.each([
+    ["demo", DEMO_RECIPES],
+    ["1 cuisine × 10", synthetic(1, 10)],
+    ["5 cuisines × 6", synthetic(5, 6)],
+    ["8 cuisines × 9", synthetic(8, 9)],
+    ["12 cuisines × 2", synthetic(12, 2)],
+  ])("routes right-angle connectors around every other tile (%s)", (_name, recipes) => {
+    const layout = layoutMap(recipes);
+    const boxes = obstacleBoxes(layout);
+    const routes = routeMap(layout);
+    expect(routes).toHaveLength(layout.cuisines.length + layout.dishes.length);
+    for (const route of routes) {
+      // Every segment is horizontal or vertical.
+      for (let i = 0; i + 1 < route.points.length; i += 1) {
+        const a = must(route.points[i]);
+        const b = must(route.points[i + 1]);
+        expect(a.x === b.x || a.y === b.y).toBe(true);
+      }
+      const own = new Set([route.from, route.to, route.to.replace("dish:", "caption:")]);
+      expect(crossings(route.points, boxes, own)).toBe(0);
+    }
+  });
+
+  it("snaps nodes to an 8 px grid", () => {
+    const layout = layoutMap(DEMO_RECIPES);
+    for (const p of [
+      layout.hub,
+      ...layout.cuisines.map((c) => c.point),
+      ...layout.dishes.map((d) => d.point),
+    ]) {
+      expect(p.x % 8).toBe(0);
+      expect(p.y % 8).toBe(0);
     }
   });
 

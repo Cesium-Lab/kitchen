@@ -3,8 +3,8 @@
 What Kitchen can do today, by area. History is in git; the reasons behind choices are in
 [DECISIONS.md](DECISIONS.md); checkpoint progress is in [CHECKLIST.md](CHECKLIST.md).
 
-- **Current checkpoint:** 5 (recipes and discovery) complete. **Next:** 6 (spending and
-  waste analytics, shopping trips with receipt photos).
+- **Current checkpoint:** 5 (recipes and discovery) complete. **Next:** 6 (shopping
+  trips with receipt photos), then the UI polish pass (D46).
 - **Schema revision:** `0008`
 - **Commit:** working tree on `dev`; the owner commits.
 
@@ -72,7 +72,7 @@ Legend: ✅ available · 🟨 partly · ⬜ planned
   prototype exists in `frontend/src/features/flavorMap/`.
 
 ### Analytics
-- ⬜ Spending and price coverage, waste and consumption by unit, Checkpoint 6.
+- ⬜ Spending and price coverage, waste and consumption by unit: after the MVP (D46).
 
 ### Platform, app and operations
 - ✅ Docker Compose stack (database, migrations, API, web) on localhost only.

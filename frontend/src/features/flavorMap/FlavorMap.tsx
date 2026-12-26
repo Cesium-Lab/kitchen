@@ -12,7 +12,9 @@ import {
 
 import { secondaryButton } from "../../components/Section";
 import { byStatus, cravingWords, followTrail, matchScore } from "./craving";
-import { layoutMap, type Point } from "./layout";
+import "./flavorMap.css";
+import { parchmentTextures } from "./parchment";
+import { layoutMap, routeMap, type Point } from "./layout";
 import { statusText, type MapRecipe } from "./types";
 
 const MIN_ZOOM = 0.3;
@@ -35,12 +37,6 @@ function readTrail(): SavedTrail | null {
     return null;
   }
 }
-
-const STATUS_BORDER: Record<MapRecipe["status"], string> = {
-  ready: "border-accent",
-  missing_one: "border-warning",
-  later: "border-border",
-};
 
 /**
  * Flavor map (owner idea, 2026-12-26): a craving → a flavor hub → cuisines → dishes,
@@ -71,7 +67,18 @@ export function FlavorMap({
   );
   const suppressClick = useRef(false);
 
+  // Pixel parchment, drawn once per page; set through the CSSOM (CSP-safe).
+  useEffect(() => {
+    const el = mapRef.current;
+    const textures = parchmentTextures();
+    if (!el || !textures) return;
+    el.style.setProperty("--fm-texture-light", `url(${textures.light})`);
+    el.style.setProperty("--fm-texture-dark", `url(${textures.dark})`);
+  }, [mode]);
+
   const words = useMemo(() => cravingWords(craving), [craving]);
+  const hubLabel = words.length ? craving.trim() : "Flavor hub";
+  const routes = useMemo(() => routeMap(layout, hubLabel), [layout, hubLabel]);
   const selected = recipes.find((r) => r.id === selectedId) ?? null;
   const trail = selected ? followTrail(recipes, selected, words) : null;
   const matches = (r: MapRecipe): boolean => words.length === 0 || matchScore(r, words) > 0;
@@ -233,8 +240,6 @@ export function FlavorMap({
   const savedDish = saved ? recipes.find((r) => r.id === saved.dishId) : undefined;
 
   const cuisines = layout.cuisines.map((c) => c.name);
-  const activeColor = "var(--cs-accent)";
-  const idleColor = "var(--cs-border)";
 
   return (
     <div className="space-y-3">
@@ -316,7 +321,7 @@ export function FlavorMap({
               el.scrollTop = 0;
               setView((v) => ({ ...v, x: v.x - dx, y: v.y - dy }));
             }}
-            className="relative h-[clamp(340px,52dvh,640px)] cursor-grab touch-none overflow-hidden bg-bg active:cursor-grabbing"
+            className="fm-map relative h-[clamp(340px,52dvh,640px)] cursor-grab touch-none overflow-hidden active:cursor-grabbing"
           >
             <div
               data-testid="flavor-scene"
@@ -333,35 +338,20 @@ export function FlavorMap({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
               >
-                {layout.cuisines.map((c) => (
-                  <line
-                    key={c.name}
-                    x1={layout.hub.x}
-                    y1={layout.hub.y}
-                    x2={c.point.x}
-                    y2={c.point.y}
-                    stroke={c.name === cuisine ? activeColor : idleColor}
-                    strokeWidth={c.name === cuisine ? 5 : 3}
-                    strokeLinecap="round"
-                  />
-                ))}
-                {layout.dishes.map((d) => {
-                  const from = layout.cuisines.find((c) => c.name === d.cuisine)?.point;
-                  if (!from) return null;
-                  const on = d.recipe.id === selectedId;
+                {routes.map((route) => {
+                  const dishId = route.to.startsWith("dish:") ? route.to.slice(5) : null;
+                  const dish = dishId ? recipes.find((r) => r.id === dishId) : undefined;
+                  const cuisineName = route.to.startsWith("cuisine:")
+                    ? route.to.slice(8)
+                    : route.from.slice(8);
                   return (
-                    <line
-                      key={d.recipe.id}
-                      x1={from.x}
-                      y1={from.y}
-                      x2={d.point.x}
-                      y2={d.point.y}
-                      stroke={
-                        on ? "var(--cs-warning)" : d.cuisine === cuisine ? activeColor : idleColor
-                      }
-                      strokeWidth={on ? 6 : 2}
-                      strokeLinecap="round"
-                      opacity={lit(d.recipe) ? 1 : 0.35}
+                    <polyline
+                      key={`${route.from}>${route.to}`}
+                      points={route.points.map((p) => `${String(p.x)},${String(p.y)}`).join(" ")}
+                      className="fm-line"
+                      data-active={cuisineName === cuisine}
+                      data-selected={dishId !== null && dishId === selectedId}
+                      opacity={dish && !lit(dish) ? 0.35 : 1}
                     />
                   );
                 })}
@@ -370,10 +360,10 @@ export function FlavorMap({
                 type="button"
                 onClick={clear}
                 aria-label="Flavor hub: show everything"
-                className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-2xl border-2 border-accent bg-accent px-4 py-2 font-bold text-accent-contrast"
+                className="fm-tile fm-hub -translate-x-1/2 -translate-y-1/2 px-4 py-2 font-bold"
                 style={{ left: layout.hub.x, top: layout.hub.y }}
               >
-                {words.length ? craving.trim() : "Flavor hub"}
+                {hubLabel}
               </button>
               {layout.cuisines.map((c) => (
                 <button
@@ -384,7 +374,7 @@ export function FlavorMap({
                     pickCuisine(c.name);
                     setSelectedId(null);
                   }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-2xl border-2 px-3 py-2 font-semibold ${cuisine === c.name ? "border-accent bg-accent text-accent-contrast" : "border-border bg-surface-muted"}`}
+                  className="fm-tile -translate-x-1/2 -translate-y-1/2 px-3 py-2"
                   style={{ left: c.point.x, top: c.point.y }}
                 >
                   {c.name}
@@ -406,25 +396,21 @@ export function FlavorMap({
                       onClick={() => {
                         select(r);
                       }}
-                      className={`relative mx-auto grid size-[62px] place-items-center rounded-2xl border-2 bg-surface text-3xl ${STATUS_BORDER[r.status]} ${on ? "outline-4 outline-offset-2 outline-text" : ""}`}
+                      data-status={r.status}
+                      className="fm-tile fm-dish mx-auto grid size-[62px] place-items-center text-3xl"
                     >
                       <span aria-hidden="true">{r.icon ?? r.title.slice(0, 1)}</span>
                       {r.status !== "later" ? (
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -right-2 -top-2 grid size-6 place-items-center rounded-full border bg-surface text-sm font-bold ${r.status === "ready" ? "text-accent" : "text-warning"}`}
-                        >
+                        <span aria-hidden="true" data-status={r.status} className="fm-badge">
                           {r.status === "ready" ? "✓" : "+"}
                         </span>
                       ) : null}
                     </button>
                     <span
                       aria-hidden="true"
-                      className="mt-1 block w-28 text-center text-sm font-semibold leading-tight"
+                      className="fm-caption mt-1 block w-28 text-center text-sm font-semibold leading-tight"
                     >
-                      <span className="rounded bg-bg px-1 [box-decoration-break:clone]">
-                        {r.title}
-                      </span>
+                      <span>{r.title}</span>
                     </span>
                   </div>
                 );

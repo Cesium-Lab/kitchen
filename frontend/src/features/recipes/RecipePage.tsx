@@ -21,6 +21,7 @@ import {
   type Recipe,
 } from "./api";
 import { AvailabilityText } from "./AvailabilityText";
+import { LinkedText } from "./LinkedText";
 
 function amount(quantity: string | null, unit: BaseUnit | null): string {
   return quantity && unit ? formatAmount(quantity, unit) : "";
@@ -288,7 +289,7 @@ function RecipeView({ recipe }: { recipe: Recipe }): ReactElement {
           </p>
         ) : null}
         {recipe.description ? (
-          <p className="whitespace-pre-line text-text-muted">{recipe.description}</p>
+          <LinkedText className="whitespace-pre-line text-text-muted" text={recipe.description} />
         ) : null}
         <ErrorText error={archive.error} />
         {result ? (
@@ -438,7 +439,7 @@ function RecipeView({ recipe }: { recipe: Recipe }): ReactElement {
 
         <Section title="Instructions">
           {recipe.instructions ? (
-            <p className="whitespace-pre-line">{recipe.instructions}</p>
+            <LinkedText className="whitespace-pre-line" text={recipe.instructions} />
           ) : (
             <p className="text-text-muted">No instructions yet.</p>
           )}

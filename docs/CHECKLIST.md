@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 5 complete. Next is Checkpoint 6 (analytics, plus shopping trips with receipt photos).
+**Current:** Checkpoint 5 complete. Next is Checkpoint 6 (shopping trips with receipt photos), then the UI polish pass.
 
 ---
 
@@ -84,13 +84,21 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Cuisine + flavor words on recipes and starters; craving (`q`) and `flavor` filters on suggestions (D45, migration 0008)
 - **Gate:** [x] A15 · [x] A16 · [x] A27 (recipe parts) · [x] A30 · [x] recipe UI E2E · [x] A02 cook cases
 
-## [ ] 6: Analytics
+## [ ] 6: Shopping trips (MVP scope, owner decision D46)
+
+- [ ] A trips page and trip detail (store, date, items, recorded total, priced coverage) (D41)
+- [ ] Edit a trip's store and date afterwards
+- [ ] Receipt photos on a trip (add at checkout or later; view, remove), stored like food-find photos. Prices stay typed in
+- **Gate:** [ ] trip and receipt-photo tests incl. cross-household isolation · [ ] trips UI E2E
+
+## [ ] Next: UI polish pass (owner priority after 6, D46)
+
+- [ ] Polish pass across screens (moved forward from Checkpoint 8)
+
+## [ ] After MVP: Analytics
 
 - [ ] Spending + price coverage
 - [ ] Waste / consumption by unit, date filters, empty states
-- [ ] **Shopping trips as their own feature** (owner request, D41): a trips page and a trip detail (store, date, items, recorded total, priced coverage)
-- [ ] Edit a trip's store and date afterwards
-- [ ] Receipt photos on a trip (add at checkout or later; view, remove), stored like food-find photos (re-encoded, metadata stripped). No reading of receipts: prices stay typed in
 - **Gate:** [ ] A17 · [ ] cost/move and incomplete-data tests
 
 ## [ ] 7: Platform & production
@@ -143,7 +151,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A14 | Shopping checkout | 4 | ✅ |
 | A15 | Recipe scaling, FEFO, partial cook | 5 | ✅ |
 | A16 | Cook stale/insufficient fails cleanly; replay safe | 5 | ✅ |
-| A17 | Analytics correctness | 6 | ⬜ |
+| A17 | Analytics correctness | after MVP | ⬜ |
 | A18 | Auth hardening (local ✅; OIDC pending) | 1 / 7 | 🟨 |
 | A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory + shopping screens: E2E at 375px; keyboard on inventory; settings checked) |
 | A20 | PWA manifest, offline, no private caching | 8 | ⬜ |
