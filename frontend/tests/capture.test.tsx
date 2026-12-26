@@ -294,10 +294,12 @@ describe("batch scanning page", () => {
       expect(router.state.location.search).toBe("?session=s1");
     });
 
-    await user.type(screen.getByLabelText("Or type a barcode"), "4006381333931");
+    await user.type(await screen.findByLabelText("Or type a barcode"), "4006381333931");
     await user.click(screen.getByRole("button", { name: "Add" }));
-    expect(posts(calls, "/items")[0]?.body).toEqual({ code: "4006381333931" });
-    const tray = screen.getByRole("list", { name: "Scanned items" });
+    await waitFor(() => {
+      expect(posts(calls, "/items")[0]?.body).toEqual({ code: "4006381333931" });
+    });
+    const tray = await screen.findByRole("list", { name: "Scanned items" });
     expect(await within(tray).findByText("Unknown barcode")).toBeInTheDocument();
     expect(within(tray).getByText("Needs details")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save batch to inventory" })).toBeDisabled();
@@ -308,10 +310,13 @@ describe("batch scanning page", () => {
     await user.selectOptions(within(tray).getByLabelText("Track it by"), "g");
     await user.click(within(tray).getByRole("button", { name: "Create" }));
     expect(await within(tray).findByText("Rye flour")).toBeInTheDocument();
-    await user.type(within(tray).getByLabelText("Amount per package"), "1");
+    await user.type(await within(tray).findByLabelText("Amount per package"), "1");
     await user.selectOptions(within(tray).getByLabelText("Unit"), "kg");
     await user.selectOptions(within(tray).getByLabelText("Stored in"), "loc-fridge");
     await user.click(within(tray).getByRole("button", { name: "Save item" }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(2);
+    });
     const patches = calls.filter((c) => c.method === "PATCH");
     expect(patches[0]?.body).toEqual({ product_id: "p-new" });
     expect(patches[1]?.body).toMatchObject({

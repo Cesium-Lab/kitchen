@@ -108,7 +108,14 @@ export function AppShell({
         aria-label="Primary mobile"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        {/* One column per item, so hiding an entry never leaves an empty slot. Set
+            through React's style object (CSSOM), which the CSP allows. */}
+        <ul
+          className="grid"
+          style={{
+            gridTemplateColumns: `repeat(${String(Math.max(nav.length, 1))}, minmax(0, 1fr))`,
+          }}
+        >
           {nav.map((item) => (
             <li key={item.to}>
               <NavLink

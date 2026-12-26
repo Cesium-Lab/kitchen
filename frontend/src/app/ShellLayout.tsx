@@ -13,7 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/inventory", label: "Inventory", icon: "inventory" },
   { to: "/shopping", label: "Shopping", icon: "shopping" },
   { to: "/recipes", label: "Recipes", icon: "recipes" },
-  { to: "/insights", label: "Insights", icon: "insights" },
+  // Insights is hidden until analytics exist (after the MVP, D46); /insights still works.
 ];
 
 /** Inside the household context: Home shows a count of due leftover reminders (D28). */

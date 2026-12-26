@@ -10,15 +10,15 @@ describe("app shell", () => {
     fakeApi(signedInRoutes());
   });
 
-  it("renders both navigation landmarks with the five primary sections", async () => {
+  it("renders both navigation landmarks with the primary sections", async () => {
     renderApp("/");
-    const sections = ["Home", "Inventory", "Shopping", "Recipes", "Insights"];
+    const sections = ["Home", "Inventory", "Shopping", "Recipes"]; // Insights hidden (D46)
     const labels = async (name: string): Promise<(string | null)[]> =>
       within(await screen.findByRole("navigation", { name }))
         .getAllByRole("link")
         .map((link) => link.textContent);
     expect(await labels("Primary")).toEqual([...sections, "Food finds", "Settings"]); // sidebar
-    expect(await labels("Primary mobile")).toEqual(sections); // bottom bar stays at five
+    expect(await labels("Primary mobile")).toEqual(sections);
   });
 
   it("marks the current section and navigates between routes", async () => {

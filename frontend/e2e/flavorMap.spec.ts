@@ -51,3 +51,45 @@ test("flavor map: pick a cuisine, follow a flavor, open the recipe", async ({ pa
   await expect(page.getByRole("region", { name: "Pantry" })).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });
+
+test("flavor map: fills the screen, drags without selecting text, previews on hover", async ({
+  page,
+}, testInfo) => {
+  await signIn(page, "/recipes/flavor-map");
+  const map = page.getByRole("group", { name: /^Flavor map\./ });
+  await expect(map).toBeVisible();
+
+  // Fills the rest of the window (at least 420 px).
+  const box = await map.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  if (box && viewport) {
+    expect(box.height).toBeGreaterThanOrEqual(420);
+    expect(box.y + box.height).toBeGreaterThan(viewport.height * 0.75);
+  }
+
+  // Dragging across tiles and captions pans the map but selects no text.
+  if (box) {
+    await page.mouse.move(box.x + 40, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 40, box.y + box.height - 40, { steps: 8 });
+    await page.mouse.up();
+  }
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  // Hover (desktop only): a preview card names the dish and its status.
+  if (testInfo.project.name === "chromium-desktop") {
+    await page.getByRole("button", { name: "Overview" }).click();
+    const dish = page.getByRole("button", { name: /^Carne asada tacos with habanero sauce,/ });
+    await dish.hover();
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toContainText("Carne asada tacos with habanero sauce");
+    await expect(tip).toContainText("Needs");
+    const tipBox = await tip.boundingBox();
+    expect(tipBox?.width ?? 999).toBeLessThanOrEqual(180);
+    await page.screenshot({ path: testInfo.outputPath("flavor-map-hover.png") });
+    await page.mouse.move(2, 2);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+  }
+});

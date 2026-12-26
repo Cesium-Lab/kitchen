@@ -31,6 +31,11 @@
   --fm-badge-bg: #fffdf6;
   --fm-badge-ready: #246550;
   --fm-badge-missing: #834c17;
+  --fm-hover: #9c672c;
+  --fm-preview-bg: #fffaf0;
+  --fm-preview-text: #203e3b;
+  --fm-preview-muted: #4f5d58;
+  --fm-preview-edge: #43756c;
 
   background-color: var(--fm-parchment);
   background-image: var(--fm-texture-light, none);
@@ -68,6 +73,11 @@
   --fm-badge-bg: #2a251d;
   --fm-badge-ready: #80c4a4;
   --fm-badge-missing: #e9b64f;
+  --fm-hover: #e9b64f;
+  --fm-preview-bg: #2a251d;
+  --fm-preview-text: #ece4d3;
+  --fm-preview-muted: #b9b1a1;
+  --fm-preview-edge: #6fa596;
 
   background-image: var(--fm-texture-dark, none);
 }
@@ -187,4 +197,43 @@
 .fm-line[data-selected="true"] {
   stroke: var(--fm-line-selected);
   stroke-width: 6;
+}
+
+/* Hover / focus (owner request): the tile lifts, its path and branch light up, and a
+ * preview card shows. Touch has no hover, so this only enhances. */
+.fm-map {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fm-tile:hover,
+.fm-tile[data-hover="true"] {
+  --edge: var(--fm-hover);
+  scale: 1.08;
+  z-index: 5;
+}
+.fm-tile:hover::before,
+.fm-tile[data-hover="true"]::before {
+  box-shadow:
+    inset 0 0 0 3px var(--edge),
+    inset 6px 6px 0 var(--light),
+    inset -6px -6px 0 var(--shade);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fm-tile {
+    transition: scale 120ms ease-out;
+  }
+}
+.fm-line[data-hover="true"] {
+  stroke: var(--fm-hover);
+  stroke-width: 6;
+}
+.fm-preview {
+  background: var(--fm-preview-bg);
+  color: var(--fm-preview-text);
+  border: 2px solid var(--fm-preview-edge);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 0.18);
+}
+.fm-preview-muted {
+  color: var(--fm-preview-muted);
 }

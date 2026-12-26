@@ -20,6 +20,7 @@ import { statusText, type MapRecipe } from "./types";
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 1.6;
 const PAN_STEP = 40;
+const READABLE_ZOOM = 1;
 const TRAIL_KEY = "kitchen-flavor-trail";
 
 type View = { x: number; y: number; z: number };
@@ -61,6 +62,11 @@ export function FlavorMap({
   const [view, setView] = useState<View>({ x: 0, y: 0, z: 0.7 });
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedTrail | null>(() => readTrail());
+  // Hover (or keyboard focus) preview: a dish, or a whole cuisine branch.
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [hoverCuisine, setHoverCuisine] = useState<string | null>(null);
+  const [mapHeight, setMapHeight] = useState(480);
+  const [mapWidth, setMapWidth] = useState(0);
   const mapRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(
     null,
@@ -102,9 +108,29 @@ export function FlavorMap({
     );
   }, [centerOn, layout]);
 
+  // Fill the rest of the window (owner request): window height minus the map's top, the
+  // key/zoom bar under it and, on phones, the bottom navigation.
   useLayoutEffect(() => {
-    if (mode === "map") overview();
-  }, [mode, overview]);
+    if (mode !== "map") return;
+    const measure = (): void => {
+      const el = mapRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const below = window.innerWidth < 768 ? 140 : 76;
+      setMapHeight(Math.max(420, Math.round(window.innerHeight - top - below)));
+      setMapWidth(el.clientWidth);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+    };
+  }, [mode]);
+
+  // Open at a readable zoom centred on the flavor hub (owner choice); Overview fits all.
+  useLayoutEffect(() => {
+    if (mode === "map") centerOn({ x: layout.hub.x, y: layout.hub.y + 160 }, READABLE_ZOOM);
+  }, [mode, centerOn, layout, mapHeight]);
 
   const zoomBy = (delta: number): void => {
     const el = mapRef.current;
@@ -135,20 +161,27 @@ export function FlavorMap({
   }, [mode]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>): void => {
-    if ((e.target as HTMLElement).closest("button")) return;
+    if (e.button !== 0) return;
+    // No text selection while dragging the map (owner request).
+    if (!(e.target as HTMLElement).closest("button")) e.preventDefault();
     drag.current = { px: e.clientX, py: e.clientY, x: view.x, y: view.y, moved: false };
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Not supported (e.g. some test environments): dragging still works without it.
-    }
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>): void => {
     const d = drag.current;
     if (!d) return;
     const dx = e.clientX - d.px;
     const dy = e.clientY - d.py;
-    if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) <= 4) return;
+    if (!d.moved) {
+      d.moved = true;
+      setHoverId(null);
+      setHoverCuisine(null);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Not supported (e.g. some test environments): dragging still works without it.
+      }
+    }
     setView((v) => ({ ...v, x: d.x + dx, y: d.y + dy }));
   };
   const onPointerUp = (): void => {
@@ -241,6 +274,34 @@ export function FlavorMap({
 
   const cuisines = layout.cuisines.map((c) => c.name);
 
+  const hoverDish = hoverId ? layout.dishes.find((d) => d.recipe.id === hoverId) : undefined;
+  const hovering = Boolean(hoverDish ?? hoverCuisine);
+  /** Is this connector on the hovered dish's path, or in the hovered cuisine's branch? */
+  const hoverRoute = (from: string, to: string): boolean => {
+    if (hoverDish) {
+      const c = `cuisine:${hoverDish.recipe.cuisine}`;
+      return (from === "hub" && to === c) || (from === c && to === `dish:${hoverDish.recipe.id}`);
+    }
+    if (hoverCuisine) {
+      const c = `cuisine:${hoverCuisine}`;
+      return to === c || from === c;
+    }
+    return false;
+  };
+  // The preview card sits beside the dish, in screen space (it doesn't scale with zoom),
+  // flipping to the left near the right edge.
+  const preview = (() => {
+    if (!hoverDish || mode !== "map") return null;
+    const width = mapWidth;
+    const x = view.x + hoverDish.point.x * view.z;
+    const y = view.y + (hoverDish.point.y - 31) * view.z;
+    const right = x + 40 * view.z + 8;
+    const left = right + 176 > width ? x - 40 * view.z - 8 - 176 : right;
+    // Keep the card inside the map: it is at most about 90 px tall.
+    const top = Math.min(Math.max(4, y), Math.max(4, mapHeight - 96));
+    return { recipe: hoverDish.recipe, left: Math.max(4, left), top };
+  })();
+
   return (
     <div className="space-y-3">
       <form
@@ -321,7 +382,8 @@ export function FlavorMap({
               el.scrollTop = 0;
               setView((v) => ({ ...v, x: v.x - dx, y: v.y - dy }));
             }}
-            className="fm-map relative h-[clamp(340px,52dvh,640px)] cursor-grab touch-none overflow-hidden active:cursor-grabbing"
+            style={{ height: mapHeight }}
+            className="fm-map relative cursor-grab touch-none select-none overflow-hidden active:cursor-grabbing"
           >
             <div
               data-testid="flavor-scene"
@@ -351,7 +413,14 @@ export function FlavorMap({
                       className="fm-line"
                       data-active={cuisineName === cuisine}
                       data-selected={dishId !== null && dishId === selectedId}
-                      opacity={dish && !lit(dish) ? 0.35 : 1}
+                      data-hover={hoverRoute(route.from, route.to)}
+                      opacity={
+                        dish && !lit(dish)
+                          ? 0.35
+                          : hovering && !hoverRoute(route.from, route.to)
+                            ? 0.55
+                            : 1
+                      }
                     />
                   );
                 })}
@@ -374,6 +443,19 @@ export function FlavorMap({
                     pickCuisine(c.name);
                     setSelectedId(null);
                   }}
+                  onPointerEnter={() => {
+                    if (!drag.current?.moved) setHoverCuisine(c.name);
+                  }}
+                  onPointerLeave={() => {
+                    setHoverCuisine(null);
+                  }}
+                  onFocus={() => {
+                    setHoverCuisine(c.name);
+                  }}
+                  onBlur={() => {
+                    setHoverCuisine(null);
+                  }}
+                  data-hover={hoverCuisine === c.name}
                   className="fm-tile -translate-x-1/2 -translate-y-1/2 px-3 py-2"
                   style={{ left: c.point.x, top: c.point.y }}
                 >
@@ -396,6 +478,22 @@ export function FlavorMap({
                       onClick={() => {
                         select(r);
                       }}
+                      onDoubleClick={() => {
+                        onOpenRecipe?.(r.id);
+                      }}
+                      onPointerEnter={() => {
+                        if (!drag.current?.moved) setHoverId(r.id);
+                      }}
+                      onPointerLeave={() => {
+                        setHoverId(null);
+                      }}
+                      onFocus={() => {
+                        setHoverId(r.id);
+                      }}
+                      onBlur={() => {
+                        setHoverId(null);
+                      }}
+                      data-hover={r.id === hoverId || r.cuisine === hoverCuisine}
                       data-status={r.status}
                       className="fm-tile fm-dish mx-auto grid size-[62px] place-items-center text-3xl"
                     >
@@ -416,6 +514,19 @@ export function FlavorMap({
                 );
               })}
             </div>
+            {preview ? (
+              <div
+                role="tooltip"
+                className="fm-preview pointer-events-none absolute z-10 w-44 rounded-md px-2 py-1.5 text-xs leading-snug"
+                style={{ left: preview.left, top: preview.top }}
+              >
+                <p className="line-clamp-2 text-sm font-bold">{preview.recipe.title}</p>
+                <p className="fm-preview-muted">{statusText(preview.recipe)}</p>
+                {preview.recipe.flavors.length ? (
+                  <p className="fm-preview-muted truncate">{preview.recipe.flavors.join(" · ")}</p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-2">
             <p aria-label="Map key" className="flex flex-wrap gap-2 text-sm">
