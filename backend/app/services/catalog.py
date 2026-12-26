@@ -27,6 +27,8 @@ from app.schemas.catalog import (
     ProductCreate,
     ProductUpdate,
 )
+from app.services import inventory
+from app.services.units import UnitError, parse_quantity, to_base
 
 _UNIQUE_MESSAGES: dict[str, tuple[str, str]] = {
     "uq_locations_household_name": ("name", "A location with this name already exists."),
@@ -144,10 +146,24 @@ def update_category(
 
 
 def archive(entity: Location | Category, now: datetime) -> None:
-    """Soft-archive; idempotent. References from products are preserved.
-    Checkpoint 2 adds the 'reject while active batches exist' rule for locations."""
+    """Soft-archive; idempotent. References from products are preserved."""
     if entity.archived_at is None:
         entity.archived_at = now
+
+
+def archive_location(
+    db: Session, household_id: uuid.UUID, location_id: uuid.UUID, now: datetime
+) -> None:
+    location = get_location(db, household_id, location_id)
+    if location.archived_at is None and inventory.has_active_stock(
+        db, household_id, location_id=location_id
+    ):
+        raise ApiError(
+            409,
+            ErrorCode.HAS_INVENTORY,
+            "Move or use up the food stored here before archiving this location.",
+        )
+    archive(location, now)
 
 
 # ---- products ---------------------------------------------------------------------
@@ -176,7 +192,7 @@ def _check_references(db: Session, household_id: uuid.UUID, changes: dict[str, A
         )
 
 
-def _escape_like(term: str) -> str:
+def escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
@@ -199,7 +215,7 @@ def list_products(
     if category_id is not None:
         stmt = stmt.where(Product.category_id == category_id)
     if search:
-        pattern = f"%{_escape_like(search.strip())}%"
+        pattern = f"%{escape_like(search.strip())}%"
         stmt = stmt.where(
             or_(Product.name.ilike(pattern, escape="\\"), Product.brand.ilike(pattern, escape="\\"))
         )
@@ -210,9 +226,24 @@ def get_product(db: Session, household_id: uuid.UUID, product_id: uuid.UUID) -> 
     return _get(db, Product, household_id, product_id, "Product")
 
 
+def _package_quantity(changes: dict[str, Any], base_unit: str) -> None:
+    """Convert package_quantity (+ optional package_unit) to the base unit in place."""
+    unit = changes.pop("package_unit", None)
+    raw = changes.get("package_quantity")
+    if raw is None:
+        return
+    try:
+        changes["package_quantity"] = to_base(parse_quantity(raw), unit or base_unit, base_unit)  # type: ignore[arg-type]
+    except UnitError as exc:
+        raise ApiError(
+            422, ErrorCode.VALIDATION_ERROR, str(exc), {"field": "package_quantity"}
+        ) from exc
+
+
 def create_product(db: Session, household_id: uuid.UUID, data: ProductCreate) -> Product:
     values = data.model_dump()
     _check_references(db, household_id, values)
+    _package_quantity(values, data.base_unit)
     product = Product(household_id=household_id, source="manual", **values)
     db.add(product)
     flush_or_conflict(db)
@@ -222,8 +253,8 @@ def create_product(db: Session, household_id: uuid.UUID, data: ProductCreate) ->
 def update_product(
     db: Session, household_id: uuid.UUID, product_id: uuid.UUID, data: ProductUpdate
 ) -> Product:
-    product = get_product(db, household_id, product_id)
     changes = data.model_dump(exclude_unset=True)
+    product = get_product(db, household_id, product_id)
     if "name" in changes and changes["name"] is None:
         raise ApiError(
             422, ErrorCode.VALIDATION_ERROR, "Product name cannot be empty.", {"field": "name"}
@@ -232,8 +263,20 @@ def update_product(
         raise ApiError(
             422, ErrorCode.VALIDATION_ERROR, "Base unit is required.", {"field": "base_unit"}
         )
-    # Checkpoint 2: reject base_unit changes once the product has inventory history.
+    if "base_unit" in changes and changes["base_unit"] != product.base_unit:
+        # Lock first so a concurrent stock-in (which holds FOR SHARE) can't slip in.
+        db.execute(select(Product.id).where(Product.id == product.id).with_for_update())
+        if inventory.product_has_history(db, household_id, product.id):
+            raise ApiError(
+                409,
+                ErrorCode.HAS_INVENTORY,
+                "This product already has inventory history, so its unit can't change.",
+                {"field": "base_unit"},
+            )
+        if "package_quantity" not in changes:
+            changes["package_quantity"] = None  # old size was in the old unit
     _check_references(db, household_id, changes)
+    _package_quantity(changes, changes.get("base_unit") or product.base_unit)
     _apply(product, changes)
     flush_or_conflict(db)
     return product
@@ -243,7 +286,14 @@ def archive_product(
     db: Session, household_id: uuid.UUID, product_id: uuid.UUID, now: datetime
 ) -> None:
     product = get_product(db, household_id, product_id)
-    # Checkpoint 2: reject while the product has active stock.
+    if product.archived_at is None and inventory.has_active_stock(
+        db, household_id, product_id=product_id
+    ):
+        raise ApiError(
+            409,
+            ErrorCode.HAS_INVENTORY,
+            "Use up or discard this product's packages before archiving it.",
+        )
     if product.archived_at is None:
         product.archived_at = now
 

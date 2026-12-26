@@ -58,6 +58,8 @@ Use the implementation spec and `AGENTS.md` for current checkpoint scope.
 
 ## Flavor-first recipe map
 
+See the [mobile Flavor map mockup](mockups/flavor-map.png) for the trail layout.
+
 - I usually start with a flavor I'm craving. Let me enter the recipe map that
   way, then explore dishes with related flavors across cuisines. Include dishes
   outside my usual rotation so I can discover more than the same few meals.
@@ -89,3 +91,134 @@ Use the implementation spec and `AGENTS.md` for current checkpoint scope.
   alongside the relevant recipe.
 - When I open Kitchen hungry, surface a campus food opportunity happening soon
   alongside the two hungry menus.
+
+### Markdown agent for the inbox
+
+- Define a Kitchen inbox agent in Markdown that I can invoke with a raw dump.
+  Put its instructions, example inputs, and draft formats in the repository so
+  they are easy to read and revise. Start with this agent workflow before
+  considering an AI feature inside the app.
+- A single dump can produce several drafts. In addition to campus food tips and
+  experiment notes, try grocery receipts, takeout or fridge photos, recipe
+  links, dishes I want to recreate, dinner-party constraints, and rough notes
+  about what I used up or have left.
+- The agent should link to the original input, flag uncertain details, and
+  provide drafts for review before any inventory updates, reminders, or other
+  changes are applied.
+
+### Starter recipe preferences
+
+- I generally prefer cooked vegetables, especially over raw tomatoes. Favor
+  cooked vegetables in the starter collection and in default recommendations.
+  My preference on cooked tomatoes is still open.
+- Explore bright and crunchy flavors through options like crisp tofu with
+  blistered broccoli, lemon rice with toasted peanuts, and roasted chickpeas
+  with lemon tahini. Other starter candidates include ginger-scallion egg fried rice,
+  quesadillas with cooked vegetables, and white bean and garlic toast. I also
+  dislike kimchi, so leave it out of the starter collection and defaults.
+
+### More ways to explore the map
+
+- Accept a craving in plain language and propose editable flavor, texture, and
+  temperature tags. Let me skip tags or combine several.
+- From a dish, let me keep a quality such as crunch or heat while changing the
+  technique or cuisine. Explain the connection through specific dishes, and
+  label loose adaptations as such.
+- Show a dish I can probably make now, one that needs an extra ingredient, and
+  one farther afield worth saving. Show what puts each dish in its group.
+- Save exploration trails, such as a week of trying tamarind. Resume with
+  something I haven't tried. Let quick feedback such as “more like this” or
+  “less sweet” guide the next suggestions.
+
+### More starter candidates
+
+- Peanut butter, banana, and cinnamon toast for a quick sweet snack.
+- Peanut-lime noodles with sautéed cabbage.
+- Sheet-pan chickpeas and vegetables with lemon tahini for meal prep and wraps.
+- Lentil stew as a make-ahead dinner party option. A cooked tomato version is
+  an open option depending on my preference.
+- Soy-ginger tofu with broccoli, with a choice between using cornstarch for a
+  crisp coating or to thicken the sauce.
+
+### Cuisine preferences and meat dishes
+
+- I especially like Mexican, Chinese, Japanese, Korean barbecue-style, and
+  Indian food. I like meat. Include it throughout the starter collection,
+  including quick meals, meal prep, and dinner-party options.
+- Use these cuisines as starting points in the flavor map. A craving for
+  charred, savory meat might lead to carne asada, bulgogi, or chicken tikka.
+  Explain what connects the dishes and what makes each one distinct.
+- Mexican starter ideas include carne asada tacos with roasted salsa and
+  shredded chicken tinga quesadillas.
+- Chinese starter ideas include cumin beef with cooked onions and ginger-scallion
+  chicken with rice.
+- Japanese starter ideas include oyakodon and chicken teriyaki bowls with
+  blistered broccoli.
+- Korean barbecue-style starter ideas include bulgogi rice bowls with sautéed
+  onions and mushrooms, and grilled pork belly with grilled scallions.
+- Indian starter ideas include chicken tikka, keema matar, and tandoori-style
+  chicken thighs. Include approachable versions for weeknights and options
+  that scale for friends.
+- Build shopping-list links around ingredients that open several paths. For
+  example, chicken thighs can lead to tinga, teriyaki, or tandoori-style
+  chicken depending on the flavor I want.
+
+## Ingredient inventory preview
+
+- Hovering over an ingredient in a recipe opens a compact preview. Keyboard
+  focus and a tap should open it too. Show the rough amount on hand across
+  packages alongside the amount the recipe needs. Keep unknown amounts and
+  incompatible units visible so I can check them.
+- Show the earliest known expiry among packages that still have some left.
+  Color the expiry by urgency and include a text label so the meaning is
+  available without color. Flag any packages with unknown dates separately.
+- Include a link to the ingredient's inventory detail or to its highlighted row
+  in the inventory table. I should be able to follow that link from the preview.
+
+## Buy or make missing ingredients
+
+- If a recipe calls for an ingredient that I can buy or make from another
+  saved recipe, consider both options when checking what I can cook. Treat any
+  usable amount I already have as part of the total and work out the shortfall.
+- For example, if the tacos need 4 tablespoons of habanero sauce and I have 1,
+  show the 3-tablespoon gap. Offer to add the sauce to my shopping list or open
+  a linked sauce recipe. Show whether I have the ingredients to make it, what
+  else I'd need, and the batch yield so I can judge whether it's worth making.
+- Use the selected path in the shopping list and cooking plan. For the make
+  path, include only missing components on the shopping list and schedule the
+  sauce before the tacos. Count shared stock once across recipes and stop
+  following recipe links if a dependency loops back on itself.
+
+## Interface ideas
+
+- **Resume where I left off.** Remember the last useful screen on this device,
+  such as the flavor trail, a recipe, or the dinner-party menu. Preserve
+  relevant filters and the selected tab. When I follow a direct link, open
+  that destination. If the previous item is gone or unavailable, open the
+  hungry view. Keep **Scan** and **Inbox** one tap away.
+- **Hungry view.** Show a couple of options from both **Make something now**
+  and **Use something up** up front. Put a campus food opportunity happening
+  soon in a compact row above them.
+  See the [mobile Hungry view mockup](mockups/hungry-view.png) for layout.
+  Effort filters support multiple selections or none. When **No cooking**
+  is the only selection, show ready-to-eat options.
+- **Flavor trails.** Start with a swipeable strip of related dishes. Show
+  what links them and what I'd need to make each one. Offer a wider map for
+  longer exploration.
+- **Batch scanner.** Keep the camera open, acknowledge each scan, and collect
+  the batch in a drawer. Combine repeated scans in one row with a package
+  count. At review, expand for separate expiry dates and put unrecognized
+  items at the top.
+- **Ingredient decisions.** Show amounts on the recipe line, such as
+  **Habanero sauce · 1 of 4 tbsp**. Open the inventory preview and buy-or-make
+  choices from that line. Show linked homemade options in place with their
+  batch yields and ingredient checks.
+- **After cooking.** Offer quick **Used up**, **Some left**, and **Save
+  leftovers** actions. Show ingredients from the dish and let me record a
+  rough remaining amount or enter a specific one.
+- **Inbox.** Use one composer for capture and a stack for reviewing drafts
+  later. Keep the original one tap away. Let me accept individual drafts and
+  leave uncertain ones for later.
+- **Dinner parties.** Pin dishes to a board with **Menu**, **Shop**, and
+  **Prep** views. Set the guest count once, combine shared ingredients in the
+  shopping list, and order make-ahead dishes and sauces in the prep view.

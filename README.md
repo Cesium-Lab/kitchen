@@ -3,9 +3,10 @@
 Mobile-first kitchen inventory and planning PWA: what food you have and where, what to
 use first, what to buy, what you can cook, and how much is wasted or spent.
 
-**Status:** Kitchen v2 rewrite, **Checkpoint 1 (identity & schema)**. You can sign in and
-manage the household, storage locations and categories (and products via the API).
-Inventory tracking arrives in Checkpoint 2. Progress checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md); details in
+**Status:** Kitchen v2 rewrite, **Checkpoint 2 (inventory)**. You can sign in, add
+groceries as packages (measured, rough estimates, or "no idea how much"), and use, update,
+move, discard and correct them with full history. Scanning and the home screen come in
+Checkpoint 3. Progress checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md); details in
 [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 The full specification is `Cesium-Kitchen-Implementation-Spec.md`.
 
@@ -92,7 +93,13 @@ make test-backend      # pytest + coverage (needs TEST_DATABASE_URL)
 make lint-frontend     # eslint, tsc --noEmit, prettier --check
 make test-frontend     # vitest + production build
 make check-api-drift   # openapi.json and generated TS client match the code
+make test-e2e          # Playwright: Chromium desktop + WebKit mobile (not part of verify)
 ```
+
+E2E needs the local PostgreSQL (`make db-start`) and the browser engines, installed
+once with `cd frontend && npx playwright install chromium webkit` (about 900 MB in
+`~/Library/Caches/ms-playwright`). `scripts/e2e-api.sh` recreates a throwaway
+`kitchen_e2e` database with a synthetic owner each run.
 
 Backend integration tests run against real PostgreSQL. `TEST_DATABASE_URL` must point at
 a server where the role may `CREATE DATABASE`. The Makefile defaults to the local

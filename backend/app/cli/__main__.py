@@ -6,6 +6,7 @@ Commands:
   bootstrap-owner  create the first local owner account and their household
   add-member       add a local account to an existing household
   seed-demo        add synthetic locations/categories/products (development/test only)
+  purge-idempotency  delete idempotency records older than N days (min and default 30)
 
 Passwords are never accepted as arguments: they are read interactively, from
 --password-file, or from one line of stdin with --password-stdin.
@@ -26,6 +27,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.auth.passwords import PasswordPolicyError, check_password_policy
+from app.clock import utc_now
 from app.config import ConfigError, Settings, read_secret_file
 from app.db import build_engine
 from app.models import Household
@@ -35,6 +37,7 @@ from app.services.households import (
     bootstrap_owner,
     create_local_user,
 )
+from app.services.idempotency import RETENTION_DAYS, purge
 from app.services.seed import seed_demo
 
 DEFAULT_OPENAPI_PATH = Path(__file__).resolve().parents[2] / "openapi.json"
@@ -173,13 +176,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     seed = sub.add_parser("seed-demo", help="synthetic demo catalog (development/test only)")
     seed.add_argument("--household-id", type=uuid.UUID)
+
+    purge_cmd = sub.add_parser("purge-idempotency", help="delete old idempotency records")
+    purge_cmd.add_argument("--older-than-days", type=int, default=RETENTION_DAYS)
     return parser
+
+
+def cmd_purge_idempotency(args: argparse.Namespace, settings: Settings) -> int:
+    try:
+        with _db(settings) as db:
+            removed = purge(db, utc_now(), args.older_than_days)
+            db.commit()
+    except ValueError as exc:
+        raise CliError(str(exc)) from exc
+    print(f"removed {removed} idempotency records older than {args.older_than_days} days")
+    return 0
 
 
 DB_COMMANDS: dict[str, Callable[[argparse.Namespace, Settings], int]] = {
     "bootstrap-owner": cmd_bootstrap_owner,
     "add-member": cmd_add_member,
     "seed-demo": cmd_seed_demo,
+    "purge-idempotency": cmd_purge_idempotency,
 }
 
 

@@ -41,7 +41,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "ANN401"]
-"migrations/**" = ["ANN"]
+"migrations/**" = ["ANN", "E501"]  # generated DDL strings
 
 [tool.mypy]
 python_version = "3.12"

@@ -27,6 +27,8 @@ def build_engine(settings: Settings, database_url: str | None = None) -> Engine:
         connect_args={
             "connect_timeout": settings.db_connect_timeout_seconds,
             "application_name": "kitchen-api",
+            # Timestamps leave the database in UTC regardless of server configuration.
+            "options": "-c timezone=UTC",
         },
     )
 

@@ -1,6 +1,296 @@
 {
   "components": {
     "schemas": {
+      "BatchActionResponse": {
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/BatchOut"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch",
+          "event_id"
+        ],
+        "title": "BatchActionResponse",
+        "type": "object"
+      },
+      "BatchOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "days_until_expiry": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Until Expiry"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "expiry_bucket": {
+            "enum": [
+              "past",
+              "today",
+              "within_3_days",
+              "within_warning",
+              "later",
+              "unknown"
+            ],
+            "title": "Expiry Bucket",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_id": {
+            "format": "uuid",
+            "title": "Location Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "origin_batch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Batch Id"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "quantity_estimated": {
+            "title": "Quantity Estimated",
+            "type": "boolean"
+          },
+          "quantity_mode": {
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "quantity_remaining": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In the product's base unit.",
+            "title": "Quantity Remaining"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "depleted",
+              "discarded",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "product_id",
+          "location_id",
+          "quantity_mode",
+          "quantity_remaining",
+          "unit",
+          "quantity_estimated",
+          "status",
+          "purchased_at",
+          "expires_on",
+          "opened_at",
+          "origin_batch_id",
+          "version",
+          "notes",
+          "expiry_bucket",
+          "days_until_expiry",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BatchOut",
+        "type": "object"
+      },
+      "BatchPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "BatchPage",
+        "type": "object"
+      },
+      "BatchUpdate": {
+        "additionalProperties": false,
+        "description": "Metadata only. Quantities change through consume/discard/move/correct.",
+        "properties": {
+          "expected_version": {
+            "description": "Batch version the client last saw.",
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "quantity_estimated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Estimated"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "BatchUpdate",
+        "type": "object"
+      },
       "CategoryCreate": {
         "additionalProperties": false,
         "properties": {
@@ -97,6 +387,90 @@
         "title": "CategoryUpdate",
         "type": "object"
       },
+      "CorrectRequest": {
+        "additionalProperties": false,
+        "description": "Set the remaining amount. Give target_quantity + unit, or remaining_fraction\n(e.g. 0.5 for \"about half left\", applied to the current amount under lock).",
+        "properties": {
+          "expected_version": {
+            "description": "Batch version the client last saw.",
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "quantity_estimated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Estimated"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "remaining_fraction": {
+            "anyOf": [
+              {
+                "pattern": "^0?\\.\\d{1,6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Fraction"
+          },
+          "target_quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason"
+        ],
+        "title": "CorrectRequest",
+        "type": "object"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -144,6 +518,164 @@
           "error"
         ],
         "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "EventOut": {
+        "properties": {
+          "actor_display_name": {
+            "title": "Actor Display Name",
+            "type": "string"
+          },
+          "actor_user_id": {
+            "format": "uuid",
+            "title": "Actor User Id",
+            "type": "string"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "event_type": {
+            "enum": [
+              "stock_in",
+              "consume",
+              "waste",
+              "correct",
+              "move_in",
+              "move_out",
+              "unknown_close"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "previous_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Quantity"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "related_event_group": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Event Group"
+          },
+          "resulting_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resulting Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "product_id",
+          "event_type",
+          "delta",
+          "unit",
+          "previous_quantity",
+          "resulting_quantity",
+          "reason",
+          "related_event_group",
+          "actor_user_id",
+          "actor_display_name",
+          "occurred_at"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "EventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "EventPage",
         "type": "object"
       },
       "HouseholdList": {
@@ -299,6 +831,140 @@
           }
         },
         "title": "HouseholdUpdate",
+        "type": "object"
+      },
+      "InventoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "today": {
+            "description": "Household-local date used for expiry buckets.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "today"
+        ],
+        "title": "InventoryPage",
+        "type": "object"
+      },
+      "InventoryRow": {
+        "description": "One product with its active packages combined (spec \u00a73.3).",
+        "properties": {
+          "any_estimated": {
+            "title": "Any Estimated",
+            "type": "boolean"
+          },
+          "approx_packages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "measured_total / package size rounded to 0.25, when a size is set.",
+            "title": "Approx Packages"
+          },
+          "earliest_expiry": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Expiry"
+          },
+          "expiry_bucket": {
+            "enum": [
+              "past",
+              "today",
+              "within_3_days",
+              "within_warning",
+              "later",
+              "unknown"
+            ],
+            "title": "Expiry Bucket",
+            "type": "string"
+          },
+          "measured_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sum of measured packages, base unit.",
+            "title": "Measured Total"
+          },
+          "package_count": {
+            "title": "Package Count",
+            "type": "integer"
+          },
+          "packages": {
+            "description": "Active packages, earliest expiry first.",
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Packages",
+            "type": "array"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductOut"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unknown_package_count": {
+            "title": "Unknown Package Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product",
+          "measured_total",
+          "unit",
+          "any_estimated",
+          "package_count",
+          "unknown_package_count",
+          "approx_packages",
+          "earliest_expiry",
+          "expiry_bucket",
+          "packages"
+        ],
+        "title": "InventoryRow",
         "type": "object"
       },
       "LiveStatus": {
@@ -530,6 +1196,95 @@
         "title": "Membership",
         "type": "object"
       },
+      "MoveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "all_remaining": {
+            "default": false,
+            "title": "All Remaining",
+            "type": "boolean"
+          },
+          "destination_location_id": {
+            "format": "uuid",
+            "title": "Destination Location Id",
+            "type": "string"
+          },
+          "expected_version": {
+            "description": "Batch version the client last saw.",
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "expected_version",
+          "destination_location_id"
+        ],
+        "title": "MoveRequest",
+        "type": "object"
+      },
+      "MoveResponse": {
+        "properties": {
+          "destination": {
+            "$ref": "#/components/schemas/BatchOut"
+          },
+          "event_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/BatchOut"
+          }
+        },
+        "required": [
+          "source",
+          "destination",
+          "event_ids"
+        ],
+        "title": "MoveResponse",
+        "type": "object"
+      },
       "ProductCreate": {
         "additionalProperties": false,
         "properties": {
@@ -606,6 +1361,57 @@
               }
             ],
             "title": "Notes"
+          },
+          "package_label": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Label"
+          },
+          "package_quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Package size, e.g. 500 for a 500 g box (user-entered).",
+            "title": "Package Quantity"
+          },
+          "package_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit of package_quantity; defaults to the base unit.",
+            "title": "Package Unit"
           }
         },
         "required": [
@@ -709,6 +1515,28 @@
             ],
             "title": "Notes"
           },
+          "package_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Label"
+          },
+          "package_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Quantity"
+          },
           "source": {
             "enum": [
               "manual",
@@ -732,6 +1560,8 @@
           "base_unit",
           "default_location_id",
           "notes",
+          "package_quantity",
+          "package_label",
           "source",
           "archived_at",
           "created_at",
@@ -859,6 +1689,57 @@
               }
             ],
             "title": "Notes"
+          },
+          "package_label": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Label"
+          },
+          "package_quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Package size, e.g. 500 for a 500 g box (user-entered).",
+            "title": "Package Quantity"
+          },
+          "package_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit of package_quantity; defaults to the base unit.",
+            "title": "Package Unit"
           }
         },
         "title": "ProductUpdate",
@@ -893,6 +1774,273 @@
           "schema_current"
         ],
         "title": "ReadyStatus",
+        "type": "object"
+      },
+      "RemoveRequest": {
+        "additionalProperties": false,
+        "description": "Consume (use) or discard (waste). Exactly one of quantity, all_remaining or\nclose_unknown (for unknown-quantity packages).",
+        "properties": {
+          "all_remaining": {
+            "default": false,
+            "title": "All Remaining",
+            "type": "boolean"
+          },
+          "close_unknown": {
+            "default": false,
+            "title": "Close Unknown",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "description": "Batch version the client last saw.",
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "RemoveRequest",
+        "type": "object"
+      },
+      "StockInRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "kind": {
+            "default": "purchase",
+            "enum": [
+              "purchase",
+              "initial_stock",
+              "adjustment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location_id": {
+            "format": "uuid",
+            "title": "Location Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "package_count": {
+            "default": 1,
+            "description": "Packages to add; each becomes its own batch.",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Package Count",
+            "type": "integer"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "purchase_currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Currency"
+          },
+          "purchase_total": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total paid for all packages in this request.",
+            "title": "Purchase Total"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount per package (measured mode).",
+            "title": "Quantity"
+          },
+          "quantity_estimated": {
+            "default": true,
+            "description": "Rough estimate (default) vs weighed/counted exactly.",
+            "title": "Quantity Estimated",
+            "type": "boolean"
+          },
+          "quantity_mode": {
+            "default": "measured",
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "product_id",
+          "location_id"
+        ],
+        "title": "StockInRequest",
+        "type": "object"
+      },
+      "StockInResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "event_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batches",
+          "event_ids"
+        ],
+        "title": "StockInResponse",
         "type": "object"
       },
       "UserOut": {
@@ -1234,6 +2382,604 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/batches": {
+      "get": {
+        "description": "Packages in FEFO order (earliest known expiry first).",
+        "operationId": "list_batches_api_v1_households__household_id__batches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_closed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Closed",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Batches",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "post": {
+        "description": "Add one or more packages (each package becomes its own batch).",
+        "operationId": "stock_in_api_v1_households__household_id__batches_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockInResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Stock In",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/batches/{batch_id}": {
+      "get": {
+        "operationId": "get_batch_api_v1_households__household_id__batches__batch_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Batch",
+        "tags": [
+          "inventory"
+        ]
+      },
+      "patch": {
+        "description": "Edit expiry, opened date, notes or the estimate flag (requires expected_version).",
+        "operationId": "update_batch_api_v1_households__household_id__batches__batch_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Batch",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/batches/{batch_id}/consume": {
+      "post": {
+        "operationId": "consume_batch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Use some or all of a package",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/batches/{batch_id}/correct": {
+      "post": {
+        "description": "Set the remaining amount with a reason (also used for quick estimate updates).",
+        "operationId": "correct_batch_api_v1_households__household_id__batches__batch_id__correct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Correct Batch",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/batches/{batch_id}/discard": {
+      "post": {
+        "operationId": "discard_batch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchActionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Discard (waste) some or all of a package",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/batches/{batch_id}/move": {
+      "post": {
+        "description": "Move a whole package, or split part of it into a new package elsewhere.",
+        "operationId": "move_batch_api_v1_households__household_id__batches__batch_id__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Batch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Move Batch",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/categories": {
       "get": {
         "operationId": "list_categories_api_v1_households__household_id__categories_get",
@@ -1471,6 +3217,340 @@
         "summary": "Update Category",
         "tags": [
           "categories"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/events": {
+      "get": {
+        "description": "Stock history, newest first.",
+        "operationId": "get_events_api_v1_households__household_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "batch_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Batch Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "product_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "stock_in",
+                      "consume",
+                      "waste",
+                      "correct",
+                      "move_in",
+                      "move_out",
+                      "unknown_close"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "occurred_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Occurred From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "occurred_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Occurred To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Events",
+        "tags": [
+          "inventory"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/inventory": {
+      "get": {
+        "description": "One row per in-stock product with its packages (spec \u00a73.3). Offset-paged.",
+        "operationId": "get_inventory_api_v1_households__household_id__inventory_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expiry",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "past",
+                      "today",
+                      "within_3_days",
+                      "within_warning",
+                      "later",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expiry"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "expiry",
+              "enum": [
+                "expiry",
+                "name"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Inventory",
+        "tags": [
+          "inventory"
         ]
       }
     },

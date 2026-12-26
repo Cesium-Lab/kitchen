@@ -159,3 +159,85 @@ no credential; and at most 1024 characters, which stops oversized inputs from ma
 Argon2 hashing expensive. Throttling, Argon2id hashing and generic login failures are
 unchanged. Weak passwords are a real risk if Kitchen is ever reachable beyond a trusted
 private network, so revisit this before any public exposure.
+
+## D18. Units: metric, count and US customary (owner decision, Checkpoint 2)
+
+Input units are g, kg, mg, oz, lb (to grams); ml, L, cup, tbsp, tsp (to millilitres);
+and each. The US measures use their exact US customary definitions (1 cup =
+236.5882365 ml, 1 oz = 28.349523125 g, …). Results are rounded half-even to six
+decimals, so 1 cup is stored as 236.588236 ml. Volume never converts to weight or to a
+count: the API answers 422 with "convert explicitly".
+
+## D19. One batch per package (owner decision, Checkpoint 2)
+
+`package_count = N` on stock-in creates N batches, so each package keeps its own
+expiry and amount left (an opened bag and a sealed bag stay separate). A price for
+the whole purchase is split exactly across the N purchase lines: equal cents, with
+the remainder on the last line.
+
+## D20. Cost lives only on purchase lines (spec §4.2 choice)
+
+The spec offers two options: proportional cost allocation on batches, or showing
+original cost through purchase lineage. We use lineage. `inventory_batches` has
+**no** purchase_total/currency columns. Each originally purchased package has exactly
+one `purchase_lines` row, and moved or split packages point back with
+`origin_batch_id`. Moves and corrections can therefore never create or duplicate
+spending.
+
+## D21. Inventory read endpoint and offset paging
+
+`GET H/inventory` returns one row per in-stock product with its packages, which is
+what the list screen needs. Household inventories are small, so rows are assembled
+in memory and paged with an opaque offset cursor (spec §5 allows a documented
+offset). `GET H/batches` pages the same way, in FEFO order.
+
+## D22. Quick updates use `correct` with `remaining_fraction`
+
+"About half left" is `POST …/correct {remaining_fraction: "0.5", reason:
+"estimate_update"}`. The fraction is applied to the amount read **under the row
+lock**, so a stale client can't overwrite a newer balance with an old one. "Used up"
+is a `consume` of all remaining. Neither ever records waste.
+
+## D23. Idempotency: claim with INSERT … ON CONFLICT DO NOTHING
+
+The claim, the work and the stored response share one transaction. A concurrent
+duplicate blocks on the unique key until the first commits, then replays its
+response, marked with an `Idempotent-Replayed: true` header. If the first rolls back,
+the duplicate does the work. Keys are scoped per household, user and operation, and
+kept 30 days; `python -m app.cli purge-idempotency` removes older ones and refuses
+anything under 30 days. The web client keeps a key in memory for one user action and
+reuses it only when retrying after a network error with identical inputs.
+
+## D24. Append-only events enforced by a trigger
+
+A `BEFORE UPDATE OR DELETE` trigger rejects changes to `stock_events` for every role,
+including the owner. Revoking privileges from a separate runtime role is still planned
+for Checkpoint 7. TRUNCATE is unaffected; it's used only by tests and recovery.
+
+## D25. Database sessions pinned to UTC
+
+`build_engine` sets `timezone=UTC` on every connection, so timestamps leave PostgreSQL
+in UTC whatever the server is configured to. Found when the local cluster returned
+`+01:00`.
+
+## D26. Generated client: `--default-non-nullable false`
+
+openapi-typescript 7 marks every field that has a default as required, so optional
+request flags like `all_remaining` looked mandatory. Generation, and the drift check,
+pass `--default-non-nullable false`.
+
+## D27. E2E harness
+
+Playwright 1.66 runs Chromium (desktop) and WebKit (iPhone 13 profile at 375×812)
+against `scripts/e2e-api.sh`. That script drops and recreates a `kitchen_e2e` database
+on the local cluster, migrates it, bootstraps a synthetic owner, seeds the demo
+catalog, and runs uvicorn on 127.0.0.1:8001 behind the Vite proxy on :5174. Tests run
+serially on that shared database with unique product names. The keyboard test presses
+Option+Tab on WebKit, because Safari skips links on plain Tab by default.
+
+## D28. Leftover reminder badge (owner decision, 2026-12-26)
+
+Due leftover reminders also show as a count badge on the Home navigation item, in both
+the bottom nav and the sidebar. The count is part of the accessible name ("Home, 2
+reminders due") and the badge is hidden at zero. Still in-app only; push stays later
+work.

@@ -3,7 +3,9 @@ import type { RouteObject } from "react-router";
 import { InsightsPage } from "../features/analytics/InsightsPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { AddStockPage } from "../features/inventory/AddStockPage";
 import { InventoryPage } from "../features/inventory/InventoryPage";
+import { ProductPage } from "../features/inventory/ProductPage";
 import { RecipesPage } from "../features/recipes/RecipesPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { ShoppingPage } from "../features/shopping/ShoppingPage";
@@ -19,6 +21,8 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "inventory", element: <InventoryPage /> },
+      { path: "inventory/new", element: <AddStockPage /> },
+      { path: "inventory/products/:productId", element: <ProductPage /> },
       { path: "shopping", element: <ShoppingPage /> },
       { path: "recipes", element: <RecipesPage /> },
       { path: "insights", element: <InsightsPage /> },

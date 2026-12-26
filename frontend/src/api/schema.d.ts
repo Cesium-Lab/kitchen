@@ -128,6 +128,125 @@ export interface paths {
     patch: operations["update_household_api_v1_households__household_id__patch"];
     trace?: never;
   };
+  "/api/v1/households/{household_id}/batches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Batches
+     * @description Packages in FEFO order (earliest known expiry first).
+     */
+    get: operations["list_batches_api_v1_households__household_id__batches_get"];
+    put?: never;
+    /**
+     * Stock In
+     * @description Add one or more packages (each package becomes its own batch).
+     */
+    post: operations["stock_in_api_v1_households__household_id__batches_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/batches/{batch_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Batch */
+    get: operations["get_batch_api_v1_households__household_id__batches__batch_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Batch
+     * @description Edit expiry, opened date, notes or the estimate flag (requires expected_version).
+     */
+    patch: operations["update_batch_api_v1_households__household_id__batches__batch_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/batches/{batch_id}/consume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Use some or all of a package */
+    post: operations["consume_batch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/batches/{batch_id}/correct": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Correct Batch
+     * @description Set the remaining amount with a reason (also used for quick estimate updates).
+     */
+    post: operations["correct_batch_api_v1_households__household_id__batches__batch_id__correct_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/batches/{batch_id}/discard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Discard (waste) some or all of a package */
+    post: operations["discard_batch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/batches/{batch_id}/move": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move Batch
+     * @description Move a whole package, or split part of it into a new package elsewhere.
+     */
+    post: operations["move_batch_api_v1_households__household_id__batches__batch_id__move_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/categories": {
     parameters: {
       query?: never;
@@ -162,6 +281,46 @@ export interface paths {
     head?: never;
     /** Update Category */
     patch: operations["update_category_api_v1_households__household_id__categories__category_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Events
+     * @description Stock history, newest first.
+     */
+    get: operations["get_events_api_v1_households__household_id__events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/inventory": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Inventory
+     * @description One row per in-stock product with its packages (spec §3.3). Offset-paged.
+     */
+    get: operations["get_inventory_api_v1_households__household_id__inventory_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/households/{household_id}/locations": {
@@ -258,6 +417,110 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** BatchActionResponse */
+    BatchActionResponse: {
+      batch: components["schemas"]["BatchOut"];
+      /**
+       * Event Id
+       * Format: uuid
+       */
+      event_id: string;
+    };
+    /** BatchOut */
+    BatchOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Days Until Expiry */
+      days_until_expiry: number | null;
+      /** Expires On */
+      expires_on: string | null;
+      /**
+       * Expiry Bucket
+       * @enum {string}
+       */
+      expiry_bucket: "past" | "today" | "within_3_days" | "within_warning" | "later" | "unknown";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /** Notes */
+      notes: string | null;
+      /** Opened At */
+      opened_at: string | null;
+      /** Origin Batch Id */
+      origin_batch_id: string | null;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Purchased At */
+      purchased_at: string | null;
+      /** Quantity Estimated */
+      quantity_estimated: boolean;
+      /**
+       * Quantity Mode
+       * @enum {string}
+       */
+      quantity_mode: "measured" | "unknown";
+      /**
+       * Quantity Remaining
+       * @description In the product's base unit.
+       */
+      quantity_remaining: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "depleted" | "discarded" | "closed";
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
+    /** BatchPage */
+    BatchPage: {
+      /** Items */
+      items: components["schemas"]["BatchOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /**
+     * BatchUpdate
+     * @description Metadata only. Quantities change through consume/discard/move/correct.
+     */
+    BatchUpdate: {
+      /**
+       * Expected Version
+       * @description Batch version the client last saw.
+       */
+      expected_version: number;
+      /** Expires On */
+      expires_on?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Opened At */
+      opened_at?: string | null;
+      /** Quantity Estimated */
+      quantity_estimated?: boolean | null;
+    };
     /** CategoryCreate */
     CategoryCreate: {
       /** Name */
@@ -287,6 +550,29 @@ export interface components {
       /** Name */
       name?: string | null;
     };
+    /**
+     * CorrectRequest
+     * @description Set the remaining amount. Give target_quantity + unit, or remaining_fraction
+     *     (e.g. 0.5 for "about half left", applied to the current amount under lock).
+     */
+    CorrectRequest: {
+      /**
+       * Expected Version
+       * @description Batch version the client last saw.
+       */
+      expected_version: number;
+      /** Quantity Estimated */
+      quantity_estimated?: boolean | null;
+      /** Reason */
+      reason: string;
+      /** Remaining Fraction */
+      remaining_fraction?: string | null;
+      /** Target Quantity */
+      target_quantity?: string | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
     /** ErrorDetail */
     ErrorDetail: {
       /** Code */
@@ -306,6 +592,61 @@ export interface components {
      */
     ErrorEnvelope: {
       error: components["schemas"]["ErrorDetail"];
+    };
+    /** EventOut */
+    EventOut: {
+      /** Actor Display Name */
+      actor_display_name: string;
+      /**
+       * Actor User Id
+       * Format: uuid
+       */
+      actor_user_id: string;
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Delta */
+      delta: string | null;
+      /**
+       * Event Type
+       * @enum {string}
+       */
+      event_type:
+        "stock_in" | "consume" | "waste" | "correct" | "move_in" | "move_out" | "unknown_close";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Previous Quantity */
+      previous_quantity: string | null;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Reason */
+      reason: string | null;
+      /** Related Event Group */
+      related_event_group: string | null;
+      /** Resulting Quantity */
+      resulting_quantity: string | null;
+      /** Unit */
+      unit: string | null;
+    };
+    /** EventPage */
+    EventPage: {
+      /** Items */
+      items: components["schemas"]["EventOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
     };
     /** HouseholdList */
     HouseholdList: {
@@ -360,6 +701,59 @@ export interface components {
       name?: string | null;
       /** Timezone */
       timezone?: string | null;
+    };
+    /** InventoryPage */
+    InventoryPage: {
+      /** Items */
+      items: components["schemas"]["InventoryRow"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /**
+       * Today
+       * Format: date
+       * @description Household-local date used for expiry buckets.
+       */
+      today: string;
+    };
+    /**
+     * InventoryRow
+     * @description One product with its active packages combined (spec §3.3).
+     */
+    InventoryRow: {
+      /** Any Estimated */
+      any_estimated: boolean;
+      /**
+       * Approx Packages
+       * @description measured_total / package size rounded to 0.25, when a size is set.
+       */
+      approx_packages: string | null;
+      /** Earliest Expiry */
+      earliest_expiry: string | null;
+      /**
+       * Expiry Bucket
+       * @enum {string}
+       */
+      expiry_bucket: "past" | "today" | "within_3_days" | "within_warning" | "later" | "unknown";
+      /**
+       * Measured Total
+       * @description Sum of measured packages, base unit.
+       */
+      measured_total: string | null;
+      /** Package Count */
+      package_count: number;
+      /**
+       * Packages
+       * @description Active packages, earliest expiry first.
+       */
+      packages: components["schemas"]["BatchOut"][];
+      product: components["schemas"]["ProductOut"];
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+      /** Unknown Package Count */
+      unknown_package_count: number;
     };
     /** LiveStatus */
     LiveStatus: {
@@ -443,6 +837,36 @@ export interface components {
        */
       role: "owner" | "member";
     };
+    /** MoveRequest */
+    MoveRequest: {
+      /**
+       * All Remaining
+       * @default false
+       */
+      all_remaining?: boolean;
+      /**
+       * Destination Location Id
+       * Format: uuid
+       */
+      destination_location_id: string;
+      /**
+       * Expected Version
+       * @description Batch version the client last saw.
+       */
+      expected_version: number;
+      /** Quantity */
+      quantity?: string | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** MoveResponse */
+    MoveResponse: {
+      destination: components["schemas"]["BatchOut"];
+      /** Event Ids */
+      event_ids: string[];
+      source: components["schemas"]["BatchOut"];
+    };
     /** ProductCreate */
     ProductCreate: {
       /** Barcode */
@@ -462,6 +886,19 @@ export interface components {
       name: string;
       /** Notes */
       notes?: string | null;
+      /** Package Label */
+      package_label?: string | null;
+      /**
+       * Package Quantity
+       * @description Package size, e.g. 500 for a 500 g box (user-entered).
+       */
+      package_quantity?: string | null;
+      /**
+       * Package Unit
+       * @description Unit of package_quantity; defaults to the base unit.
+       */
+      package_unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
     };
     /** ProductOut */
     ProductOut: {
@@ -494,6 +931,10 @@ export interface components {
       name: string;
       /** Notes */
       notes: string | null;
+      /** Package Label */
+      package_label: string | null;
+      /** Package Quantity */
+      package_quantity: string | null;
       /**
        * Source
        * @enum {string}
@@ -531,6 +972,19 @@ export interface components {
       name?: string | null;
       /** Notes */
       notes?: string | null;
+      /** Package Label */
+      package_label?: string | null;
+      /**
+       * Package Quantity
+       * @description Package size, e.g. 500 for a 500 g box (user-entered).
+       */
+      package_quantity?: string | null;
+      /**
+       * Package Unit
+       * @description Unit of package_quantity; defaults to the base unit.
+       */
+      package_unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
     };
     /** ReadyStatus */
     ReadyStatus: {
@@ -546,6 +1000,102 @@ export interface components {
        * @enum {string}
        */
       status: "ready" | "not_ready";
+    };
+    /**
+     * RemoveRequest
+     * @description Consume (use) or discard (waste). Exactly one of quantity, all_remaining or
+     *     close_unknown (for unknown-quantity packages).
+     */
+    RemoveRequest: {
+      /**
+       * All Remaining
+       * @default false
+       */
+      all_remaining?: boolean;
+      /**
+       * Close Unknown
+       * @default false
+       */
+      close_unknown?: boolean;
+      /**
+       * Expected Version
+       * @description Batch version the client last saw.
+       */
+      expected_version: number;
+      /** Quantity */
+      quantity?: string | null;
+      /** Reason */
+      reason?: string | null;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** StockInRequest */
+    StockInRequest: {
+      /** Expires On */
+      expires_on?: string | null;
+      /**
+       * Kind
+       * @default purchase
+       * @enum {string}
+       */
+      kind?: "purchase" | "initial_stock" | "adjustment";
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /** Notes */
+      notes?: string | null;
+      /** Opened At */
+      opened_at?: string | null;
+      /**
+       * Package Count
+       * @description Packages to add; each becomes its own batch.
+       * @default 1
+       */
+      package_count?: number;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Purchase Currency */
+      purchase_currency?: string | null;
+      /**
+       * Purchase Total
+       * @description Total paid for all packages in this request.
+       */
+      purchase_total?: string | null;
+      /** Purchased At */
+      purchased_at?: string | null;
+      /**
+       * Quantity
+       * @description Amount per package (measured mode).
+       */
+      quantity?: string | null;
+      /**
+       * Quantity Estimated
+       * @description Rough estimate (default) vs weighed/counted exactly.
+       * @default true
+       */
+      quantity_estimated?: boolean;
+      /**
+       * Quantity Mode
+       * @default measured
+       * @enum {string}
+       */
+      quantity_mode?: "measured" | "unknown";
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** StockInResponse */
+    StockInResponse: {
+      /** Batches */
+      batches: components["schemas"]["BatchOut"][];
+      /** Event Ids */
+      event_ids: string[];
     };
     /** UserOut */
     UserOut: {
@@ -833,6 +1383,305 @@ export interface operations {
       };
     };
   };
+  list_batches_api_v1_households__household_id__batches_get: {
+    parameters: {
+      query?: {
+        product_id?: string | null;
+        location_id?: string | null;
+        include_closed?: boolean;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  stock_in_api_v1_households__household_id__batches_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockInRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockInResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_batch_api_v1_households__household_id__batches__batch_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_batch_api_v1_households__household_id__batches__batch_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BatchUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  consume_batch: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RemoveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchActionResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  correct_batch_api_v1_households__household_id__batches__batch_id__correct_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CorrectRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchActionResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  discard_batch: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RemoveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchActionResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  move_batch_api_v1_households__household_id__batches__batch_id__move_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        batch_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MoveRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoveResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_categories_api_v1_households__household_id__categories_get: {
     parameters: {
       query?: {
@@ -956,6 +1805,95 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CategoryOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_events_api_v1_households__household_id__events_get: {
+    parameters: {
+      query?: {
+        batch_id?: string | null;
+        product_id?: string | null;
+        event_type?:
+          | (
+              | "stock_in"
+              | "consume"
+              | "waste"
+              | "correct"
+              | "move_in"
+              | "move_out"
+              | "unknown_close"
+            )[]
+          | null;
+        occurred_from?: string | null;
+        occurred_to?: string | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EventPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_inventory_api_v1_households__household_id__inventory_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        category_id?: string | null;
+        location_id?: string | null;
+        expiry?:
+          ("past" | "today" | "within_3_days" | "within_warning" | "later" | "unknown")[] | null;
+        sort?: "expiry" | "name";
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryPage"];
         };
       };
       /** @description Error (see error.code) */

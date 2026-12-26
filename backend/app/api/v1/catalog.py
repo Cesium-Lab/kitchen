@@ -76,7 +76,7 @@ def update_location(
 def archive_location(
     location_id: uuid.UUID, ctx: HouseholdCtx, db: DbSession, request: Request
 ) -> Response:
-    catalog.archive(catalog.get_location(db, ctx.household_id, location_id), app_clock(request)())
+    catalog.archive_location(db, ctx.household_id, location_id, app_clock(request)())
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

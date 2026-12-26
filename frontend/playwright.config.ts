@@ -1,0 +1,38 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// E2E runs the real API (fresh seeded database, scripts/e2e-api.sh) behind the Vite dev
+// server's same-origin proxy. Tests share one database, so they run serially.
+const WEB = "http://127.0.0.1:5174";
+const API = "http://127.0.0.1:8001";
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  reporter: [["list"]],
+  use: { baseURL: WEB, trace: "retain-on-failure" },
+  projects: [
+    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "webkit-mobile",
+      use: { ...devices["iPhone 13"], viewport: { width: 375, height: 812 } },
+    },
+  ],
+  webServer: [
+    {
+      command: "../scripts/e2e-api.sh",
+      url: `${API}/api/v1/health/ready`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: "npx vite --port 5174 --strictPort",
+      url: WEB,
+      env: { KITCHEN_API_PROXY: API },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
+});

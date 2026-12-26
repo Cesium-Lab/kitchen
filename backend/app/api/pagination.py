@@ -41,3 +41,20 @@ def after_cursor(
 ) -> ColumnElement[bool]:
     sort_value, row_id = decode_cursor(cursor)
     return tuple_(sort_expr, id_expr) > tuple_(sort_value, row_id)
+
+
+def encode_offset(offset: int) -> str:
+    return base64.urlsafe_b64encode(json.dumps({"o": offset}).encode()).decode().rstrip("=")
+
+
+def decode_offset(cursor: str | None) -> int:
+    if not cursor:
+        return 0
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        offset = json.loads(base64.urlsafe_b64decode(padded))["o"]
+        if not isinstance(offset, int) or offset < 0:
+            raise TypeError
+        return offset
+    except (binascii.Error, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, "Invalid cursor.") from exc

@@ -325,7 +325,7 @@ Treat ingredients as a map of possible dishes to experiment with.
 ### 3.6 Leftovers and campus food (quick capture)
 
 - **Leftovers** are ordinary inventory. Quick add creates (or reuses) a product with `products.kind = leftover` and stocks one estimated batch in a chosen location. It is reachable from the home screen and from the post-cook review, where the name defaults to the recipe title and `recipe_cook_id` is linked. Leftovers show up in "Use something up", expiry sorting and waste reporting like any other food.
-- **Optional reminder per leftover:** a calendar date (`inventory_batches.remind_on`), offered as one tap with sensible presets (tomorrow, in 3 days). In the MVP, reminders are **in-app only**: due reminders appear on the home screen and are cleared by using, discarding or snoozing the leftover. Push or Heart notifications are later work (§16.1). A reminder is a planning aid, not a food-safety statement (§1.2).
+- **Optional reminder per leftover:** a calendar date (`inventory_batches.remind_on`), offered as one tap with sensible presets (tomorrow, in 3 days). In the MVP, reminders are **in-app only**: due reminders appear on the home screen, and their count shows as a badge on the Home navigation item (bottom nav and sidebar; text label such as "Home, 2 reminders due" for screen readers, not colour alone; hidden at zero). They are cleared by using, discarding or snoozing the leftover. Push or Heart notifications are later work (§16.1). A reminder is a planning aid, not a food-safety statement (§1.2).
 - **Campus food finds:** a separate lightweight list (not inventory) for free-food opportunities, with name/title, start time (optional end time), location text and optional notes. Capture is a single short form; the home screen shows finds happening now or later today. Finds can be marked attended or dismissed, are archived after their time passes, and never create stock unless the user explicitly adds something.
 
 ## 4. Persistence model
@@ -931,7 +931,7 @@ Implementation defaults chosen where the ideas left room. The owner may change a
 | Package display | Only when the user sets a package size; rounded to the nearest ¼; "about" label | Infer from provider size metadata (rejected: never guess) |
 | Estimated amounts | Flag on measured batches, default *estimated* for quick entry | Treat all amounts as exact; or make unknown the default |
 | "Check the amounts that matter" | Estimated/unknown mapped ingredients within 25% of (or not clearly above) the requirement | Always ask for every ingredient; never ask |
-| Leftover reminders | In-app on the home screen only (MVP) | Push / Heart notifications (§16.1) |
+| Leftover reminders | In-app on the home screen, plus a due-count badge on the Home nav item (owner confirmed 2026-12-26) | Push / Heart notifications (§16.1) |
 | Food finds | Separate list, not inventory; auto-archive after the event | Shared/campus-wide feed (out of scope) |
 | Batch-scan duplicate handling | ~2 s cooldown per code, then rescans increment the count | Always ask "add another?" |
 | Common items | ~200 bundled, original, read-only list shipped as seed data | User-maintained only |

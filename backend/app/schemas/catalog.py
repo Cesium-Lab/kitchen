@@ -2,9 +2,17 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 from app.schemas.common import (
     Name80,
@@ -15,7 +23,9 @@ from app.schemas.common import (
     StrictModel,
     blank_to_none,
 )
+from app.schemas.quantities import QuantityStr
 from app.services.barcodes import normalize_gtin
+from app.services.units import InputUnit, canonical
 
 LocationKind = Literal["fridge", "freezer", "pantry", "counter", "other"]
 BaseUnit = Literal["each", "g", "ml"]
@@ -23,6 +33,8 @@ Barcode = Annotated[str, AfterValidator(normalize_gtin)]
 OptionalBrand = Annotated[OptionalText120 | None, AfterValidator(blank_to_none)]
 OptionalNotes = Annotated[Notes | None, BeforeValidator(blank_to_none)]
 OptionalBarcode = Annotated[Barcode | None, BeforeValidator(blank_to_none)]
+PackageLabel = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
+OptionalPackageLabel = Annotated[PackageLabel | None, AfterValidator(blank_to_none)]
 
 
 class LocationCreate(StrictModel):
@@ -74,6 +86,13 @@ class ProductCreate(StrictModel):
     base_unit: BaseUnit
     default_location_id: uuid.UUID | None = None
     notes: OptionalNotes = None
+    package_quantity: QuantityStr | None = Field(
+        default=None, description="Package size, e.g. 500 for a 500 g box (user-entered)."
+    )
+    package_unit: InputUnit | None = Field(
+        default=None, description="Unit of package_quantity; defaults to the base unit."
+    )
+    package_label: OptionalPackageLabel = None
 
 
 class ProductUpdate(StrictModel):
@@ -86,6 +105,13 @@ class ProductUpdate(StrictModel):
     base_unit: BaseUnit | None = None
     default_location_id: uuid.UUID | None = None
     notes: OptionalNotes = None
+    package_quantity: QuantityStr | None = Field(
+        default=None, description="Package size, e.g. 500 for a 500 g box (user-entered)."
+    )
+    package_unit: InputUnit | None = Field(
+        default=None, description="Unit of package_quantity; defaults to the base unit."
+    )
+    package_label: OptionalPackageLabel = None
 
 
 class ProductOut(OrmModel):
@@ -97,10 +123,17 @@ class ProductOut(OrmModel):
     base_unit: BaseUnit
     default_location_id: uuid.UUID | None
     notes: str | None
+    package_quantity: str | None
+    package_label: str | None
     source: Literal["manual", "open_food_facts"]
     archived_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("package_quantity", mode="before")
+    @classmethod
+    def decimal_to_string(cls, value: object) -> object:
+        return canonical(value) if isinstance(value, Decimal) else value
 
 
 class ProductPage(BaseModel):

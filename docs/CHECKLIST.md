@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 1 complete. Next is Checkpoint 2.
+**Current:** Checkpoint 2 complete. Next is Checkpoint 3.
 
 ---
 
@@ -33,21 +33,22 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Household scoping (404 for other households, owner-only settings)
 - [x] Products, categories, locations API (migration `0002`)
 - [x] Login page, settings UI (household, locations, categories, profile)
-- [~] Products UI deferred to Checkpoint 2 (DECISIONS D15)
+- [x] Products UI delivered in Checkpoint 2 (add/edit within inventory screens)
 - **Gate:** [x] A01 · [x] A02 · [x] A18 local parts
 
-## [ ] 2: Inventory vertical slice
+## [x] 2: Inventory vertical slice
 
-- [ ] Measured and unknown-quantity lots (batches)
-- [ ] Add/edit stock, expiry filters, activity history
-- [ ] Consume / discard / move / correct
-- [ ] Row locks + idempotency keys
-- [ ] Inventory and product UI (`/inventory`, `/inventory/new`, `/inventory/products/:id`)
-- [ ] Rules deferred from Checkpoint 1: block base-unit change with history; block archive with active stock
-- [ ] One row per product with packages underneath; optional package size ("about 1½ boxes")
-- [ ] Estimated quantities (`quantity_estimated`) and one-tap quick updates
-- [ ] First Playwright E2E tests
-- **Gate:** [ ] A03 · [ ] A04 · [ ] A05 · [ ] A06 · [ ] A07 · [ ] A08 · [ ] A09 · [ ] A10 · [ ] A12 · [ ] A26 · [ ] A27 (inventory parts) · [ ] concurrent integration tests
+- [x] Measured and unknown-quantity lots (batches)
+- [x] Add/edit stock, expiry filters, activity history
+- [x] Consume / discard / move / correct
+- [x] Row locks + idempotency keys
+- [x] Inventory and product UI (`/inventory`, `/inventory/new`, `/inventory/products/:id`)
+- [x] Rules deferred from Checkpoint 1: block base-unit change with history; block archive with active stock
+- [x] One row per product with packages underneath; optional package size ("about 1½ boxes")
+- [x] Estimated quantities (`quantity_estimated`) and one-tap quick updates
+- [x] First Playwright E2E tests (Chromium desktop + WebKit mobile, 8 passing)
+- [x] US kitchen measures (cup/tbsp/tsp, oz/lb), owner decision D18
+- **Gate:** [x] A03 · [x] A04 · [x] A05 · [x] A06 · [x] A07 · [x] A08 · [x] A09 · [x] A10 · [x] A12 · [x] A26 · [x] A27 (inventory parts) · [x] concurrent integration tests
 
 ## [ ] 3: Mobile/PWA, scanning & quick capture
 
@@ -57,7 +58,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Batch scanning: camera stays open, tray, end-of-batch review, atomic commit
 - [ ] Product lookup adapter (Open Food Facts) + cache
 - [ ] Bundled ~200 common items fallback; confirmed barcode matches saved
-- [ ] Leftovers quick add + optional in-app reminder
+- [ ] Leftovers quick add + optional in-app reminder, with a due-count badge on the Home nav item (owner decision)
 - [ ] Campus food finds (name, time, location)
 - [ ] Camera limitations documented
 - **Gate:** [ ] A11 · [ ] A28 · [ ] A29 · [ ] A31 · [ ] A32 · [ ] A19 inventory parts · [ ] A20 inventory parts
@@ -109,31 +110,31 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | --- | --- | --- | --- |
 | A01 | Clean Compose startup, migrations, owner bootstrap, persistence | 1 | ✅ |
 | A02 | 401 unauthenticated; other households' IDs inaccessible | 1 (+4, 5) | ✅ (checkout/cook cases in 4–5) |
-| A03 | Product with two lots, grouped view | 2 | ⬜ |
-| A04 | Unit conversion 1.5 kg → 1500 g; bad input rejected | 2 | ⬜ |
-| A05 | Consume, zero closes lot, no overdraw | 2 | ⬜ |
-| A06 | Two parallel 800 g consumers on 1000 g | 2 | ⬜ |
-| A07 | Idempotent retries; conflicting key → 409 | 2 | ⬜ |
-| A08 | Partial move keeps totals, no duplicate spend | 2 | ⬜ |
-| A09 | Unknown-quantity lots | 2 | ⬜ |
-| A10 | Corrections with reason | 2 | ⬜ |
+| A03 | Product with two lots, grouped view | 2 | ✅ |
+| A04 | Unit conversion 1.5 kg → 1500 g; bad input rejected | 2 | ✅ |
+| A05 | Consume, zero closes lot, no overdraw | 2 | ✅ |
+| A06 | Two parallel 800 g consumers on 1000 g | 2 | ✅ |
+| A07 | Idempotent retries; conflicting key → 409 | 2 | ✅ |
+| A08 | Partial move keeps totals, no duplicate spend | 2 | ✅ |
+| A09 | Unknown-quantity lots | 2 | ✅ |
+| A10 | Corrections with reason | 2 | ✅ |
 | A11 | Barcode lookup paths and fallbacks | 3 | ⬜ |
-| A12 | Expiry buckets across timezones and DST | 2 | ⬜ |
+| A12 | Expiry buckets across timezones and DST | 2 | ✅ |
 | A13 | Low-stock suggestions | 4 | ⬜ |
 | A14 | Shopping checkout | 4 | ⬜ |
 | A15 | Recipe scaling, FEFO, partial cook | 5 | ⬜ |
 | A16 | Cook stale/insufficient fails cleanly; replay safe | 5 | ⬜ |
 | A17 | Analytics correctness | 6 | ⬜ |
 | A18 | Auth hardening (local ✅; OIDC pending) | 1 / 7 | 🟨 |
-| A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | ⬜ (settings page checked at 375px) |
+| A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory screens: E2E at 375px + keyboard; settings checked) |
 | A20 | PWA manifest, offline, no private caching | 3 | ⬜ |
 | A21 | Toolbar/catalog safety and fallback | 7 | ⬜ |
 | A22 | Backup → restore to separate DB | 8 | ⬜ |
 | A23 | Production Compose exposure, secrets, images | 7 | ⬜ |
-| A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→0002 upgrade on a real volume done) |
+| A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→0002→0003 upgrades on a real volume done; drift check passing) |
 | A25 | Physical iPhone test | 8 | ⬜ |
-| A26 | Packages under one product row; "about 1½ boxes" | 2 | ⬜ |
-| A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | ⬜ |
+| A26 | Packages under one product row; "about 1½ boxes" | 2 | ✅ |
+| A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | 🟨 (inventory parts ✅; pre-cook check in 5) |
 | A28 | Batch scanning session and atomic commit | 3 | ⬜ |
 | A29 | Unknown barcode → common items / name; match saved | 3 | ⬜ |
 | A30 | Make now / use up / unlock ranking | 5 | ⬜ |
@@ -142,7 +143,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 
 ## Open items carried forward
 
-- [ ] Run the CI workflow once (needs a push, which needs owner approval)
+- [ ] Run the CI workflow once (needs a push, which needs owner approval); add Playwright to CI
 - [ ] Re-check secret-file permissions on the Linux Heart host
 - [ ] Revisit "no password rules" (DECISIONS D17) before any public exposure
 - [ ] Create the baseline tag/branch and commit, when the owner approves

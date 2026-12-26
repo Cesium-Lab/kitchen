@@ -159,3 +159,36 @@ def _dsn_file(tmp_path: Path, url: str) -> Path:
     path = tmp_path / "dsn"
     path.write_text(url, encoding="utf-8")
     return path
+
+
+def test_purge_idempotency(
+    migrated_database_url: str, db: Session, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import uuid as _uuid
+    from datetime import UTC, datetime, timedelta
+
+    from app.models import IdempotencyRecord
+    from tests.helpers import make_account
+
+    account = make_account(db, email="purge@example.test")
+    now = datetime.now(UTC)
+    for age in (31, 29):
+        db.add(
+            IdempotencyRecord(
+                household_id=account.household.id,
+                actor_user_id=account.user.id,
+                operation="stock_in",
+                key=_uuid.uuid4(),
+                request_hash="x" * 64,
+                response_status=201,
+                response_json={},
+                created_at=now - timedelta(days=age),
+            )
+        )
+    db.commit()
+    assert run(["purge-idempotency"], migrated_database_url) == 0
+    assert "removed 1 " in capsys.readouterr().out
+    assert run(["purge-idempotency", "--older-than-days", "7"], migrated_database_url) == 1
+    assert "at least 30 days" in capsys.readouterr().err
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(IdempotencyRecord)) == 1

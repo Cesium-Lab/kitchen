@@ -52,3 +52,10 @@ def test_ready_reports_unreachable_database() -> None:
         assert "127.0.0.1" not in body
     finally:
         engine.dispose()
+
+
+def test_database_sessions_use_utc(engine: object) -> None:
+    from sqlalchemy import text
+
+    with engine.connect() as conn:  # type: ignore[attr-defined]
+        assert conn.execute(text("SHOW timezone")).scalar() == "UTC"

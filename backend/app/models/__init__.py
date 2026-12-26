@@ -3,6 +3,7 @@
 from app.models.base import NAMING_CONVENTION, Base
 from app.models.catalog import Category, Location, Product
 from app.models.identity import AuthSession, Household, HouseholdMember, User
+from app.models.inventory import IdempotencyRecord, InventoryBatch, PurchaseLine, StockEvent
 
 __all__ = [
     "NAMING_CONVENTION",
@@ -11,7 +12,11 @@ __all__ = [
     "Category",
     "Household",
     "HouseholdMember",
+    "IdempotencyRecord",
+    "InventoryBatch",
     "Location",
     "Product",
+    "PurchaseLine",
+    "StockEvent",
     "User",
 ]

@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 15+ (developed on 17). Schema revision **0002**. All IDs are UUIDs with a
+PostgreSQL 15+ (developed on 17). Schema revision **0003**. All IDs are UUIDs with a
 `gen_random_uuid()` default. Timestamps are `timestamptz` in UTC. Nothing is
 hard-deleted: catalog rows are archived with `archived_at`.
 
@@ -34,14 +34,33 @@ digits. So UPC-A `036000291452` and EAN-13 `0036000291452` both become
 (Checkpoint 3). Produce and unlabelled items simply have no barcode; GTINs are never
 fabricated.
 
+## Inventory (Checkpoint 2)
+
+| Table | Notes |
+| ----- | ----- |
+| `inventory_batches` | One **package** of a product in one location. `quantity_mode` measured/unknown; `quantity_remaining` NUMERIC(18,6) in the product's base unit; `quantity_estimated` (rough vs weighed/counted); `status` active/depleted/discarded/closed; `purchased_at`, `expires_on` (DATE), `opened_at`, `origin_batch_id` (provenance for moves/splits), `version`, `notes`. One CHECK enforces the row-local rules: unknown ⇒ NULL amount and not estimated; measured and active ⇒ amount > 0; measured and not active ⇒ amount = 0. Composite FKs to products, locations and the origin batch. Indexes: (household, status, expires_on), (household, product, status), (household, location, status). |
+| `stock_events` | Append-only ledger (a trigger rejects UPDATE/DELETE). `event_type` is one of stock_in, consume, waste, correct, move_in, move_out, unknown_close. `delta` is signed (removals negative) and NULL for unknown-quantity activity, with `unit` NULL in step. `previous_quantity` and `resulting_quantity` record the state; `correct` requires a `reason`. `related_event_group` pairs move_out/move_in and groups multi-package stock-ins. `recipe_cook_id` is reserved (FK in Checkpoint 5). |
+| `purchase_lines` | The **only** source of spending: one per purchased package (UNIQUE `batch_id`); `recorded_total` NUMERIC(14,2) and `currency` are both set or both NULL. Indexed on (household, occurred_at). |
+| `idempotency_records` | PK (household, actor, operation, key); `request_hash`; stored `response_status`/`response_json`; `created_at` (purge after ≥ 30 days). |
+| `products` (added) | `package_quantity` (> 0, base unit, user-entered) and `package_label` (e.g. "bag"), used only to show "about 1½ bags". |
+
+### Invariants checked by tests
+
+- Each measured batch's `quantity_remaining` equals the sum of its event deltas.
+- Moves keep the product total; their two events sum to zero and share a group.
+- Concurrent writers serialise on `SELECT … FOR UPDATE`; a writer holding a stale
+  `expected_version` gets 409 instead of overwriting.
+
 ## Archival rules
 
 - Archiving a location or category keeps existing product references; new references
   to archived rows are rejected (422).
 - Archived products are hidden from lists unless `include_archived=true`, and can be
   restored (`POST .../restore`).
-- From Checkpoint 2: archiving a location or product with active stock is rejected,
-  and so is changing a product's `base_unit` once it has inventory history.
+- Archiving a location or product with active stock is rejected (409
+  `HAS_INVENTORY`), and so is changing a product's `base_unit` once it has any
+  inventory history. A product's stock-in takes a `FOR SHARE` lock on the product and a
+  unit change takes `FOR UPDATE`, so the two can't race.
 
 ## Migrations
 
@@ -49,7 +68,9 @@ fabricated.
 | -------- | -------- |
 | `0001`   | Baseline; requires PostgreSQL ≥ 15. |
 | `0002`   | Identity and catalog tables above. The downgrade **drops them and all their data**. |
+| `0003`   | Inventory tables, append-only trigger, product package size. The downgrade **drops all inventory history**. |
 
 Tests check fresh upgrade, stepwise upgrade with a downgrade/upgrade round trip,
-and `alembic check` (models match migrations). The 0001 → 0002 upgrade was also run on
-the persisted Compose volume (see IMPLEMENTATION_STATUS).
+and `alembic check` (models match migrations). Both upgrades (0001 → 0002 and
+0002 → 0003) were also run on the persisted Compose volume, the second after a
+`pg_dump` backup (see IMPLEMENTATION_STATUS).

@@ -52,7 +52,7 @@ openapi: ## Regenerate backend/openapi.json and frontend API types
 	$(NPM) run generate:api
 
 ## ---- verification -------------------------------------------------------
-.PHONY: verify lint-backend test-backend lint-frontend test-frontend check-api-drift compose-config
+.PHONY: verify lint-backend test-backend lint-frontend test-frontend check-api-drift compose-config test-e2e
 lint-backend: ## Ruff lint + format check + mypy strict
 	$(UV) ruff check .
 	$(UV) ruff format --check .
@@ -74,10 +74,13 @@ check-api-drift: ## Fail if openapi.json or generated TS types are out of date
 	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
 	(cd backend && uv run python -m app.cli export-openapi --output "$$tmp/openapi.json" >/dev/null); \
 	diff -u backend/openapi.json "$$tmp/openapi.json" || { echo "openapi.json is stale: run make openapi" >&2; exit 1; }; \
-	(cd frontend && npx openapi-typescript ../backend/openapi.json -o "$$tmp/schema.d.ts" >/dev/null 2>&1 \
+	(cd frontend && npx openapi-typescript ../backend/openapi.json --default-non-nullable false -o "$$tmp/schema.d.ts" >/dev/null 2>&1 \
 	  && npx prettier --stdin-filepath src/api/schema.d.ts < "$$tmp/schema.d.ts" > "$$tmp/schema.fmt.d.ts"); \
 	diff -u frontend/src/api/schema.d.ts "$$tmp/schema.fmt.d.ts" || { echo "frontend API types are stale: run make openapi" >&2; exit 1; }
 	@echo "API schema and generated client are current"
+
+test-e2e: ## Playwright (Chromium desktop + WebKit mobile) against a fresh seeded DB
+	$(NPM) run test:e2e
 
 compose-config: ## Validate Compose files (needs Docker)
 	docker compose -f compose.yaml config --quiet
