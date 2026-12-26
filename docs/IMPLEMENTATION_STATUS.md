@@ -1,16 +1,69 @@
 # Implementation status
 
-- **Current checkpoint:** 3: Scanning and quick capture. Complete; gate A11, A28, A29
-  (name fallback), A31, A32 and the inventory parts of A19 verified. Per the owner, the
-  installable phone app (PWA, A20) and UI polish moved to Checkpoint 8 (D31).
-- **Commit / revision:** uncommitted working tree on `main`, based on `c36618c`. The owner
-  asked for no commits; no tag or branch was created.
-- **Schema revision:** `0005` (food-find images)
-- **Spec version:** 1.2 plus owner decisions D28–D31
-- **Next checkpoint:** 4: Shopping (thresholds, lists, suggestions, atomic checkout;
-  A13, A14).
+- **Current checkpoint:** 4: Shopping. Complete; gate A13, A14 and the shopping UI E2E
+  verified, plus the checkout/shopping cases of A02.
+- **Commit / revision:** working tree on `dev` (the owner committed Checkpoints 0–3
+  themselves). I haven't committed anything.
+- **Schema revision:** `0006` (shopping)
+- **Spec version:** 1.2 plus owner decisions D28–D31 and D39
+- **Next checkpoint:** 5: Recipes and discovery (A15, A16, A27 recipe parts, A30).
 
-## Checkpoint 3: implemented
+## Checkpoint 4: implemented
+
+- **Low-stock alerts:** "keep at least" per product, in packages when the product has a
+  size or in any unit of its dimension. Set them on the product page; Settings lists
+  every alert with change, pause and remove (D39). None by default.
+- **Shopping lists:** a default list per household, with free-text or product items, an
+  optional amount (packages or units), notes, and edit, link or remove. Ticking moves an
+  item to "In the cart" without changing stock. A product can't be listed twice.
+- **Suggestions (§7.1):** threshold − measured stock − what active lists still need,
+  rounded up to whole packages. An item without an amount counts as covering the
+  product. Unknown-amount stock is flagged as incomplete. Nothing is added to a list
+  without a tap.
+- **Checkout:** ticked items → one review screen (product, amount per package,
+  packages, location, best-before, price, store, date) → one idempotent, all-or-nothing
+  request.
+  - **Resolving free text:** a free-text item is resolved there by choosing a product
+    or creating one, or it's bought without stocking (D39).
+  - **Partial purchases:** these leave the remainder on the list. Over-buying caps
+    progress at the target.
+- **Purchase history:** trips with their store, items and recorded total (labelled
+  recorded spend, with priced-line coverage). Purchased items stay on the list under
+  "Recently bought".
+- **Dashboard:** "Running low" with "Add …" or "On your list".
+- **Product page:** "Add to shopping list" and the low-stock alert.
+
+## Verification commands actually run (2026-12-26, macOS arm64)
+
+| Command | Result |
+| --- | --- |
+| `make verify` | **pass** |
+| ↳ ruff, ruff format --check, `mypy --strict app tests` | pass |
+| ↳ `pytest --cov=app` (PostgreSQL 17.12) | **411 passed**, 0 skipped; line coverage 96%; `services/shopping.py` 96%, `api/v1/shopping.py` 100% |
+| ↳ eslint, tsc, prettier, `vitest run` | pass; **101 passed** (10 files) |
+| ↳ `make check-api-drift` | pass |
+| `make test-e2e` | **18 passed** (9 specs × Chromium desktop + WebKit iPhone 13 at 375×812) |
+| `alembic check` after 0006; stepwise downgrade/upgrade round trip (test_migrations) | no drift; round trip ok |
+| Docker: `pg_dump` backup (`backups/pre-0006-…`, checked with `pg_restore -l`), then `docker compose up --build -d` | `migrate` ran 0005 → 0006 on the owner's volume; 32 products and 33 active packages preserved; one default list created; `/health/ready` 200 |
+
+### Acceptance gate (Checkpoint 4)
+
+| ID | Evidence | Result |
+| --- | --- | --- |
+| A13 | test_shopping: no thresholds by default; threshold in packages (2 bags = 2000 g) and suggestion rounded up to whole bags; pending list amounts reduce the suggestion (1.5 L → 0.5 L → covered, still "low, on list" on the dashboard); item without an amount covers; archived lists don't count; unknown-amount stock → `incomplete`; paused alerts aren't low; unit rules (incompatible, no package size, zero) 422; upsert, list and delete; base-unit change blocked. Frontend: suggestion is only added on a tap, with the suggested amount; the incomplete warning is shown; dashboard "On your list". E2E: alert → Home and Shopping "Running low" → Add 1 carton → gone from suggestions | pass |
+| A14 | test_shopping: checkout stocks the package and links the purchase line to receipt and item; trip history and recorded total; **ticking changes no stock or events**; partial purchase leaves the remainder and a second checkout caps at the target (stock 16 of target 12); `mark_complete`; multi-package line splits the price exactly; **a stale or invalid second line rolls back the whole checkout** (no batches, events, lines or receipt; items unchanged); idempotent replay plus a conflicting key → 409; free text resolved at checkout; incompatible amount must be edited first; bought-not-stocked lines; unknown-amount checkout; validation; bought items locked; archived list 409. test_concurrency: two simultaneous checkouts of one item → one 200 and one 409, stocked once (×5). E2E: tick two items → review → confirm → inventory has the new carton, trip shows store and price | pass |
+| A02 (checkout part) | Cross-household probes on every shopping route, plus foreign item, product and location IDs inside your own checkout → 404; the endpoint inventory test now covers 62 operations | pass |
+| Shopping UI E2E | `e2e/shopping.spec.ts` on Chromium and WebKit 375×812, no horizontal overflow | pass |
+
+### Bugs found and fixed while verifying (Checkpoint 4)
+
+- `Result.tuples()` is deprecated in SQLAlchemy 2.1 too (like `Row.tuple()`), so rows
+  are unpacked directly. `dict(result)` treated a `Result` as a mapping, so those calls
+  now use `.all()`.
+- Ticking waited for the server before the checkbox changed, which felt slow, and
+  Playwright saw no change. It's now optimistic, with rollback.
+
+## Checkpoint 3: implemented (summary kept from the previous report)
 
 - **Barcodes:** UPC-E expansion, used only when the scanner reports UPC-E (D34);
   `GET H/barcodes/{code}` resolves saved products first with no network, then the lookup
@@ -42,7 +95,7 @@
 - **Config:** `PRODUCT_LOOKUP_ENABLED` / `PRODUCT_LOOKUP_CONTACT` in compose and
   `.env.example`.
 
-## Verification commands actually run (2026-12-26, macOS arm64)
+## Checkpoint 3 verification (earlier run, 2026-12-26)
 
 | Command | Result |
 | --- | --- |
@@ -55,7 +108,7 @@
 | `alembic check` after 0004; downgrade to 0003 and back up | no drift; round trip ok |
 | Docker: `pg_dump` backup, then `docker compose up --build -d` | backup written; `migrate` ran 0003 → 0004 on the owner's volume; 32 products, 33 active packages and 33 events preserved; `/health/ready` 200; `/inventory/scan`, `/leftovers/new`, `/food-finds` served 200 |
 
-### Acceptance gate
+### Acceptance gate (Checkpoint 3)
 
 | ID | Evidence | Result |
 | --- | --- | --- |

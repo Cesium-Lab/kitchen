@@ -11,6 +11,7 @@ import { FindLine } from "../capture/FindLine";
 import { FindPhotos } from "../capture/FindPhotos";
 import { useConsume, useDiscard, useUpdateBatch } from "../inventory/api";
 import { EXPIRY_TONE, expiryLabel, formatQuantity } from "../inventory/format";
+import { LowStockRow } from "../shopping/LowStockRow";
 import { SystemStatus } from "./SystemStatus";
 
 function ReminderRow({ reminder, today }: { reminder: Reminder; today: string }): ReactElement {
@@ -122,6 +123,21 @@ export function DashboardPage(): ReactElement {
                     </li>
                   ))}
                 </ul>
+              </Section>
+            ) : null}
+            {d.low_stock_count > 0 ? (
+              <Section title={`Running low (${String(d.low_stock_count)})`}>
+                <ul aria-label="Running low" className="space-y-2">
+                  {d.low_stock.map((item) => (
+                    <LowStockRow key={item.product_id} householdId={householdId} item={item} />
+                  ))}
+                </ul>
+                <Link
+                  to="/shopping"
+                  className="mt-2 inline-block font-medium text-accent underline"
+                >
+                  Open the shopping list
+                </Link>
               </Section>
             ) : null}
             <Section title="Use soon">

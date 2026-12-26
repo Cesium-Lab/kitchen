@@ -1,7 +1,7 @@
 """Acceptance A02: unauthenticated access and cross-household isolation.
 
-Checkout and cook endpoints arrive in Checkpoints 4-5; their cross-tenant cases are
-added there.
+Shopping and checkout cross-tenant cases are at the end; cook cases arrive with
+Checkpoint 5.
 """
 
 from __future__ import annotations
@@ -65,6 +65,21 @@ BUSINESS_ENDPOINTS: list[tuple[str, str]] = [
     ("POST", f"/api/v1/households/{ANY}/food-finds/{ANY}/images"),
     ("DELETE", f"/api/v1/households/{ANY}/food-finds/{ANY}/images/{ANY}"),
     ("GET", f"/api/v1/food-find-images/{ANY}"),
+    ("GET", f"/api/v1/households/{ANY}/products/{ANY}/threshold"),
+    ("PUT", f"/api/v1/households/{ANY}/products/{ANY}/threshold"),
+    ("DELETE", f"/api/v1/households/{ANY}/products/{ANY}/threshold"),
+    ("GET", f"/api/v1/households/{ANY}/thresholds"),
+    ("GET", f"/api/v1/households/{ANY}/shopping-lists"),
+    ("POST", f"/api/v1/households/{ANY}/shopping-lists"),
+    ("GET", f"/api/v1/households/{ANY}/shopping-lists/{ANY}"),
+    ("PATCH", f"/api/v1/households/{ANY}/shopping-lists/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/shopping-lists/{ANY}"),
+    ("POST", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/items"),
+    ("PATCH", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/items/{ANY}"),
+    ("DELETE", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/items/{ANY}"),
+    ("GET", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/suggestions"),
+    ("POST", f"/api/v1/households/{ANY}/shopping-lists/{ANY}/checkout"),
+    ("GET", f"/api/v1/households/{ANY}/purchases"),
 ]
 
 
@@ -86,7 +101,7 @@ def test_endpoint_inventory_is_covered(client: TestClient) -> None:
             if (method.upper(), path) not in public:
                 documented.add((method.upper(), template))
     covered = {(m, p.replace(ANY, "{}")) for m, p in BUSINESS_ENDPOINTS}
-    assert len(documented) >= 47
+    assert len(documented) >= 62
     assert documented == covered
 
 
@@ -117,6 +132,10 @@ class TwoHouseholds:
         self.product = api.post(f"{base}/products", {"name": "V milk", "base_unit": "ml"}).json()[
             "id"
         ]
+        self.list = api.get(f"{base}/shopping-lists").json()["items"][0]["id"]
+        self.item = api.post(
+            f"{base}/shopping-lists/{self.list}/items", {"product_id": self.product}
+        ).json()["id"]
         api.post("/auth/logout")
         attacker = make_account(db, email="attacker@example.test")
         self.own_household = attacker.household.id
@@ -208,3 +227,67 @@ def test_database_rejects_cross_household_reference(setup: TwoHouseholds, db: Se
     with pytest.raises(IntegrityError, match="fk_products_household_id_category_id_categories"):
         db.commit()
     db.rollback()
+
+
+def test_shopping_cross_tenant(setup: TwoHouseholds) -> None:
+    api = setup.api
+    victim = f"/households/{setup.victim_household}"
+    own = f"/households/{setup.own_household}"
+    vlist = f"{victim}/shopping-lists/{setup.list}"
+    line = {
+        "shopping_item_id": setup.item,
+        "expected_version": 1,
+        "location_id": setup.location,
+        "quantity": "1",
+        "unit": "ml",
+    }
+    idem = {"Idempotency-Key": str(uuid.uuid4())}
+    probes = [
+        api.get(vlist),
+        api.get(f"{vlist}/suggestions"),
+        api.post(f"{vlist}/items", {"label": "x"}),
+        api.patch(f"{vlist}/items/{setup.item}", {"expected_version": 1, "checked": True}),
+        api.delete(f"{vlist}/items/{setup.item}"),
+        api.post(f"{vlist}/checkout", {"lines": [line]}, headers=idem),
+        api.get(f"{victim}/products/{setup.product}/threshold"),
+        api.get(f"{victim}/purchases"),
+        api.get(f"{victim}/thresholds"),
+    ]
+    for response in probes:
+        assert response.status_code == 404, response.request.url
+
+    # Victim IDs under the attacker's own household path.
+    own_list = api.get(f"{own}/shopping-lists").json()["items"][0]["id"]
+    olist = f"{own}/shopping-lists/{own_list}"
+    assert api.get(f"{own}/shopping-lists/{setup.list}").status_code == 404
+    put = api.put(f"{own}/products/{setup.product}/threshold", {"min_quantity": "1", "unit": "ml"})
+    assert put.status_code == 404
+    assert api.post(f"{olist}/items", {"product_id": setup.product}).status_code == 404
+    checkout_foreign_item = api.post(
+        f"{olist}/checkout", {"lines": [line]}, headers={"Idempotency-Key": str(uuid.uuid4())}
+    )
+    assert checkout_foreign_item.status_code == 404
+    mine = api.post(f"{olist}/items", {"label": "milk"}).json()
+    own_loc = api.post(f"{own}/locations", {"name": "Mine", "kind": "fridge"}).json()["id"]
+    foreign_product = api.post(
+        f"{olist}/checkout",
+        {
+            "lines": [
+                line
+                | {
+                    "shopping_item_id": mine["id"],
+                    "product_id": setup.product,
+                    "location_id": own_loc,
+                }
+            ]
+        },
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert foreign_product.status_code == 404
+    own_product = api.post(f"{own}/products", {"name": "M", "base_unit": "ml"}).json()["id"]
+    foreign_location = api.post(
+        f"{olist}/checkout",
+        {"lines": [line | {"shopping_item_id": mine["id"], "product_id": own_product}]},
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+    )
+    assert foreign_location.status_code == 404

@@ -152,7 +152,12 @@ def _check_active(batch: InventoryBatch) -> None:
 
 
 def stock_in(
-    db: Session, actor: Actor, req: StockInRequest
+    db: Session,
+    actor: Actor,
+    req: StockInRequest,
+    *,
+    receipt_id: uuid.UUID | None = None,
+    shopping_item_id: uuid.UUID | None = None,
 ) -> tuple[list[InventoryBatch], list[StockEvent]]:
     hid = actor.household.id
     product = require_usable(db, Product, hid, req.product_id, "product_id", lock_share=True)
@@ -219,6 +224,8 @@ def stock_in(
                 PurchaseLine(
                     household_id=hid,
                     batch_id=batch.id,
+                    receipt_id=receipt_id,
+                    shopping_item_id=shopping_item_id,
                     occurred_at=purchased_at or actor.now,
                     quantity=per_package,
                     unit=base if per_package is not None else None,

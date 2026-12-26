@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 3 complete. Next is Checkpoint 4.
+**Current:** Checkpoint 4 complete. Next is Checkpoint 5 (recipes and discovery).
 
 ---
 
@@ -63,15 +63,14 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Single-item scan on Add groceries; repeat scans prefill from your last stock-in
 - **Gate:** [x] A11 · [x] A28 · [x] A29 (name fallback) · [x] A31 · [x] A32 · [x] A19 inventory parts
 
-## [ ] 4: Shopping
+## [x] 4: Shopping
 
-- [ ] Low-stock section on the dashboard
-
-- [ ] Low-stock thresholds
-- [ ] Shopping lists and items
-- [ ] Suggestions
-- [ ] Atomic checkout → batches + purchase history
-- **Gate:** [ ] A13 · [ ] A14 · [ ] shopping UI E2E
+- [x] Low-stock thresholds (packages or units; product page + Settings list, D39)
+- [x] Shopping lists and items (free text or product, tick ≠ stock)
+- [x] Suggestions (threshold − stock − pending, whole packages, unknown flagged)
+- [x] Atomic checkout → batches + purchase history ("bought, don't stock" for free text)
+- [x] Low-stock section on the dashboard
+- **Gate:** [x] A13 · [x] A14 · [x] shopping UI E2E · [x] A02 checkout cases
 
 ## [ ] 5: Recipes & discovery
 
@@ -115,7 +114,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | ID | What | Checkpoint | Status |
 | --- | --- | --- | --- |
 | A01 | Clean Compose startup, migrations, owner bootstrap, persistence | 1 | ✅ |
-| A02 | 401 unauthenticated; other households' IDs inaccessible | 1 (+4, 5) | ✅ (checkout/cook cases in 4–5) |
+| A02 | 401 unauthenticated; other households' IDs inaccessible | 1 (+4, 5) | ✅ (checkout ✅; cook cases in 5) |
 | A03 | Product with two lots, grouped view | 2 | ✅ |
 | A04 | Unit conversion 1.5 kg → 1500 g; bad input rejected | 2 | ✅ |
 | A05 | Consume, zero closes lot, no overdraw | 2 | ✅ |
@@ -126,18 +125,18 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A10 | Corrections with reason | 2 | ✅ |
 | A11 | Barcode lookup paths and fallbacks | 3 | ✅ |
 | A12 | Expiry buckets across timezones and DST | 2 | ✅ |
-| A13 | Low-stock suggestions | 4 | ⬜ |
-| A14 | Shopping checkout | 4 | ⬜ |
+| A13 | Low-stock suggestions | 4 | ✅ |
+| A14 | Shopping checkout | 4 | ✅ |
 | A15 | Recipe scaling, FEFO, partial cook | 5 | ⬜ |
 | A16 | Cook stale/insufficient fails cleanly; replay safe | 5 | ⬜ |
 | A17 | Analytics correctness | 6 | ⬜ |
 | A18 | Auth hardening (local ✅; OIDC pending) | 1 / 7 | 🟨 |
-| A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory screens: E2E at 375px + keyboard; settings checked) |
+| A19 | Mobile + desktop usability, keyboard, no overflow | 3+ | 🟨 (inventory + shopping screens: E2E at 375px; keyboard on inventory; settings checked) |
 | A20 | PWA manifest, offline, no private caching | 8 | ⬜ |
 | A21 | Toolbar/catalog safety and fallback | 7 | ⬜ |
 | A22 | Backup → restore to separate DB | 8 | ⬜ |
 | A23 | Production Compose exposure, secrets, images | 7 | ⬜ |
-| A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→0002→0003 upgrades on a real volume done; drift check passing) |
+| A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→…→0006 upgrades on the real volume done; drift check passing) |
 | A25 | Physical iPhone test | 8 | ⬜ |
 | A26 | Packages under one product row; "about 1½ boxes" | 2 | ✅ |
 | A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | 🟨 (inventory parts ✅; pre-cook check in 5) |

@@ -1,6 +1,56 @@
 {
   "components": {
     "schemas": {
+      "Amount": {
+        "description": "An amount in the base unit and in the unit the user chose.",
+        "properties": {
+          "display_quantity": {
+            "description": "Same amount in `display_unit`, trimmed.",
+            "title": "Display Quantity",
+            "type": "string"
+          },
+          "display_unit": {
+            "enum": [
+              "package",
+              "each",
+              "g",
+              "kg",
+              "mg",
+              "oz",
+              "lb",
+              "ml",
+              "l",
+              "cup",
+              "tbsp",
+              "tsp"
+            ],
+            "title": "Display Unit",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Canonical amount in `unit`.",
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity",
+          "unit",
+          "display_quantity",
+          "display_unit"
+        ],
+        "title": "Amount",
+        "type": "object"
+      },
       "BarcodeLookupOut": {
         "properties": {
           "candidate": {
@@ -524,6 +574,242 @@
         "title": "CategoryUpdate",
         "type": "object"
       },
+      "CheckoutLine": {
+        "additionalProperties": false,
+        "description": "One shopping item bought. ``stock: false`` records an untracked purchase (e.g.\npaper towels): allowed only for items without a product, and creates no inventory.",
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "mark_complete": {
+            "default": false,
+            "description": "Mark purchased even if less than the target was bought.",
+            "title": "Mark Complete",
+            "type": "boolean"
+          },
+          "package_count": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Package Count",
+            "type": "integer"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to the item's product; links a free-text item.",
+            "title": "Product Id"
+          },
+          "purchase_total": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total paid for this line (all packages).",
+            "title": "Purchase Total"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Amount per package.",
+            "title": "Quantity"
+          },
+          "quantity_estimated": {
+            "default": false,
+            "title": "Quantity Estimated",
+            "type": "boolean"
+          },
+          "quantity_mode": {
+            "default": "measured",
+            "enum": [
+              "measured",
+              "unknown"
+            ],
+            "title": "Quantity Mode",
+            "type": "string"
+          },
+          "shopping_item_id": {
+            "format": "uuid",
+            "title": "Shopping Item Id",
+            "type": "string"
+          },
+          "stock": {
+            "default": true,
+            "title": "Stock",
+            "type": "boolean"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "shopping_item_id",
+          "expected_version"
+        ],
+        "title": "CheckoutLine",
+        "type": "object"
+      },
+      "CheckoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CheckoutLine"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "merchant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "maxLength": 120,
+            "title": "Merchant"
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "CheckoutRequest",
+        "type": "object"
+      },
+      "CheckoutResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "event_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "receipt_id": {
+            "format": "uuid",
+            "title": "Receipt Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt_id",
+          "batches",
+          "event_ids",
+          "items"
+        ],
+        "title": "CheckoutResponse",
+        "type": "object"
+      },
       "CorrectRequest": {
         "additionalProperties": false,
         "description": "Set the remaining amount. Give target_quantity + unit, or remaining_fraction\n(e.g. 0.5 for \"about half left\", applied to the current amount under lock).",
@@ -637,6 +923,18 @@
             "title": "Food Finds Today",
             "type": "array"
           },
+          "low_stock": {
+            "description": "Up to 8 products below their low-stock threshold, lowest first.",
+            "items": {
+              "$ref": "#/components/schemas/LowStockItem"
+            },
+            "title": "Low Stock",
+            "type": "array"
+          },
+          "low_stock_count": {
+            "title": "Low Stock Count",
+            "type": "integer"
+          },
           "products_in_stock": {
             "title": "Products In Stock",
             "type": "integer"
@@ -671,7 +969,9 @@
           "expiring_soon",
           "reminders_due",
           "reminders_due_count",
-          "food_finds_today"
+          "food_finds_today",
+          "low_stock",
+          "low_stock_count"
         ],
         "title": "DashboardOut",
         "type": "object"
@@ -1474,6 +1774,191 @@
         "title": "InventoryRow",
         "type": "object"
       },
+      "ItemCreate": {
+        "additionalProperties": false,
+        "description": "Free text (label) or a product (label defaults to its name), optional amount.",
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "package",
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "title": "ItemCreate",
+        "type": "object"
+      },
+      "ItemUpdate": {
+        "additionalProperties": false,
+        "description": "Omitted fields are unchanged. ``checked`` ticks or unticks the item (never stock).\n``product_id: null`` unlinks the product; ``quantity: null`` clears the amount.",
+        "properties": {
+          "checked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "pattern": "^\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "package",
+                  "each",
+                  "g",
+                  "kg",
+                  "mg",
+                  "oz",
+                  "lb",
+                  "ml",
+                  "l",
+                  "cup",
+                  "tbsp",
+                  "tsp"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "ItemUpdate",
+        "type": "object"
+      },
       "LeftoverCreate": {
         "additionalProperties": false,
         "description": "Quick leftover capture: reuse a leftover product by name, or create one.",
@@ -1774,6 +2259,92 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "LowStockItem": {
+        "properties": {
+          "confidence": {
+            "description": "incomplete when unknown-amount packages could cover the shortfall.",
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "default_location_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Location Id"
+          },
+          "min": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "on_list": {
+            "description": "An open or checked item for this product exists.",
+            "title": "On List",
+            "type": "boolean"
+          },
+          "package_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Label"
+          },
+          "pending": {
+            "description": "Still to buy on open/checked items of active lists.",
+            "title": "Pending",
+            "type": "string"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/StockLevel"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Amount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "max(0, min - stock - pending), rounded up to whole packages when the threshold is in packages. Null when nothing more is needed."
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "default_location_id",
+          "package_label",
+          "min",
+          "stock",
+          "confidence",
+          "pending",
+          "on_list",
+          "suggested"
+        ],
+        "title": "LowStockItem",
         "type": "object"
       },
       "MeResponse": {
@@ -2241,6 +2812,46 @@
         "title": "ProductPage",
         "type": "object"
       },
+      "ProductThresholdOut": {
+        "properties": {
+          "low": {
+            "description": "Enabled threshold and measured stock below it.",
+            "title": "Low",
+            "type": "boolean"
+          },
+          "product_id": {
+            "format": "uuid",
+            "title": "Product Id",
+            "type": "string"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/StockLevel"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThresholdOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "threshold",
+          "stock",
+          "low"
+        ],
+        "title": "ProductThresholdOut",
+        "type": "object"
+      },
       "ProductUpdate": {
         "additionalProperties": false,
         "description": "Omitted fields are unchanged; explicit null clears nullable fields.",
@@ -2388,6 +2999,123 @@
         "title": "ProductUpdate",
         "type": "object"
       },
+      "PurchaseLineOut": {
+        "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Product name, or the item label for untracked lines.",
+            "title": "Label",
+            "type": "string"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "recorded_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Total"
+          },
+          "shopping_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopping Item Id"
+          },
+          "stocked": {
+            "title": "Stocked",
+            "type": "boolean"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "each",
+                  "g",
+                  "ml"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "product_id",
+          "batch_id",
+          "shopping_item_id",
+          "stocked",
+          "quantity",
+          "unit",
+          "recorded_total",
+          "currency"
+        ],
+        "title": "PurchaseLineOut",
+        "type": "object"
+      },
       "ReadyStatus": {
         "properties": {
           "database": {
@@ -2417,6 +3145,114 @@
           "schema_current"
         ],
         "title": "ReadyStatus",
+        "type": "object"
+      },
+      "ReceiptOut": {
+        "properties": {
+          "actor_display_name": {
+            "title": "Actor Display Name",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_count": {
+            "title": "Line Count",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "merchant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "priced_line_count": {
+            "title": "Priced Line Count",
+            "type": "integer"
+          },
+          "recorded_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sum of recorded prices (recorded spend, not necessarily the full bill).",
+            "title": "Recorded Total"
+          }
+        },
+        "required": [
+          "id",
+          "merchant",
+          "occurred_at",
+          "actor_display_name",
+          "line_count",
+          "priced_line_count",
+          "recorded_total",
+          "currency",
+          "lines"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
+      "ReceiptPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ReceiptPage",
         "type": "object"
       },
       "ReminderOut": {
@@ -2940,6 +3776,311 @@
         "title": "ScanSessionOut",
         "type": "object"
       },
+      "ShoppingItemOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "list_id": {
+            "format": "uuid",
+            "title": "List Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Name"
+          },
+          "purchased": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Amount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bought so far (capped at the target)."
+          },
+          "purchased_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased At"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Amount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Target minus bought, when there is a target."
+          },
+          "status": {
+            "enum": [
+              "open",
+              "checked",
+              "purchased"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Amount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "list_id",
+          "product_id",
+          "product_name",
+          "label",
+          "target",
+          "purchased",
+          "remaining",
+          "status",
+          "notes",
+          "version",
+          "created_at",
+          "updated_at",
+          "purchased_at"
+        ],
+        "title": "ShoppingItemOut",
+        "type": "object"
+      },
+      "ShoppingListCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ShoppingListCreate",
+        "type": "object"
+      },
+      "ShoppingListOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "description": "Open and checked items, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recently_purchased": {
+            "description": "Up to 20 purchased items, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemOut"
+            },
+            "title": "Recently Purchased",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "items",
+          "recently_purchased",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ShoppingListOut",
+        "type": "object"
+      },
+      "ShoppingListPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingListSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ShoppingListPage",
+        "type": "object"
+      },
+      "ShoppingListSummary": {
+        "properties": {
+          "checked_count": {
+            "title": "Checked Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_count": {
+            "title": "Open Count",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "open_count",
+          "checked_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ShoppingListSummary",
+        "type": "object"
+      },
+      "ShoppingListUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ShoppingListUpdate",
+        "type": "object"
+      },
       "StockInRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3142,6 +4283,132 @@
           "event_ids"
         ],
         "title": "StockInResponse",
+        "type": "object"
+      },
+      "StockLevel": {
+        "properties": {
+          "measured_total": {
+            "description": "Sum of active measured packages, base unit.",
+            "title": "Measured Total",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "each",
+              "g",
+              "ml"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unknown_package_count": {
+            "description": "Packages with unknown amounts: the real stock may be higher.",
+            "title": "Unknown Package Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "measured_total",
+          "unit",
+          "unknown_package_count"
+        ],
+        "title": "StockLevel",
+        "type": "object"
+      },
+      "SuggestionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LowStockItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SuggestionList",
+        "type": "object"
+      },
+      "ThresholdList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProductThresholdOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ThresholdList",
+        "type": "object"
+      },
+      "ThresholdOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "min": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min",
+          "enabled",
+          "updated_at"
+        ],
+        "title": "ThresholdOut",
+        "type": "object"
+      },
+      "ThresholdSet": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "min_quantity": {
+            "description": "\"Keep at least\" amount.",
+            "maxLength": 24,
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "title": "Min Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "package",
+              "each",
+              "g",
+              "kg",
+              "mg",
+              "oz",
+              "lb",
+              "ml",
+              "l",
+              "cup",
+              "tbsp",
+              "tsp"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min_quantity",
+          "unit"
+        ],
+        "title": "ThresholdSet",
         "type": "object"
       },
       "UserOut": {
@@ -4441,7 +5708,7 @@
     },
     "/api/v1/households/{household_id}/dashboard": {
       "get": {
-        "description": "Stock and expiry summary, due reminders and today's food finds. Low stock arrives\nwith thresholds in Checkpoint 4.",
+        "description": "Stock and expiry summary, due reminders, today's food finds and low stock.",
         "operationId": "dashboard_api_v1_households__household_id__dashboard_get",
         "parameters": [
           {
@@ -5870,6 +7137,239 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/products/{product_id}/threshold": {
+      "delete": {
+        "operationId": "delete_threshold_api_v1_households__household_id__products__product_id__threshold_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Delete Threshold",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "get": {
+        "description": "The product's low-stock threshold (null when none is set) and its current stock.",
+        "operationId": "get_threshold_api_v1_households__household_id__products__product_id__threshold_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductThresholdOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Threshold",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "put": {
+        "description": "Set, change or disable (enabled: false) the 'keep at least' amount.",
+        "operationId": "put_threshold_api_v1_households__household_id__products__product_id__threshold_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductThresholdOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Put Threshold",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/purchases": {
+      "get": {
+        "description": "Shopping trips (checkouts), newest first, with their lines.",
+        "operationId": "list_purchases_api_v1_households__household_id__purchases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Purchases",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/reminders": {
       "get": {
         "operationId": "get_reminders_api_v1_households__household_id__reminders_get",
@@ -6307,6 +7807,637 @@
         "summary": "Update Scan Item",
         "tags": [
           "scanning"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists": {
+      "get": {
+        "description": "Active lists, oldest first (the first one is the household's default list).",
+        "operationId": "list_shopping_lists_api_v1_households__household_id__shopping_lists_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Shopping Lists",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "post": {
+        "operationId": "create_shopping_list_api_v1_households__household_id__shopping_lists_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShoppingListCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Create Shopping List",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists/{list_id}": {
+      "delete": {
+        "description": "Archive; items and purchase history are kept.",
+        "operationId": "archive_shopping_list_api_v1_households__household_id__shopping_lists__list_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Archive Shopping List",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "get": {
+        "operationId": "get_shopping_list_api_v1_households__household_id__shopping_lists__list_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Shopping List",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "patch": {
+        "operationId": "update_shopping_list_api_v1_households__household_id__shopping_lists__list_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShoppingListUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Shopping List",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists/{list_id}/checkout": {
+      "post": {
+        "description": "Stock bought items and record purchases and item progress atomically.",
+        "operationId": "checkout_api_v1_households__household_id__shopping_lists__list_id__checkout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Client-generated UUID. Retry an uncertain request with the same key.",
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Checkout",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists/{list_id}/items": {
+      "post": {
+        "description": "Add free text or a product. 409 ALREADY_EXISTS if the product is already listed.",
+        "operationId": "add_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Add Shopping Item",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists/{list_id}/items/{item_id}": {
+      "delete": {
+        "description": "Remove an open item; items with purchase history are hidden, not deleted.",
+        "operationId": "remove_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Remove Shopping Item",
+        "tags": [
+          "shopping"
+        ]
+      },
+      "patch": {
+        "description": "Edit or tick an open item. Ticking never changes stock; checkout does.",
+        "operationId": "update_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShoppingItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Shopping Item",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/shopping-lists/{list_id}/suggestions": {
+      "get": {
+        "description": "Low-stock products still short after what every active list plans to buy (\u00a77.1).\nNever edits a list.",
+        "operationId": "get_suggestions_api_v1_households__household_id__shopping_lists__list_id__suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "list_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "List Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Suggestions",
+        "tags": [
+          "shopping"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/thresholds": {
+      "get": {
+        "description": "Every product with a threshold, by name (for the settings overview).",
+        "operationId": "list_thresholds_api_v1_households__household_id__thresholds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThresholdList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "List Thresholds",
+        "tags": [
+          "shopping"
         ]
       }
     }

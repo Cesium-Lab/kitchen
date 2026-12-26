@@ -91,6 +91,16 @@ export function signedInRoutes(me: MeResponse = OWNER_ME): Record<string, Handle
     "GET /api/v1/households/:hid/reminders": () =>
       json(200, { today: TODAY, due_count: 0, due: [], upcoming: [] }),
     "GET /api/v1/households/:hid/dashboard": () => json(200, EMPTY_DASHBOARD),
+    "GET /api/v1/households/:hid/shopping-lists": () => json(200, { items: [], next_cursor: null }),
+    "GET /api/v1/households/:hid/products/:pid/threshold": ({ params }) =>
+      json(200, {
+        product_id: params.pid,
+        product_name: "",
+        threshold: null,
+        stock: { measured_total: "0.000000", unit: "each", unknown_package_count: 0 },
+        low: false,
+      }),
+    "GET /api/v1/households/:hid/thresholds": () => json(200, { items: [] }),
   };
 }
 
@@ -106,6 +116,8 @@ export const EMPTY_DASHBOARD = {
   reminders_due: [],
   reminders_due_count: 0,
   food_finds_today: [],
+  low_stock: [],
+  low_stock_count: 0,
 };
 
 export const signedOutRoutes: Record<string, Handler> = {

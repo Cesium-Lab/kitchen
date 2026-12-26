@@ -242,3 +242,45 @@ def test_concurrent_moves_never_duplicate_stock(setup: Setup, db: Session) -> No
     active = db.scalars(select(InventoryBatch).where(InventoryBatch.status == "active")).all()
     assert len(active) == 1
     assert str(active[0].quantity_remaining) == "1000.000000"
+
+
+def test_parallel_checkouts_of_one_item_stock_once(setup: Setup, db: Session) -> None:
+    """A14: two people check out the same shopping item at once (different keys)."""
+    from app.models import PurchaseReceipt
+
+    a, b = setup.apis
+    list_id = a.get(f"{setup.base}/shopping-lists").json()["items"][0]["id"]
+    lbase = f"{setup.base}/shopping-lists/{list_id}"
+    for _ in range(ROUNDS):
+        item = a.post(f"{lbase}/items", {"product_id": setup.product}).json()
+        body = {
+            "lines": [
+                {
+                    "shopping_item_id": item["id"],
+                    "expected_version": item["version"],
+                    "location_id": setup.location,
+                    "quantity": "500",
+                    "unit": "g",
+                }
+            ]
+        }
+
+        def go(api: Api, body: dict[str, Any] = body) -> Response:
+            return api.post(
+                f"{lbase}/checkout", body, headers={"Idempotency-Key": str(uuid.uuid4())}
+            )
+
+        results = run_parallel(partial(go, a), partial(go, b))
+        assert sorted(r.status_code for r in results) == [200, 409]
+        loser = next(r for r in results if r.status_code == 409)
+        assert loser.json()["error"]["code"] in {"STALE_ITEM_VERSION", "CONFLICT"}
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(PurchaseReceipt)) == ROUNDS
+    assert (
+        db.scalar(
+            select(func.count())
+            .select_from(InventoryBatch)
+            .where(InventoryBatch.product_id == uuid.UUID(setup.product))
+        )
+        == ROUNDS
+    )

@@ -11,6 +11,7 @@ from app.models.capture import (
 from app.models.catalog import Category, Location, Product
 from app.models.identity import AuthSession, Household, HouseholdMember, User
 from app.models.inventory import IdempotencyRecord, InventoryBatch, PurchaseLine, StockEvent
+from app.models.shopping import PurchaseReceipt, ShoppingItem, ShoppingList, StockThreshold
 
 __all__ = [
     "NAMING_CONVENTION",
@@ -27,8 +28,12 @@ __all__ = [
     "Product",
     "ProductLookupCache",
     "PurchaseLine",
+    "PurchaseReceipt",
     "ScanSession",
     "ScanSessionItem",
+    "ShoppingItem",
+    "ShoppingList",
     "StockEvent",
+    "StockThreshold",
     "User",
 ]

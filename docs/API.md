@@ -23,8 +23,8 @@ are generated from it (`make openapi`). In development, interactive docs live at
 
   Codes in use: `NOT_AUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404,
   `METHOD_NOT_ALLOWED` 405, `ALREADY_EXISTS` / `HAS_INVENTORY` /
-  `STALE_BATCH_VERSION` / `BATCH_NOT_ACTIVE` / `INSUFFICIENT_STOCK` /
-  `IDEMPOTENCY_CONFLICT` 409, `VALIDATION_ERROR` 422, `RATE_LIMITED` 429,
+  `STALE_BATCH_VERSION` / `STALE_ITEM_VERSION` / `BATCH_NOT_ACTIVE` /
+  `INSUFFICIENT_STOCK` / `IDEMPOTENCY_CONFLICT` / `CONFLICT` 409, `VALIDATION_ERROR` 422, `RATE_LIMITED` 429,
   `INTERNAL_ERROR` 500. Validation errors list field locations but never echo
   submitted values.
 - **Quantities and money are decimal strings** (`"1.5"`, `"7.49"`); JSON numbers are
@@ -36,7 +36,7 @@ are generated from it (`make openapi`). In development, interactive docs live at
   gets 409 `IDEMPOTENCY_CONFLICT`. Explicit actions also need `expected_version`.
 - **Caching:** every API response is `Cache-Control: no-store`.
 
-## Endpoints (Checkpoints 1–3)
+## Endpoints (Checkpoints 1–4)
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
@@ -75,7 +75,16 @@ are generated from it (`make openapi`). In development, interactive docs live at
 | POST | `/households/{H}/food-finds/{id}/images` | multipart `file` (JPEG/PNG/WebP, ≤ 8 MB) → `{id, url, width, height}`. Re-encoded without metadata; at most 4 per find (409); 413 if too large; 422 if not a usable photo. |
 | DELETE | `/households/{H}/food-finds/{id}/images/{image}` | Remove a photo (household only). |
 | GET | `/food-find-images/{image}` | The JPEG. **Any signed-in user**; 401 when signed out (D37). |
-| GET | `/households/{H}/dashboard` | Stock counts, expiry counts, up to 8 use-soon packages, due reminders, today's food finds. |
+| GET | `/households/{H}/dashboard` | Stock counts, expiry counts, up to 8 use-soon packages, due reminders, today's food finds, and up to 8 low-stock products (`low_stock`, `low_stock_count`). |
+| GET / PUT / DELETE | `/households/{H}/products/{id}/threshold` | Low-stock alert. GET returns `{threshold (or null), stock, low}`. PUT `{min_quantity, unit, enabled}`, where `unit` is `package` (needs a package size) or a unit of the product's dimension. DELETE removes it. |
+| GET | `/households/{H}/thresholds` | Every product with an alert, by name, with stock and `low`. |
+| GET / POST | `/households/{H}/shopping-lists` | Active lists, oldest first (the first is the default); `include_archived`. Create `{name}`. |
+| GET / PATCH / DELETE | `/households/{H}/shopping-lists/{id}` | List with open and ticked `items` plus up to 20 `recently_purchased` / rename / archive (keeps history). |
+| POST | `/households/{H}/shopping-lists/{id}/items` | `{label?, product_id?, quantity?, unit?, notes?}`, where `unit` may be `package`. A product already open on the list returns 409 `ALREADY_EXISTS` with `item_id`. |
+| PATCH / DELETE | `/households/{H}/shopping-lists/{id}/items/{item}` | PATCH needs `expected_version` (409 `STALE_ITEM_VERSION`); fields `label`, `product_id` (null unlinks), `quantity`+`unit` (null clears), `notes`, `checked`. Ticking never changes stock. Bought items return 409. DELETE removes, or hides an item with purchase history. |
+| GET | `/households/{H}/shopping-lists/{id}/suggestions` | Low-stock products still short after every active list's open and ticked items (§7.1); `suggested` rounds up to whole packages; `confidence: incomplete` when unknown-amount packages exist. Never edits a list. |
+| POST | `/households/{H}/shopping-lists/{id}/checkout` | Idempotency-Key. `{merchant?, purchased_at?, lines[]}`. Each line has `shopping_item_id`, `expected_version`, `stock` (false only for free-text items), `product_id` (resolves free text), `location_id`, `quantity_mode`, `quantity`+`unit` per package, `package_count`, `expires_on`, `purchase_total`, `currency`, `mark_complete`. All or nothing. Returns `{receipt_id, batches, event_ids, items}`. |
+| GET | `/households/{H}/purchases` | Shopping trips, newest first: lines, `recorded_total` (recorded spend only), `priced_line_count` / `line_count`. |
 
 ## Example: sign in and create a location
 

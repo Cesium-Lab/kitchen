@@ -7,6 +7,7 @@ import { CategoriesSection } from "./CategoriesSection";
 import { HouseholdSection } from "./HouseholdSection";
 import { LocationsSection } from "./LocationsSection";
 import { ProfileSection } from "./ProfileSection";
+import { ThresholdsSection } from "./ThresholdsSection";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: "system", label: "Match device" },
@@ -53,6 +54,7 @@ export function SettingsPage(): ReactElement {
         <HouseholdSection />
         <LocationsSection />
         <CategoriesSection />
+        <ThresholdsSection />
         <ProfileSection />
         <ThemeSection />
       </div>

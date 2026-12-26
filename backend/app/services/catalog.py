@@ -27,7 +27,7 @@ from app.schemas.catalog import (
     ProductCreate,
     ProductUpdate,
 )
-from app.services import inventory
+from app.services import inventory, shopping
 from app.services.units import UnitError, parse_quantity, to_base
 
 _UNIQUE_MESSAGES: dict[str, tuple[str, str]] = {
@@ -271,6 +271,14 @@ def update_product(
                 409,
                 ErrorCode.HAS_INVENTORY,
                 "This product already has inventory history, so its unit can't change.",
+                {"field": "base_unit"},
+            )
+        if shopping.product_shopping_refs(db, household_id, product.id):
+            raise ApiError(
+                409,
+                ErrorCode.CONFLICT,
+                "This product has a low-stock threshold or shopping list amounts in its "
+                "current unit. Clear them before changing the unit.",
                 {"field": "base_unit"},
             )
         if "package_quantity" not in changes:

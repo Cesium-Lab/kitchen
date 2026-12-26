@@ -157,24 +157,40 @@ class StockEvent(Base):
 
 
 class PurchaseLine(Base):
-    """Recorded purchase of one package. The only source of spending figures."""
+    """Recorded purchase of one package (or one untracked item). The only source of
+    spending figures."""
 
     __tablename__ = "purchase_lines"
     __table_args__ = (
         ForeignKeyConstraint(
             ["household_id", "batch_id"], ["inventory_batches.household_id", "inventory_batches.id"]
         ),
+        ForeignKeyConstraint(
+            ["household_id", "receipt_id"],
+            ["purchase_receipts.household_id", "purchase_receipts.id"],
+        ),
+        ForeignKeyConstraint(
+            ["household_id", "shopping_item_id"],
+            ["shopping_items.household_id", "shopping_items.id"],
+        ),
         UniqueConstraint("batch_id"),  # one source line per initially purchased package
+        # Stocked lines point at their package; "bought, don't stock" lines carry a label.
+        CheckConstraint("batch_id IS NOT NULL OR label IS NOT NULL", name="batch_or_label"),
         CheckConstraint("(recorded_total IS NULL) = (currency IS NULL)", name="total_has_currency"),
         CheckConstraint("recorded_total >= 0", name="total_non_negative"),
         Index("ix_purchase_lines_household_occurred", "household_id", "occurred_at"),
+        Index("ix_purchase_lines_receipt", "receipt_id"),
+        Index("ix_purchase_lines_shopping_item", "shopping_item_id"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     household_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("households.id"), nullable=False
     )
-    batch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    batch_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    receipt_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    shopping_item_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    label: Mapped[str | None] = mapped_column(String(120))
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     quantity: Mapped[Decimal | None] = mapped_column(Quantity)
     unit: Mapped[str | None] = mapped_column(String(8))

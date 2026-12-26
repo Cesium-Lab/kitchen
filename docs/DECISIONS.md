@@ -360,3 +360,73 @@ isn't affected.
 - **State:** filters and sort live in the URL. The checkboxes show a click immediately
   and then defer to the URL, because React Router applies URL updates as a deferred
   transition and a controlled checkbox would otherwise flicker back for a moment.
+
+## D39. Shopping: owner choices (2026-12-26)
+
+The owner chose all four recommended options:
+
+- **Amounts in packages when sized.** Item amounts and "keep at least" thresholds can be
+  entered as packages ("2 cartons") when the product has a package size, or in any unit
+  of the product's dimension (lb, cup, …). They're stored in the base unit, with
+  `display_unit` remembering the choice so it's shown back the same way. If a package
+  size is later removed, the amount shows in the base unit.
+- **Checkout = ticked items → one review screen.** Ticking only marks an item as in the
+  cart and never changes stock (A14). "Check out N items" opens a review of the ticked
+  items: product, amount per package, packages, location, best-before, price, and the
+  store and date for the trip. Confirming stocks everything in one request.
+- **"Bought, don't stock".** A free-text item (no product) can be checked out without
+  creating a product or inventory, for non-food purchases. It still records a purchase
+  line (with a label instead of a package), so it shows in the trip history and in
+  recorded spending. Items linked to a product are always stocked.
+- **Thresholds on the product page, plus a Settings list.** Set or change an alert on
+  any product's page. Settings lists every alert with inline change, pause and remove.
+
+## D40. Shopping implementation details
+
+- **One default list per household.** It's created with the household, and migration
+  0006 creates one for every existing household. The API supports several lists. The UI
+  shows the first active list, with a picker when there's more than one.
+- **Items:** free text, or linked to a product. A product can be on a list only once
+  among open and ticked items (409 `ALREADY_EXISTS` with the existing `item_id`), so
+  suggestions never duplicate. Item edits and ticks carry `expected_version`, and a stale
+  version returns 409 `STALE_ITEM_VERSION`, a new error code.
+  - **Linking a product:** this needs the item's amount to fit the product's dimension,
+    or a new amount. 2 lb can't silently become "each".
+  - **Removing:** removing an item deletes it, unless it already has purchase history.
+    Then it's hidden (status `removed`), never deleted. Bought items can't be edited.
+- **Checkout:**
+  - **Transaction:** one transaction, one `Idempotency-Key` (A07). Items are locked in
+    sorted-ID order and each line's `expected_version` is checked. Any failure rolls
+    back everything: packages, events, purchase lines, the receipt, and item progress.
+  - **Stocking:** lines reuse `inventory.stock_in` (kind purchase). Each purchase line
+    links to the receipt and the shopping item.
+  - **Free-text items:** these get resolved at checkout by choosing a product (or
+    creating one first in the UI). An item whose amount doesn't fit the chosen product's
+    unit is rejected until the item is edited.
+  - **Progress:**
+    - Measured stock adds to `purchased_quantity`, capped at the target (spec §4.2).
+      Over-buying stocks everything and marks the item bought.
+    - Buying less than the target leaves the item open with the remainder, unless "done
+      with this item" (`mark_complete`) is ticked.
+    - Items with no amount, and unknown-amount purchases, are marked bought.
+  - **Limits:** one line per item per checkout (spec §5.2).
+- **Suggestions (§7.1):**
+  - **Shortfall:** for each product below an enabled threshold (measured stock only),
+    suggested = threshold − measured stock − what open and ticked items on active lists
+    still need. Only items whose amount is in the product's base unit count toward that.
+  - **Rounding:** suggestions round up to whole packages when the threshold is in
+    packages.
+  - **Item without an amount:** this counts as covering the product.
+  - **Unknown amounts:** if the product has packages with unknown amounts, the
+    suggestion is marked `confidence: incomplete` and the UI says you may already have
+    enough.
+  - **No automatic edits:** nothing is ever added to a list without a tap.
+- **Dashboard:** a "Running low" section with up to 8 products and a total count. It
+  shows "On your list" when the product is already listed.
+- **Purchase history:** `GET H/purchases` lists trips (receipts) with their lines and
+  the recorded total, labelled as recorded spend, along with how many lines were
+  priced. Spending analytics still come in Checkpoint 6.
+- **Unit changes:** changing a product's base unit is blocked (409 `CONFLICT`) while it
+  has a threshold or open list amounts, because those are stored in the old unit.
+- **Ticking feels instant:** the UI updates the list cache optimistically, then rolls
+  back on error and refetches either way.

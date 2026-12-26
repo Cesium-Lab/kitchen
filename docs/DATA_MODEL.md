@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 15+ (developed on 17). Schema revision **0005**. All IDs are UUIDs with a
+PostgreSQL 15+ (developed on 17). Schema revision **0006**. All IDs are UUIDs with a
 `gen_random_uuid()` default. Timestamps are `timestamptz` in UTC. Nothing is
 hard-deleted: catalog rows are archived with `archived_at`.
 
@@ -63,6 +63,16 @@ fabricated.
 | `food_find_images` | Up to 4 per find (enforced in the API). `food_find_id` → `food_finds (household_id, id)`; `content_type` image/jpeg only; `data` BYTEA (re-encoded, no metadata, ≤ 1600 px, `byte_size` ≤ 3 MiB); `width`, `height`, `sha256`, `created_by`. Viewable by any signed-in user by ID (D37). |
 | `food_finds` | `title`, `location_text`, `starts_at`, optional `ends_at` (≥ start), `notes`, `status` upcoming/attended/dismissed, `created_by`, `archived_at`. Never creates stock. "Over" means `COALESCE(ends_at, starts_at + 3 h)` has passed. |
 
+## Shopping (Checkpoint 4)
+
+| Table | Notes |
+| ----- | ----- |
+| `stock_thresholds` | "Keep at least" per product: UNIQUE (household, product); `min_quantity` > 0 in the product's base unit; `display_unit` (`package` or an input unit) remembers how it was entered; `enabled`. None by default. |
+| `shopping_lists` | `name`, `status` active/archived, `created_by` (NULL for the list created with the household). One default list per household (D40). |
+| `shopping_items` | `list_id` and optional `product_id` (composite FKs); `label`; `target_quantity` (> 0, base unit) with `unit` each/g/ml and `display_unit`, all three set or all NULL; `purchased_quantity` (NULL, or > 0 and ≤ target); `status` open/checked/purchased/removed; `notes`; `version`; `created_by`; `purchased_at`. Ticking (`checked`) never changes stock. Items with purchase history are never deleted (`removed`). |
+| `purchase_receipts` | One per checkout (a shopping trip): `merchant`, `occurred_at`, `actor_user_id`. Not OCR. |
+| `purchase_lines` (changed) | Added `receipt_id` and `shopping_item_id` (composite FKs) and `label`. `batch_id` is now nullable for "bought, don't stock" lines, which carry the item label instead (CHECK: a batch or a label). Still one line per purchased package. |
+
 ## Archival rules
 
 - Archiving a location or category keeps existing product references; new references
@@ -71,7 +81,8 @@ fabricated.
   restored (`POST .../restore`).
 - Archiving a location or product with active stock is rejected (409
   `HAS_INVENTORY`), and so is changing a product's `base_unit` once it has any
-  inventory history. A product's stock-in takes a `FOR SHARE` lock on the product and a
+  inventory history, or while it has a low-stock threshold or open shopping-list
+  amounts (those are stored in the old unit). A product's stock-in takes a `FOR SHARE` lock on the product and a
   unit change takes `FOR UPDATE`, so the two can't race.
 
 ## Migrations
@@ -83,8 +94,9 @@ fabricated.
 | `0003`   | Inventory tables, append-only trigger, product package size. The downgrade **drops all inventory history**. |
 | `0004`   | Lookup cache, scan sessions, food finds; `products.kind`, `batches.remind_on` / `recipe_cook_id`. The downgrade drops those tables and reminder dates. |
 | `0005`   | `food_find_images`. The downgrade drops all photos. |
+| `0006`   | Thresholds, shopping lists and items, purchase receipts; purchase-line links and untracked lines; a default list for every household. The downgrade drops the shopping tables and deletes untracked purchase lines. |
 
 Tests check fresh upgrade, stepwise upgrade with a downgrade/upgrade round trip,
-and `alembic check` (models match migrations). Every upgrade (0001 → … → 0005)
+and `alembic check` (models match migrations). Every upgrade (0001 → … → 0006)
 was also run on the persisted Compose volume, each since 0003 after a `pg_dump` backup
 (see IMPLEMENTATION_STATUS).

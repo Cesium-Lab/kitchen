@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.passwords import hash_password
-from app.models import Household, HouseholdMember, User
+from app.models import Household, HouseholdMember, ShoppingList, User
 
 
 class ProvisioningError(ValueError):
@@ -57,6 +57,8 @@ def create_household(db: Session, name: str, timezone: str) -> Household:
         raise ProvisioningError(str(exc)) from exc
     household = Household(name=clean, timezone=timezone)
     db.add(household)
+    db.flush()
+    db.add(ShoppingList(household_id=household.id, name="Shopping list"))  # spec §5.1
     db.flush()
     return household
 

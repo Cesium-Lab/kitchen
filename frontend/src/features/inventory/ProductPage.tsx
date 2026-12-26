@@ -5,6 +5,7 @@ import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
 import { inputClass, primaryButton, secondaryButton, Section } from "../../components/Section";
 import { useHousehold } from "../auth/householdContext";
+import { AddToListButton, ProductThreshold } from "../shopping/ProductShopping";
 import { useCategories, useLocations } from "../settings/api";
 import {
   useProduct,
@@ -211,12 +212,17 @@ export function ProductPage(): ReactElement {
   return (
     <>
       <PageHeader title={p.name}>
-        <Link
-          to={`/inventory/new?product=${p.id}`}
-          className={`${primaryButton} inline-flex items-center`}
-        >
-          Add package
-        </Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link
+            to={`/inventory/new?product=${p.id}`}
+            className={`${primaryButton} inline-flex items-center`}
+          >
+            Add package
+          </Link>
+          {p.archived_at ? null : (
+            <AddToListButton householdId={householdId} productId={p.id} productName={p.name} />
+          )}
+        </div>
       </PageHeader>
       <div className="space-y-4">
         <Section title="In stock">
@@ -239,6 +245,10 @@ export function ProductPage(): ReactElement {
               ))}
             </ul>
           ) : null}
+        </Section>
+
+        <Section title="Low-stock alert">
+          <ProductThreshold householdId={householdId} product={p} />
         </Section>
 
         <Section title="Product details">

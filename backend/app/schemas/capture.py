@@ -12,6 +12,7 @@ from app.schemas.catalog import ProductOut
 from app.schemas.common import Notes, StrictModel
 from app.schemas.inventory import BatchOut
 from app.schemas.quantities import QuantityStr
+from app.schemas.shopping import LowStockItem
 from app.services.barcodes import ScanFormat
 from app.services.units import InputUnit
 
@@ -215,3 +216,7 @@ class DashboardOut(BaseModel):
     reminders_due: list[ReminderOut]
     reminders_due_count: int
     food_finds_today: list[FoodFindOut]
+    low_stock: list[LowStockItem] = Field(
+        description="Up to 8 products below their low-stock threshold, lowest first."
+    )
+    low_stock_count: int

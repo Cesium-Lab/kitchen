@@ -11,6 +11,7 @@ import { ProductPage } from "../features/inventory/ProductPage";
 import { RecipesPage } from "../features/recipes/RecipesPage";
 import { ScanPage } from "../features/scanner/ScanPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
+import { CheckoutPage } from "../features/shopping/CheckoutPage";
 import { ShoppingPage } from "../features/shopping/ShoppingPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { RouteError } from "./RouteError";
@@ -30,6 +31,7 @@ export const routes: RouteObject[] = [
       { path: "food-finds", element: <FoodFindsPage /> },
       { path: "inventory/products/:productId", element: <ProductPage /> },
       { path: "shopping", element: <ShoppingPage /> },
+      { path: "shopping/checkout", element: <CheckoutPage /> },
       { path: "recipes", element: <RecipesPage /> },
       { path: "insights", element: <InsightsPage /> },
       { path: "settings", element: <SettingsPage /> },

@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api.idempotent import IdempotencyKey
 from app.api.v1.inventory import _View
+from app.api.v1.shopping import low_stock_out
 from app.auth.dependencies import CurrentAuth, DbSession, HouseholdContext, HouseholdCtx
 from app.errors import ApiError, ErrorCode, not_found
 from app.integrations.product_lookup import ProductLookup
@@ -47,7 +48,7 @@ from app.schemas.capture import (
     ScanSessionOut,
 )
 from app.schemas.catalog import ProductOut
-from app.services import capture, scanning
+from app.services import capture, scanning, shopping
 from app.services.barcodes import ScanFormat
 from app.services.expiry import BUCKET_ORDER
 from app.services.images import MAX_UPLOAD_BYTES, ImageRejected, process_image
@@ -461,8 +462,7 @@ URGENT = ("past", "today", "within_3_days", "within_warning")
 
 @router.get("/dashboard", response_model=DashboardOut, tags=["dashboard"])
 def dashboard(ctx: HouseholdCtx, db: DbSession, request: Request) -> DashboardOut:
-    """Stock and expiry summary, due reminders and today's food finds. Low stock arrives
-    with thresholds in Checkpoint 4."""
+    """Stock and expiry summary, due reminders, today's food finds and low stock."""
     view = _View(ctx, request, db)
     batches = active_batches(db, ctx.household_id)
     names = dict(
@@ -479,6 +479,7 @@ def dashboard(ctx: HouseholdCtx, db: DbSession, request: Request) -> DashboardOu
         key=lambda o: (BUCKET_ORDER[o.expiry_bucket], o.expires_on or o.created_at.date()),
     )
     due, _ = capture.reminders(db, ctx.household_id, view.today)
+    low = shopping.low_stock(db, ctx.household_id)
     return DashboardOut(
         today=view.today,
         products_in_stock=len({b.product_id for b in batches}),
@@ -492,4 +493,6 @@ def dashboard(ctx: HouseholdCtx, db: DbSession, request: Request) -> DashboardOu
         reminders_due=_reminder_out(view, due),
         reminders_due_count=len(due),
         food_finds_today=[*_finds_out(db, capture.finds_today(db, ctx.household, view.now), view)],
+        low_stock=[low_stock_out(r) for r in low[:8]],
+        low_stock_count=len(low),
     )

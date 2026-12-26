@@ -333,8 +333,7 @@ export interface paths {
     };
     /**
      * Dashboard
-     * @description Stock and expiry summary, due reminders and today's food finds. Low stock arrives
-     *     with thresholds in Checkpoint 4.
+     * @description Stock and expiry summary, due reminders, today's food finds and low stock.
      */
     get: operations["dashboard_api_v1_households__household_id__dashboard_get"];
     put?: never;
@@ -565,6 +564,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/products/{product_id}/threshold": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Threshold
+     * @description The product's low-stock threshold (null when none is set) and its current stock.
+     */
+    get: operations["get_threshold_api_v1_households__household_id__products__product_id__threshold_get"];
+    /**
+     * Put Threshold
+     * @description Set, change or disable (enabled: false) the 'keep at least' amount.
+     */
+    put: operations["put_threshold_api_v1_households__household_id__products__product_id__threshold_put"];
+    post?: never;
+    /** Delete Threshold */
+    delete: operations["delete_threshold_api_v1_households__household_id__products__product_id__threshold_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/purchases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Purchases
+     * @description Shopping trips (checkouts), newest first, with their lines.
+     */
+    get: operations["list_purchases_api_v1_households__household_id__purchases_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/reminders": {
     parameters: {
       query?: never;
@@ -675,10 +719,185 @@ export interface paths {
     patch: operations["update_scan_item_api_v1_households__household_id__scan_sessions__session_id__items__item_id__patch"];
     trace?: never;
   };
+  "/api/v1/households/{household_id}/shopping-lists": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Shopping Lists
+     * @description Active lists, oldest first (the first one is the household's default list).
+     */
+    get: operations["list_shopping_lists_api_v1_households__household_id__shopping_lists_get"];
+    put?: never;
+    /** Create Shopping List */
+    post: operations["create_shopping_list_api_v1_households__household_id__shopping_lists_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/shopping-lists/{list_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Shopping List */
+    get: operations["get_shopping_list_api_v1_households__household_id__shopping_lists__list_id__get"];
+    put?: never;
+    post?: never;
+    /**
+     * Archive Shopping List
+     * @description Archive; items and purchase history are kept.
+     */
+    delete: operations["archive_shopping_list_api_v1_households__household_id__shopping_lists__list_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Shopping List */
+    patch: operations["update_shopping_list_api_v1_households__household_id__shopping_lists__list_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/shopping-lists/{list_id}/checkout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Checkout
+     * @description Stock bought items and record purchases and item progress atomically.
+     */
+    post: operations["checkout_api_v1_households__household_id__shopping_lists__list_id__checkout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/shopping-lists/{list_id}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Shopping Item
+     * @description Add free text or a product. 409 ALREADY_EXISTS if the product is already listed.
+     */
+    post: operations["add_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/shopping-lists/{list_id}/items/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove Shopping Item
+     * @description Remove an open item; items with purchase history are hidden, not deleted.
+     */
+    delete: operations["remove_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__delete"];
+    options?: never;
+    head?: never;
+    /**
+     * Update Shopping Item
+     * @description Edit or tick an open item. Ticking never changes stock; checkout does.
+     */
+    patch: operations["update_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/shopping-lists/{list_id}/suggestions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Suggestions
+     * @description Low-stock products still short after what every active list plans to buy (§7.1).
+     *     Never edits a list.
+     */
+    get: operations["get_suggestions_api_v1_households__household_id__shopping_lists__list_id__suggestions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/thresholds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Thresholds
+     * @description Every product with a threshold, by name (for the settings overview).
+     */
+    get: operations["list_thresholds_api_v1_households__household_id__thresholds_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * Amount
+     * @description An amount in the base unit and in the unit the user chose.
+     */
+    Amount: {
+      /**
+       * Display Quantity
+       * @description Same amount in `display_unit`, trimmed.
+       */
+      display_quantity: string;
+      /**
+       * Display Unit
+       * @enum {string}
+       */
+      display_unit:
+        "package" | "each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp";
+      /**
+       * Quantity
+       * @description Canonical amount in `unit`.
+       */
+      quantity: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+    };
     /** BarcodeLookupOut */
     BarcodeLookupOut: {
       candidate: components["schemas"]["Candidate"] | null;
@@ -854,6 +1073,94 @@ export interface components {
       name?: string | null;
     };
     /**
+     * CheckoutLine
+     * @description One shopping item bought. ``stock: false`` records an untracked purchase (e.g.
+     *     paper towels): allowed only for items without a product, and creates no inventory.
+     */
+    CheckoutLine: {
+      /** Currency */
+      currency?: string | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Expires On */
+      expires_on?: string | null;
+      /** Location Id */
+      location_id?: string | null;
+      /**
+       * Mark Complete
+       * @description Mark purchased even if less than the target was bought.
+       * @default false
+       */
+      mark_complete?: boolean;
+      /**
+       * Package Count
+       * @default 1
+       */
+      package_count?: number;
+      /**
+       * Product Id
+       * @description Defaults to the item's product; links a free-text item.
+       */
+      product_id?: string | null;
+      /**
+       * Purchase Total
+       * @description Total paid for this line (all packages).
+       */
+      purchase_total?: string | null;
+      /**
+       * Quantity
+       * @description Amount per package.
+       */
+      quantity?: string | null;
+      /**
+       * Quantity Estimated
+       * @default false
+       */
+      quantity_estimated?: boolean;
+      /**
+       * Quantity Mode
+       * @default measured
+       * @enum {string}
+       */
+      quantity_mode?: "measured" | "unknown";
+      /**
+       * Shopping Item Id
+       * Format: uuid
+       */
+      shopping_item_id: string;
+      /**
+       * Stock
+       * @default true
+       */
+      stock?: boolean;
+      /** Unit */
+      unit?:
+        ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
+    };
+    /** CheckoutRequest */
+    CheckoutRequest: {
+      /** Lines */
+      lines: components["schemas"]["CheckoutLine"][];
+      /** Merchant */
+      merchant?: string | null;
+      /** Purchased At */
+      purchased_at?: string | null;
+    };
+    /** CheckoutResponse */
+    CheckoutResponse: {
+      /** Batches */
+      batches: components["schemas"]["BatchOut"][];
+      /** Event Ids */
+      event_ids: string[];
+      /** Items */
+      items: components["schemas"]["ShoppingItemOut"][];
+      /**
+       * Receipt Id
+       * Format: uuid
+       */
+      receipt_id: string;
+    };
+    /**
      * CorrectRequest
      * @description Set the remaining amount. Give target_quantity + unit, or remaining_fraction
      *     (e.g. 0.5 for "about half left", applied to the current amount under lock).
@@ -894,6 +1201,13 @@ export interface components {
       };
       /** Food Finds Today */
       food_finds_today: components["schemas"]["FoodFindOut"][];
+      /**
+       * Low Stock
+       * @description Up to 8 products below their low-stock threshold, lowest first.
+       */
+      low_stock: components["schemas"]["LowStockItem"][];
+      /** Low Stock Count */
+      low_stock_count: number;
       /** Products In Stock */
       products_in_stock: number;
       /** Reminders Due */
@@ -1192,6 +1506,73 @@ export interface components {
       unknown_package_count: number;
     };
     /**
+     * ItemCreate
+     * @description Free text (label) or a product (label defaults to its name), optional amount.
+     */
+    ItemCreate: {
+      /** Label */
+      label?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Product Id */
+      product_id?: string | null;
+      /** Quantity */
+      quantity?: string | null;
+      /** Unit */
+      unit?:
+        | (
+            | "package"
+            | "each"
+            | "g"
+            | "kg"
+            | "mg"
+            | "oz"
+            | "lb"
+            | "ml"
+            | "l"
+            | "cup"
+            | "tbsp"
+            | "tsp"
+          )
+        | null;
+    };
+    /**
+     * ItemUpdate
+     * @description Omitted fields are unchanged. ``checked`` ticks or unticks the item (never stock).
+     *     ``product_id: null`` unlinks the product; ``quantity: null`` clears the amount.
+     */
+    ItemUpdate: {
+      /** Checked */
+      checked?: boolean | null;
+      /** Expected Version */
+      expected_version: number;
+      /** Label */
+      label?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Product Id */
+      product_id?: string | null;
+      /** Quantity */
+      quantity?: string | null;
+      /** Unit */
+      unit?:
+        | (
+            | "package"
+            | "each"
+            | "g"
+            | "kg"
+            | "mg"
+            | "oz"
+            | "lb"
+            | "ml"
+            | "l"
+            | "cup"
+            | "tbsp"
+            | "tsp"
+          )
+        | null;
+    };
+    /**
      * LeftoverCreate
      * @description Quick leftover capture: reuse a leftover product by name, or create one.
      */
@@ -1286,6 +1667,40 @@ export interface components {
       email: string;
       /** Password */
       password: string;
+    };
+    /** LowStockItem */
+    LowStockItem: {
+      /**
+       * Confidence
+       * @description incomplete when unknown-amount packages could cover the shortfall.
+       * @enum {string}
+       */
+      confidence: "complete" | "incomplete";
+      /** Default Location Id */
+      default_location_id: string | null;
+      min: components["schemas"]["Amount"];
+      /**
+       * On List
+       * @description An open or checked item for this product exists.
+       */
+      on_list: boolean;
+      /** Package Label */
+      package_label: string | null;
+      /**
+       * Pending
+       * @description Still to buy on open/checked items of active lists.
+       */
+      pending: string;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
+      stock: components["schemas"]["StockLevel"];
+      /** @description max(0, min - stock - pending), rounded up to whole packages when the threshold is in packages. Null when nothing more is needed. */
+      suggested: components["schemas"]["Amount"] | null;
     };
     /** MeResponse */
     MeResponse: {
@@ -1434,6 +1849,23 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** ProductThresholdOut */
+    ProductThresholdOut: {
+      /**
+       * Low
+       * @description Enabled threshold and measured stock below it.
+       */
+      low: boolean;
+      /**
+       * Product Id
+       * Format: uuid
+       */
+      product_id: string;
+      /** Product Name */
+      product_name: string;
+      stock: components["schemas"]["StockLevel"];
+      threshold: components["schemas"]["ThresholdOut"] | null;
+    };
     /**
      * ProductUpdate
      * @description Omitted fields are unchanged; explicit null clears nullable fields.
@@ -1467,6 +1899,35 @@ export interface components {
       package_unit?:
         ("each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp") | null;
     };
+    /** PurchaseLineOut */
+    PurchaseLineOut: {
+      /** Batch Id */
+      batch_id: string | null;
+      /** Currency */
+      currency: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Label
+       * @description Product name, or the item label for untracked lines.
+       */
+      label: string;
+      /** Product Id */
+      product_id: string | null;
+      /** Quantity */
+      quantity: string | null;
+      /** Recorded Total */
+      recorded_total: string | null;
+      /** Shopping Item Id */
+      shopping_item_id: string | null;
+      /** Stocked */
+      stocked: boolean;
+      /** Unit */
+      unit: ("each" | "g" | "ml") | null;
+    };
     /** ReadyStatus */
     ReadyStatus: {
       /**
@@ -1481,6 +1942,43 @@ export interface components {
        * @enum {string}
        */
       status: "ready" | "not_ready";
+    };
+    /** ReceiptOut */
+    ReceiptOut: {
+      /** Actor Display Name */
+      actor_display_name: string;
+      /** Currency */
+      currency: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line Count */
+      line_count: number;
+      /** Lines */
+      lines: components["schemas"]["PurchaseLineOut"][];
+      /** Merchant */
+      merchant: string | null;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Priced Line Count */
+      priced_line_count: number;
+      /**
+       * Recorded Total
+       * @description Sum of recorded prices (recorded spend, not necessarily the full bill).
+       */
+      recorded_total: string | null;
+    };
+    /** ReceiptPage */
+    ReceiptPage: {
+      /** Items */
+      items: components["schemas"]["ReceiptOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
     };
     /** ReminderOut */
     ReminderOut: {
@@ -1647,6 +2145,132 @@ export interface components {
        */
       status: "open" | "committed" | "abandoned";
     };
+    /** ShoppingItemOut */
+    ShoppingItemOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /**
+       * List Id
+       * Format: uuid
+       */
+      list_id: string;
+      /** Notes */
+      notes: string | null;
+      /** Product Id */
+      product_id: string | null;
+      /** Product Name */
+      product_name: string | null;
+      /** @description Bought so far (capped at the target). */
+      purchased: components["schemas"]["Amount"] | null;
+      /** Purchased At */
+      purchased_at: string | null;
+      /** @description Target minus bought, when there is a target. */
+      remaining: components["schemas"]["Amount"] | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "open" | "checked" | "purchased";
+      target: components["schemas"]["Amount"] | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
+    /** ShoppingListCreate */
+    ShoppingListCreate: {
+      /** Name */
+      name: string;
+    };
+    /** ShoppingListOut */
+    ShoppingListOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Items
+       * @description Open and checked items, oldest first.
+       */
+      items: components["schemas"]["ShoppingItemOut"][];
+      /** Name */
+      name: string;
+      /**
+       * Recently Purchased
+       * @description Up to 20 purchased items, newest first.
+       */
+      recently_purchased: components["schemas"]["ShoppingItemOut"][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "archived";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ShoppingListPage */
+    ShoppingListPage: {
+      /** Items */
+      items: components["schemas"]["ShoppingListSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** ShoppingListSummary */
+    ShoppingListSummary: {
+      /** Checked Count */
+      checked_count: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Open Count */
+      open_count: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "archived";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ShoppingListUpdate */
+    ShoppingListUpdate: {
+      /** Name */
+      name: string;
+    };
     /** StockInRequest */
     StockInRequest: {
       /** Expires On */
@@ -1718,6 +2342,64 @@ export interface components {
       batches: components["schemas"]["BatchOut"][];
       /** Event Ids */
       event_ids: string[];
+    };
+    /** StockLevel */
+    StockLevel: {
+      /**
+       * Measured Total
+       * @description Sum of active measured packages, base unit.
+       */
+      measured_total: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit: "each" | "g" | "ml";
+      /**
+       * Unknown Package Count
+       * @description Packages with unknown amounts: the real stock may be higher.
+       */
+      unknown_package_count: number;
+    };
+    /** SuggestionList */
+    SuggestionList: {
+      /** Items */
+      items: components["schemas"]["LowStockItem"][];
+    };
+    /** ThresholdList */
+    ThresholdList: {
+      /** Items */
+      items: components["schemas"]["ProductThresholdOut"][];
+    };
+    /** ThresholdOut */
+    ThresholdOut: {
+      /** Enabled */
+      enabled: boolean;
+      min: components["schemas"]["Amount"];
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ThresholdSet */
+    ThresholdSet: {
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled?: boolean;
+      /**
+       * Min Quantity
+       * @description "Keep at least" amount.
+       */
+      min_quantity: string;
+      /**
+       * Unit
+       * @enum {string}
+       */
+      unit:
+        "package" | "each" | "g" | "kg" | "mg" | "oz" | "lb" | "ml" | "l" | "cup" | "tbsp" | "tsp";
     };
     /** UserOut */
     UserOut: {
@@ -3213,6 +3895,138 @@ export interface operations {
       };
     };
   };
+  get_threshold_api_v1_households__household_id__products__product_id__threshold_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductThresholdOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  put_threshold_api_v1_households__household_id__products__product_id__threshold_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ThresholdSet"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductThresholdOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  delete_threshold_api_v1_households__household_id__products__product_id__threshold_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_purchases_api_v1_households__household_id__purchases_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceiptPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   get_reminders_api_v1_households__household_id__reminders_get: {
     parameters: {
       query?: never;
@@ -3463,6 +4277,378 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ScanItemOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_shopping_lists_api_v1_households__household_id__shopping_lists_get: {
+    parameters: {
+      query?: {
+        include_archived?: boolean;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingListPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_shopping_list_api_v1_households__household_id__shopping_lists_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShoppingListCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingListOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_shopping_list_api_v1_households__household_id__shopping_lists__list_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingListOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_shopping_list_api_v1_households__household_id__shopping_lists__list_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_shopping_list_api_v1_households__household_id__shopping_lists__list_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShoppingListUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingListOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  checkout_api_v1_households__household_id__shopping_lists__list_id__checkout_post: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated UUID. Retry an uncertain request with the same key. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CheckoutRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  add_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ItemCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingItemOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  remove_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        item_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_shopping_item_api_v1_households__household_id__shopping_lists__list_id__items__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        item_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ItemUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShoppingItemOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_suggestions_api_v1_households__household_id__shopping_lists__list_id__suggestions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        list_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SuggestionList"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_thresholds_api_v1_households__household_id__thresholds_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ThresholdList"];
         };
       };
       /** @description Error (see error.code) */

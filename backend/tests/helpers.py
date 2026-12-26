@@ -85,5 +85,8 @@ class Api:
     def patch(self, path: str, json: Any = None, headers: dict[str, str] | None = None) -> Response:
         return self.client.patch(f"/api/v1{path}", json=json, headers=self._headers(headers))
 
+    def put(self, path: str, json: Any = None, headers: dict[str, str] | None = None) -> Response:
+        return self.client.put(f"/api/v1{path}", json=json, headers=self._headers(headers))
+
     def delete(self, path: str, headers: dict[str, str] | None = None) -> Response:
         return self.client.delete(f"/api/v1{path}", headers=self._headers(headers))
