@@ -6,11 +6,11 @@
 export const MAX_EDGE = 1600;
 export const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp";
 
-export async function prepareForUpload(file: File): Promise<Blob> {
+export async function prepareForUpload(file: File, maxEdge = MAX_EDGE): Promise<Blob> {
   if (typeof createImageBitmap !== "function" || typeof document === "undefined") return file;
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     if (scale === 1 && file.size < 1_500_000) {
       bitmap.close();
       return file;

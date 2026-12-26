@@ -586,3 +586,14 @@ flavor words, and for a "flavor map" to be recorded as a planned feature.
 - **Analytics** move after the MVP: spending and coverage, waste and consumption, date
   ranges and charts (A17).
 - **Next after 6:** the UI polish pass, ahead of the phone app and deployment.
+
+## D47. Shopping trips and receipt photos
+
+- **Photo access:** receipt photos are household-only (unlike food-find photos, D37),
+  served under the household path.
+- **Photo limits:** at most 6 per trip, kept at up to 2400 px so small print stays
+  legible.
+- **Dates:** changing a trip's date moves its purchase lines too, so later spending
+  figures use the trip's date (spec §7.2). Future dates are refused.
+- **Photo at checkout:** a receipt photo can be picked at checkout. If its upload fails,
+  the checkout still stands and the trip page asks for the photo again.

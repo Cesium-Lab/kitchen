@@ -36,7 +36,7 @@ are generated from it (`make openapi`). In development, interactive docs live at
   gets 409 `IDEMPOTENCY_CONFLICT`. Explicit actions also need `expected_version`.
 - **Caching:** every API response is `Cache-Control: no-store`.
 
-## Endpoints (Checkpoints 1–5)
+## Endpoints (Checkpoints 1–6)
 
 | Method | Path | Notes |
 | ------ | ---- | ----- |
@@ -94,7 +94,11 @@ are generated from it (`make openapi`). In development, interactive docs live at
 | GET | `/households/{H}/starter-recipes/{slug}` | A starter with suggested product `matches` (exact, partial, staple or none), availability, `copied_recipe_id` and linked starter titles. |
 | POST | `/households/{H}/starter-recipes/{slug}/copy` | `{products?: [uuid\|null per ingredient]}`; matches are used when omitted. 409 `ALREADY_EXISTS` if already copied. |
 | POST | `/households/{H}/leftovers` (added) | Optional `recipe_cook_id` links the leftover to the cook it came from. |
-| GET | `/households/{H}/purchases` | Shopping trips, newest first: lines, `recorded_total` (recorded spend only), `priced_line_count` / `line_count`. |
+| GET | `/households/{H}/purchases` | Shopping trips, newest first: lines, `recorded_total` (recorded spend only), `priced_line_count` / `line_count`, `images`. |
+| GET / PATCH | `/households/{H}/purchases/{id}` | One trip / edit `{merchant?, occurred_at?}`. A new date moves the trip's purchase lines; future dates 422. |
+| POST | `/households/{H}/purchases/{id}/images` | multipart `file` (JPEG/PNG/WebP, ≤ 8 MB) → `{id, url, width, height}`. Re-encoded without metadata, ≤ 2400 px; at most 6 per trip (409). |
+| DELETE | `/households/{H}/purchases/{id}/images/{image}` | Remove a receipt photo. |
+| GET | `/households/{H}/purchase-images/{image}` | The JPEG, for household members only (404 otherwise, 401 signed out). |
 
 ## Example: sign in and create a location
 

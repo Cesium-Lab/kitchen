@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 
 import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
-import { inputClass, primaryButton } from "../../components/Section";
+import { inputClass, primaryButton, secondaryButton } from "../../components/Section";
 import { useHousehold } from "../auth/householdContext";
 import { useRecipes, useStarters } from "./api";
 import { AvailabilityText } from "./AvailabilityText";
@@ -21,9 +21,14 @@ export function RecipesPage(): ReactElement {
   return (
     <>
       <PageHeader title="Recipes">
-        <Link to="/recipes/new" className={`${primaryButton} inline-flex items-center`}>
-          New recipe
-        </Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link to="/recipes/flavor-map" className={`${secondaryButton} inline-flex items-center`}>
+            Flavor map
+          </Link>
+          <Link to="/recipes/new" className={`${primaryButton} inline-flex items-center`}>
+            New recipe
+          </Link>
+        </div>
       </PageHeader>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div role="tablist" aria-label="Recipe collections" className="flex gap-1">

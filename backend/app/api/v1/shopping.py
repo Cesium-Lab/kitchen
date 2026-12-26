@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import uuid
-from decimal import Decimal
 
 from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import JSONResponse
@@ -11,10 +10,9 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.idempotent import IdempotencyKey
-from app.api.pagination import DEFAULT_LIMIT, Cursor, Limit, decode_offset, encode_offset
 from app.api.v1.inventory import _View
 from app.auth.dependencies import DbSession, HouseholdCtx
-from app.models import Product, ShoppingItem, ShoppingList, StockThreshold, User
+from app.models import Product, ShoppingItem, ShoppingList, StockThreshold
 from app.schemas.shopping import (
     CheckoutRequest,
     CheckoutResponse,
@@ -22,9 +20,6 @@ from app.schemas.shopping import (
     ItemUpdate,
     LowStockItem,
     ProductThresholdOut,
-    PurchaseLineOut,
-    ReceiptOut,
-    ReceiptPage,
     ShoppingItemOut,
     ShoppingListCreate,
     ShoppingListOut,
@@ -344,63 +339,3 @@ def checkout(
 
     payload = {"list_id": str(list_id), "body": body.model_dump(mode="json")}
     return view.mutate("shopping_checkout", key, payload, action)
-
-
-# ---- purchase history ----------------------------------------------------------------------
-
-
-@router.get("/purchases", response_model=ReceiptPage)
-def list_purchases(
-    ctx: HouseholdCtx, db: DbSession, limit: Limit = DEFAULT_LIMIT, cursor: Cursor = None
-) -> ReceiptPage:
-    """Shopping trips (checkouts), newest first, with their lines."""
-    offset = decode_offset(cursor)
-    receipts, more = shopping.receipts_page(db, ctx.household_id, offset, limit)
-    lines = shopping.receipt_lines(db, ctx.household_id, [r.id for r in receipts])
-    names = dict(
-        db.execute(
-            select(User.id, User.display_name).where(
-                User.id.in_({r.actor_user_id for r in receipts})
-            )
-        ).all()
-    )
-    by_receipt: dict[uuid.UUID, list[PurchaseLineOut]] = {r.id: [] for r in receipts}
-    totals: dict[uuid.UUID, Decimal] = {}
-    for line, product_id, product_name in lines:
-        assert line.receipt_id is not None
-        by_receipt[line.receipt_id].append(
-            PurchaseLineOut(
-                id=line.id,
-                label=product_name or line.label or "",
-                product_id=product_id,
-                batch_id=line.batch_id,
-                shopping_item_id=line.shopping_item_id,
-                stocked=line.batch_id is not None,
-                quantity=canonical(line.quantity) if line.quantity is not None else None,
-                unit=line.unit,
-                recorded_total=str(line.recorded_total)
-                if line.recorded_total is not None
-                else None,
-                currency=line.currency,
-            )
-        )
-        if line.recorded_total is not None:
-            totals[line.receipt_id] = totals.get(line.receipt_id, ZERO) + line.recorded_total
-    items = []
-    for receipt in receipts:
-        receipt_lines = by_receipt[receipt.id]
-        total = totals.get(receipt.id)
-        items.append(
-            ReceiptOut(
-                id=receipt.id,
-                merchant=receipt.merchant,
-                occurred_at=receipt.occurred_at,
-                actor_display_name=names.get(receipt.actor_user_id, ""),
-                line_count=len(receipt_lines),
-                priced_line_count=sum(1 for ln in receipt_lines if ln.recorded_total is not None),
-                recorded_total=f"{total:.2f}" if total is not None else None,
-                currency=ctx.household.currency if total is not None else None,
-                lines=receipt_lines,
-            )
-        )
-    return ReceiptPage(items=items, next_cursor=encode_offset(offset + limit) if more else None)

@@ -8,7 +8,9 @@ import { useHousehold } from "../auth/householdContext";
 import { useAllProducts, useCreateProduct, type Product } from "../inventory/api";
 import { isValidQuantity } from "../inventory/decimal";
 import { BASE_UNIT_LABELS, UNIT_OPTIONS, type BaseUnit, type InputUnit } from "../inventory/format";
+import { ACCEPTED_TYPES, prepareForUpload } from "../capture/photo";
 import { useLocations } from "../settings/api";
+import { RECEIPT_MAX_EDGE, uploadReceiptImage } from "../trips/api";
 import { itemAmountText, linePrefill } from "./amounts";
 import { useCheckout, useShoppingList, type CheckoutLine, type ShoppingItem } from "./api";
 
@@ -412,6 +414,7 @@ function CheckoutForm({
     ),
   );
   const [merchant, setMerchant] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
   const [day, setDay] = useState(localDate());
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -475,6 +478,16 @@ function CheckoutForm({
           ? `: ${String(packages)} package${packages === 1 ? "" : "s"} added to inventory`
           : ""
       }.`;
+      if (receipt) {
+        try {
+          const photo = await prepareForUpload(receipt, RECEIPT_MAX_EDGE);
+          await uploadReceiptImage(householdId, result.receipt_id, photo);
+        } catch {
+          // The checkout itself succeeded; let the trip page retry the photo.
+          void navigate(`/shopping/trips/${result.receipt_id}?photo=failed`);
+          return;
+        }
+      }
       void navigate(`/shopping?list=${listId}&done=${encodeURIComponent(message)}`);
     } catch {
       // Shown below via ErrorText.
@@ -521,6 +534,20 @@ function CheckoutForm({
                 />
               </label>
             </div>
+            <label className="mt-3 block">
+              <span className="text-sm font-medium">Receipt photo (optional)</span>
+              <input
+                type="file"
+                accept={ACCEPTED_TYPES}
+                onChange={(e) => {
+                  setReceipt(e.target.files?.[0] ?? null);
+                }}
+                className="mt-1 block w-full rounded-lg border border-border bg-bg p-2 text-sm"
+              />
+              <span className="mt-1 block text-xs text-text-muted">
+                Only your household can see it. You can add more on the trip page later.
+              </span>
+            </label>
           </Section>
           {items.map((item) => (
             <LineCard

@@ -424,12 +424,17 @@ function Trips({ householdId }: { householdId: string }): ReactElement | null {
   return (
     <Section title="Shopping trips">
       <ul aria-label="Shopping trips" className="space-y-2">
-        {purchases.data.map((trip) => {
+        {purchases.data.slice(0, 5).map((trip) => {
           const names = [...new Set(trip.lines.map((l) => l.label))];
           return (
             <li key={trip.id} className="border-b border-border pb-2 last:border-b-0">
               <p>
-                <span className="font-medium">{dayText(trip.occurred_at)}</span>
+                <Link
+                  to={`/shopping/trips/${trip.id}`}
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  {dayText(trip.occurred_at)}
+                </Link>
                 {trip.merchant ? <span> · {trip.merchant}</span> : null}
                 <span className="text-text-muted">
                   {" "}
@@ -450,6 +455,9 @@ function Trips({ householdId }: { householdId: string }): ReactElement | null {
           );
         })}
       </ul>
+      <Link to="/shopping/trips" className="mt-2 inline-block font-medium text-accent underline">
+        All trips and receipt photos
+      </Link>
     </Section>
   );
 }

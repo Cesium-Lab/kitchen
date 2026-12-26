@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 15+ (developed on 17). Schema revision **0008**. All IDs are UUIDs with a
+PostgreSQL 15+ (developed on 17). Schema revision **0009**. All IDs are UUIDs with a
 `gen_random_uuid()` default. Timestamps are `timestamptz` in UTC. Nothing is
 hard-deleted: catalog rows are archived with `archived_at`.
 
@@ -70,7 +70,8 @@ fabricated.
 | `stock_thresholds` | "Keep at least" per product: UNIQUE (household, product); `min_quantity` > 0 in the product's base unit; `display_unit` (`package` or an input unit) remembers how it was entered; `enabled`. None by default. |
 | `shopping_lists` | `name`, `status` active/archived, `created_by` (NULL for the list created with the household). One default list per household (D40). |
 | `shopping_items` | `list_id` and optional `product_id` (composite FKs); `label`; `target_quantity` (> 0, base unit) with `unit` each/g/ml and `display_unit`, all three set or all NULL; `purchased_quantity` (NULL, or > 0 and ≤ target); `status` open/checked/purchased/removed; `notes`; `version`; `created_by`; `purchased_at`. Ticking (`checked`) never changes stock. Items with purchase history are never deleted (`removed`). |
-| `purchase_receipts` | One per checkout (a shopping trip): `merchant`, `occurred_at`, `actor_user_id`. Not OCR. |
+| `purchase_receipts` | One per checkout (a shopping trip): `merchant`, `occurred_at`, `actor_user_id`, `updated_at` (0009; editable store and date). Not OCR. |
+| `purchase_receipt_images` | Receipt photos (0009): `receipt_id` → `purchase_receipts (household_id, id)`; JPEG only, re-encoded without metadata, ≤ 2400 px, ≤ 3 MiB; at most 6 per trip (API). Household members only. |
 | `purchase_lines` (changed) | Added `receipt_id` and `shopping_item_id` (composite FKs) and `label`. `batch_id` is now nullable for "bought, don't stock" lines, which carry the item label instead (CHECK: a batch or a label). Still one line per purchased package. |
 
 ## Recipes (Checkpoint 5)
@@ -105,11 +106,12 @@ Starter recipes are bundled data (`backend/app/data/starter_recipes.json`), not 
 | `0003`   | Inventory tables, append-only trigger, product package size. The downgrade **drops all inventory history**. |
 | `0004`   | Lookup cache, scan sessions, food finds; `products.kind`, `batches.remind_on` / `recipe_cook_id`. The downgrade drops those tables and reminder dates. |
 | `0005`   | `food_find_images`. The downgrade drops all photos. |
+| `0009`   | `purchase_receipt_images`, `purchase_receipts.updated_at`. The downgrade drops all receipt photos. |
 | `0008`   | `recipes.cuisine` and `recipes.flavors` (additive). The downgrade drops both columns. |
 | `0007`   | Recipes, ingredients, cook records; FKs from packages and stock events to cooks. The downgrade drops recipes and cook history. |
 | `0006`   | Thresholds, shopping lists and items, purchase receipts; purchase-line links and untracked lines; a default list for every household. The downgrade drops the shopping tables and deletes untracked purchase lines. |
 
 Tests check fresh upgrade, stepwise upgrade with a downgrade/upgrade round trip,
-and `alembic check` (models match migrations). Every upgrade (0001 → … → 0008)
+and `alembic check` (models match migrations). Every upgrade (0001 → … → 0009)
 was also run on the persisted Compose volume, each since 0003 after a `pg_dump` backup
 (see IMPLEMENTATION_STATUS).

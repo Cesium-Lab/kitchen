@@ -3,10 +3,12 @@
 - Source of truth: `Cesium-Kitchen-Implementation-Spec.md`. Work checkpoint by checkpoint
   (§15). Record deviations and owner choices briefly in `docs/DECISIONS.md`. Never
   report a test as passing unless you ran it.
-- `docs/IMPLEMENTATION_STATUS.md` is a **feature inventory** (owner preference): what the
-  app can do, by area, marked available / partly / planned, plus one short table of the
-  latest verification and the known limitations. Don't log the development process
-  there (bugs found, side sessions, per-run histories); git keeps history.
+- Keep docs minimal (owner preference): code, tests and the generated `openapi.json` are
+  the reference. At the end of a checkpoint, only tick `docs/CHECKLIST.md`, adjust the
+  one-line feature entries in `docs/IMPLEMENTATION_STATUS.md` (available / partly /
+  planned) and its verification table, and add a short `docs/DECISIONS.md` entry only
+  for owner choices or real spec deviations. Don't hand-maintain API/data-model prose or
+  log the development process; git keeps history.
 - Keep `docs/CHECKLIST.md` (checkpoint and acceptance-test checklist) current: tick
   items as they are verified and update the "Current" line at the end of every
   checkpoint.

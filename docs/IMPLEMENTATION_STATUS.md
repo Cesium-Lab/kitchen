@@ -3,9 +3,8 @@
 What Kitchen can do today, by area. History is in git; the reasons behind choices are in
 [DECISIONS.md](DECISIONS.md); checkpoint progress is in [CHECKLIST.md](CHECKLIST.md).
 
-- **Current checkpoint:** 5 (recipes and discovery) complete. **Next:** 6 (shopping
-  trips with receipt photos), then the UI polish pass (D46).
-- **Schema revision:** `0008`
+- **Current checkpoint:** 6 (shopping trips) complete. **Next:** the UI polish pass (D46).
+- **Schema revision:** `0009`
 - **Commit:** working tree on `dev`; the owner commits.
 
 Legend: ✅ available · 🟨 partly · ⬜ planned
@@ -49,8 +48,10 @@ Legend: ✅ available · 🟨 partly · ⬜ planned
 - ✅ Checkout: review the ticked items (product, amount, packages, location, date,
   price, store) and stock them in one step. Partial buys leave the rest on the list.
   Non-food items can be "bought, not tracked".
-- ✅ Recent shopping trips with recorded totals.
-- ⬜ A trips page with receipt photos, Checkpoint 6 (D41).
+- ✅ Shopping trips: each checkout is a trip with its store, date, items and recorded
+  total (with how many items had a price). Store and date are editable afterwards.
+- ✅ Receipt photos on a trip (up to 6, added at checkout or later), visible to your
+  household only. Prices aren't read from them.
 
 ### Recipes
 - ✅ Write and edit recipes. Ingredients can be linked to products or stay free text;
@@ -66,10 +67,11 @@ Legend: ✅ available · 🟨 partly · ⬜ planned
   on request.
 - ✅ Home: **Make something now** (snacks first, "almost" with the missing item,
   "buy X → unlocks N") and **Use something up** (expiring items pre-picked).
-- ✅ Craving and flavor search in suggestions (API); the UI comes with the flavor map.
+- ✅ Craving and flavor search in suggestions.
 - ⬜ Buy-or-make for linked sauces (shortfall → buy, or make from stock).
-- ⬜ Flavor map (craving → flavor → cuisine → dish, trails, list view); a demo-only
-  prototype exists in `frontend/src/features/flavorMap/`.
+- 🟨 Flavor map (Recipes → Flavor map): your recipes and starters arranged by flavor
+  and cuisine, marked can-make-now or missing-one. Trails and saved trails are still
+  planned (D45).
 
 ### Analytics
 - ⬜ Spending and price coverage, waste and consumption by unit: after the MVP (D46).
@@ -78,6 +80,8 @@ Legend: ✅ available · 🟨 partly · ⬜ planned
 - ✅ Docker Compose stack (database, migrations, API, web) on localhost only.
 - ✅ `make backup` / `make backup-test` (dump, checksum, restore check).
 - ✅ Light, dark and system themes; full-width layout.
+- 🟨 The main JavaScript bundle is over 500 kB (a build warning, to split in the polish
+  pass).
 - ⬜ Installable phone app (PWA) and offline state, Checkpoint 8.
 - ⬜ Heart toolbar/catalog, production Compose, reverse proxy, Checkpoint 7.
 
@@ -85,9 +89,9 @@ Legend: ✅ available · 🟨 partly · ⬜ planned
 
 | Check | Result |
 | --- | --- |
-| `make verify` (lint, types, 466 backend tests, 126 frontend tests, build, API drift) | pass |
-| `make test-e2e` (11 flows × Chromium desktop and WebKit iPhone size) | 22 passed |
-| Docker stack on the owner's data, revision 0008 | healthy |
+| `make verify` (lint, types, 476 backend tests, 143 frontend tests, build, API drift) | pass |
+| `make test-e2e` (13 flows × Chromium desktop and WebKit iPhone size) | 26 passed |
+| Docker stack on the owner's data, revision 0009 | healthy |
 
 ## Known limitations and risks
 

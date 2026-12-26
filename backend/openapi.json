@@ -530,6 +530,21 @@
         "title": "Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post",
         "type": "object"
       },
+      "Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post",
+        "type": "object"
+      },
       "Candidate": {
         "properties": {
           "brand": {
@@ -4002,6 +4017,42 @@
         "title": "ReadyStatus",
         "type": "object"
       },
+      "ReceiptImageOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "url": {
+            "description": "Household members only.",
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height",
+          "created_at"
+        ],
+        "title": "ReceiptImageOut",
+        "type": "object"
+      },
       "ReceiptOut": {
         "properties": {
           "actor_display_name": {
@@ -4023,6 +4074,13 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptImageOut"
+            },
+            "title": "Images",
+            "type": "array"
           },
           "line_count": {
             "title": "Line Count",
@@ -4066,18 +4124,25 @@
             ],
             "description": "Sum of recorded prices (recorded spend, not necessarily the full bill).",
             "title": "Recorded Total"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "merchant",
           "occurred_at",
+          "updated_at",
           "actor_display_name",
           "line_count",
           "priced_line_count",
           "recorded_total",
           "currency",
-          "lines"
+          "lines",
+          "images"
         ],
         "title": "ReceiptOut",
         "type": "object"
@@ -4108,6 +4173,38 @@
           "next_cursor"
         ],
         "title": "ReceiptPage",
+        "type": "object"
+      },
+      "ReceiptUpdate": {
+        "additionalProperties": false,
+        "description": "Edit a trip afterwards. Omitted fields are unchanged; ``merchant: null`` clears it.\nChanging the date moves the trip's purchase lines with it (recorded spending).",
+        "properties": {
+          "merchant": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          }
+        },
+        "title": "ReceiptUpdate",
         "type": "object"
       },
       "RecipeCookOut": {
@@ -9320,9 +9417,59 @@
         ]
       }
     },
+    "/api/v1/households/{household_id}/purchase-images/{image_id}": {
+      "get": {
+        "description": "Household members only (D46): receipts can show card digits and spending.",
+        "operationId": "get_receipt_image_api_v1_households__household_id__purchase_images__image_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            },
+            "description": "The receipt photo"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Receipt Image",
+        "tags": [
+          "shopping trips"
+        ]
+      }
+    },
     "/api/v1/households/{household_id}/purchases": {
       "get": {
-        "description": "Shopping trips (checkouts), newest first, with their lines.",
+        "description": "Shopping trips (checkouts), newest first, with their lines and photos.",
         "operationId": "list_purchases_api_v1_households__household_id__purchases_get",
         "parameters": [
           {
@@ -9389,7 +9536,242 @@
         },
         "summary": "List Purchases",
         "tags": [
-          "shopping"
+          "shopping trips"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/purchases/{receipt_id}": {
+      "get": {
+        "operationId": "get_purchase_api_v1_households__household_id__purchases__receipt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Get Purchase",
+        "tags": [
+          "shopping trips"
+        ]
+      },
+      "patch": {
+        "description": "Change the store or date. The date moves the trip's purchase lines with it.",
+        "operationId": "update_purchase_api_v1_households__household_id__purchases__receipt_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Update Purchase",
+        "tags": [
+          "shopping trips"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/purchases/{receipt_id}/images": {
+      "post": {
+        "description": "Attach a receipt photo (JPEG/PNG/WebP, up to 8 MB; at most 6 per trip). Stored\nre-encoded without metadata. Prices are not read from it.",
+        "operationId": "upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptImageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Upload Receipt Image",
+        "tags": [
+          "shopping trips"
+        ]
+      }
+    },
+    "/api/v1/households/{household_id}/purchases/{receipt_id}/images/{image_id}": {
+      "delete": {
+        "operationId": "delete_receipt_image_api_v1_households__household_id__purchases__receipt_id__images__image_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Receipt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Error (see error.code)"
+          }
+        },
+        "summary": "Delete Receipt Image",
+        "tags": [
+          "shopping trips"
         ]
       }
     },

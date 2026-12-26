@@ -11,6 +11,7 @@ from app.api.v1 import (
     inventory,
     recipes,
     shopping,
+    trips,
 )
 from app.schemas.common import ErrorEnvelope
 
@@ -28,6 +29,7 @@ api_router.include_router(catalog.router)
 api_router.include_router(inventory.router)
 api_router.include_router(capture.router)
 api_router.include_router(shopping.router)
+api_router.include_router(trips.router)
 api_router.include_router(recipes.router)
 api_router.include_router(recipes.starter_router)
 api_router.include_router(capture.images_router)

@@ -589,6 +589,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households/{household_id}/purchase-images/{image_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Receipt Image
+     * @description Household members only (D46): receipts can show card digits and spending.
+     */
+    get: operations["get_receipt_image_api_v1_households__household_id__purchase_images__image_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/households/{household_id}/purchases": {
     parameters: {
       query?: never;
@@ -598,12 +618,71 @@ export interface paths {
     };
     /**
      * List Purchases
-     * @description Shopping trips (checkouts), newest first, with their lines.
+     * @description Shopping trips (checkouts), newest first, with their lines and photos.
      */
     get: operations["list_purchases_api_v1_households__household_id__purchases_get"];
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/purchases/{receipt_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Purchase */
+    get: operations["get_purchase_api_v1_households__household_id__purchases__receipt_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Purchase
+     * @description Change the store or date. The date moves the trip's purchase lines with it.
+     */
+    patch: operations["update_purchase_api_v1_households__household_id__purchases__receipt_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/purchases/{receipt_id}/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Receipt Image
+     * @description Attach a receipt photo (JPEG/PNG/WebP, up to 8 MB; at most 6 per trip). Stored
+     *     re-encoded without metadata. Prices are not read from it.
+     */
+    post: operations["upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/purchases/{receipt_id}/images/{image_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Receipt Image */
+    delete: operations["delete_receipt_image_api_v1_households__household_id__purchases__receipt_id__images__image_id__delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1266,6 +1345,14 @@ export interface components {
     };
     /** Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post */
     Body_upload_food_find_image_api_v1_households__household_id__food_finds__find_id__images_post: {
+      /**
+       * File
+       * Format: binary
+       */
+      file: string;
+    };
+    /** Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post */
+    Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post: {
       /**
        * File
        * Format: binary
@@ -2447,6 +2534,28 @@ export interface components {
        */
       status: "ready" | "not_ready";
     };
+    /** ReceiptImageOut */
+    ReceiptImageOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Height */
+      height: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Url
+       * @description Household members only.
+       */
+      url: string;
+      /** Width */
+      width: number;
+    };
     /** ReceiptOut */
     ReceiptOut: {
       /** Actor Display Name */
@@ -2458,6 +2567,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Images */
+      images: components["schemas"]["ReceiptImageOut"][];
       /** Line Count */
       line_count: number;
       /** Lines */
@@ -2476,6 +2587,11 @@ export interface components {
        * @description Sum of recorded prices (recorded spend, not necessarily the full bill).
        */
       recorded_total: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
     };
     /** ReceiptPage */
     ReceiptPage: {
@@ -2483,6 +2599,17 @@ export interface components {
       items: components["schemas"]["ReceiptOut"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /**
+     * ReceiptUpdate
+     * @description Edit a trip afterwards. Omitted fields are unchanged; ``merchant: null`` clears it.
+     *     Changing the date moves the trip's purchase lines with it (recorded spending).
+     */
+    ReceiptUpdate: {
+      /** Merchant */
+      merchant?: string | null;
+      /** Occurred At */
+      occurred_at?: string | null;
     };
     /** RecipeCookOut */
     RecipeCookOut: {
@@ -4854,6 +4981,38 @@ export interface operations {
       };
     };
   };
+  get_receipt_image_api_v1_households__household_id__purchase_images__image_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        image_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The receipt photo */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": unknown;
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   list_purchases_api_v1_households__household_id__purchases_get: {
     parameters: {
       query?: {
@@ -4876,6 +5035,141 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ReceiptPage"];
         };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_purchase_api_v1_households__household_id__purchases__receipt_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        receipt_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceiptOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_purchase_api_v1_households__household_id__purchases__receipt_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        receipt_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReceiptUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceiptOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        receipt_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_receipt_image_api_v1_households__household_id__purchases__receipt_id__images_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceiptImageOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  delete_receipt_image_api_v1_households__household_id__purchases__receipt_id__images__image_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        receipt_id: string;
+        image_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Error (see error.code) */
       default: {

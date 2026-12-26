@@ -7,7 +7,7 @@ checkpoint.
 
 Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · `[ ]` not started
 
-**Current:** Checkpoint 5 complete. Next is Checkpoint 6 (shopping trips with receipt photos), then the UI polish pass.
+**Current:** Checkpoint 6 complete. Next is the UI polish pass.
 
 ---
 
@@ -84,12 +84,12 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Cuisine + flavor words on recipes and starters; craving (`q`) and `flavor` filters on suggestions (D45, migration 0008)
 - **Gate:** [x] A15 · [x] A16 · [x] A27 (recipe parts) · [x] A30 · [x] recipe UI E2E · [x] A02 cook cases
 
-## [ ] 6: Shopping trips (MVP scope, owner decision D46)
+## [x] 6: Shopping trips (MVP scope, owner decision D46)
 
-- [ ] A trips page and trip detail (store, date, items, recorded total, priced coverage) (D41)
-- [ ] Edit a trip's store and date afterwards
-- [ ] Receipt photos on a trip (add at checkout or later; view, remove), stored like food-find photos. Prices stay typed in
-- **Gate:** [ ] trip and receipt-photo tests incl. cross-household isolation · [ ] trips UI E2E
+- [x] A trips page and trip detail (store, date, items, recorded total, priced coverage) (D41)
+- [x] Edit a trip's store and date afterwards
+- [x] Receipt photos on a trip (add at checkout or later; view, remove), household-only. Prices stay typed in
+- **Gate:** [x] trip and receipt-photo tests incl. cross-household isolation · [x] trips UI E2E
 
 ## [ ] Next: UI polish pass (owner priority after 6, D46)
 
@@ -112,11 +112,11 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 ## [ ] Planned: Flavor map (owner request, D45; after Checkpoint 5 or with the Checkpoint 8 UI work)
 
 - [x] Data: cuisine, flavors, craving/flavor search ranked by tier (Checkpoint 5)
-- [~] Demo-only prototype in `frontend/src/features/flavorMap/` (side session)
+- [x] Flavor map page on real data at /recipes/flavor-map (side session)
 - [ ] Pan/zoom map: craving search → flavor hub → cuisine branches → dishes (✓ can make now / + missing one)
 - [ ] "Follow <flavor> → <dish in another cuisine>" trails, saved trails (§16.4 pairings)
 - [ ] Automatic layout for any number of recipes; equivalent list view (A19)
-- [ ] Wire to `GET H/recipes`, `GET /starter-recipes`, `GET H/recipe-suggestions?q=&flavor=`
+- [x] Wired to your recipes and the starters
 
 ## [ ] 8: Release readiness
 
