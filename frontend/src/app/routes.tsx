@@ -1,0 +1,27 @@
+import type { RouteObject } from "react-router";
+
+import { InsightsPage } from "../features/analytics/InsightsPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { InventoryPage } from "../features/inventory/InventoryPage";
+import { RecipesPage } from "../features/recipes/RecipesPage";
+import { SettingsPage } from "../features/settings/SettingsPage";
+import { ShoppingPage } from "../features/shopping/ShoppingPage";
+import { NotFoundPage } from "./NotFoundPage";
+import { RouteError } from "./RouteError";
+import { ShellLayout } from "./ShellLayout";
+
+export const routes: RouteObject[] = [
+  {
+    element: <ShellLayout />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: "inventory", element: <InventoryPage /> },
+      { path: "shopping", element: <ShoppingPage /> },
+      { path: "recipes", element: <RecipesPage /> },
+      { path: "insights", element: <InsightsPage /> },
+      { path: "settings", element: <SettingsPage /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+];

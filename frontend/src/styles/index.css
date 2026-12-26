@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Dark mode follows the resolved theme on <html data-theme>, set by platform/theme.ts. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Theme tokens. Names are the platform contract shared with future Cesium apps (spec §9.1). */
+:root {
+  --cs-bg: #f6f5f1;
+  --cs-surface: #ffffff;
+  --cs-surface-muted: #eeece6;
+  --cs-border: #d9d6cd;
+  --cs-text: #1f2320;
+  --cs-text-muted: #59605a;
+  --cs-accent: #2f6b4f;
+  --cs-accent-strong: #234f3b;
+  --cs-accent-contrast: #ffffff;
+  --cs-danger: #a3332b;
+  --cs-warning: #8a5a00;
+  --cs-focus: #2f6b4f;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --cs-bg: #151816;
+  --cs-surface: #1d211f;
+  --cs-surface-muted: #262b28;
+  --cs-border: #3a403c;
+  --cs-text: #eceee9;
+  --cs-text-muted: #a9b0aa;
+  --cs-accent: #7cc19c;
+  --cs-accent-strong: #9bd3b4;
+  --cs-accent-contrast: #0f1a14;
+  --cs-danger: #f08a80;
+  --cs-warning: #e7b75a;
+  --cs-focus: #9bd3b4;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--cs-bg);
+  --color-surface: var(--cs-surface);
+  --color-surface-muted: var(--cs-surface-muted);
+  --color-border: var(--cs-border);
+  --color-text: var(--cs-text);
+  --color-text-muted: var(--cs-text-muted);
+  --color-accent: var(--cs-accent);
+  --color-accent-strong: var(--cs-accent-strong);
+  --color-accent-contrast: var(--cs-accent-contrast);
+  --color-danger: var(--cs-danger);
+  --color-warning: var(--cs-warning);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--cs-bg);
+    color: var(--cs-text);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply min-h-dvh font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--cs-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

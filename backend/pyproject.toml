@@ -1,0 +1,60 @@
+[project]
+name = "cesium-kitchen-api"
+version = "0.2.0.dev0"
+description = "Cesium Kitchen API: household kitchen inventory, shopping and recipes"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn[standard]>=0.58",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy>=2.1,<2.2",
+    "psycopg[binary]>=3.3,<4",
+    "alembic>=1.20,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-cov>=7",
+    "ruff>=0.17,<0.18",
+    "mypy>=2.5",
+    "httpx2>=2.18.2",
+]
+
+[tool.uv]
+# Application, not a library: run from this directory, no wheel build.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/script.py.mako"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ANN", "RUF", "SIM", "PT"]
+ignore = [
+    "S101", # assert is fine in tests (scoped below for app code via per-file-ignores)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "ANN401"]
+"migrations/**" = ["ANN"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: requires a PostgreSQL server reachable via TEST_DATABASE_URL",
+]
+filterwarnings = ["error"]
