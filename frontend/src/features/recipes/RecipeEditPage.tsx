@@ -214,6 +214,8 @@ function RecipeForm({ recipe }: { recipe: Recipe | undefined }): ReactElement {
   const [yieldText, setYieldText] = useState(recipe?.yield_text ?? "");
   const [minutes, setMinutes] = useState(recipe?.total_minutes ? String(recipe.total_minutes) : "");
   const [tags, setTags] = useState(recipe?.tags.join(", ") ?? "");
+  const [cuisine, setCuisine] = useState(recipe?.cuisine ?? "");
+  const [flavors, setFlavors] = useState(recipe?.flavors.join(", ") ?? "");
   const [instructions, setInstructions] = useState(recipe?.instructions ?? "");
   const [rows, setRows] = useState<Row[]>(() => rowsFrom(recipe));
   const [problem, setProblem] = useState<string | null>(null);
@@ -228,10 +230,12 @@ function RecipeForm({ recipe }: { recipe: Recipe | undefined }): ReactElement {
         (r.quantity.trim() !== "") !== (r.unit !== "") ||
         (r.quantity && !isValidQuantity(r.quantity)),
     );
-    const tagList = tags
-      .split(",")
-      .map((t) => t.trim().toLowerCase().replace(/\s+/g, "-"))
-      .filter(Boolean);
+    const words = (text: string): string[] =>
+      text
+        .split(",")
+        .map((t) => t.trim().toLowerCase().replace(/\s+/g, "-"))
+        .filter(Boolean);
+    const tagList = words(tags);
     const found = !title.trim()
       ? "Give the recipe a title."
       : !/^\d{1,4}(\.\d{1,2})?$/.test(servings.trim()) || Number(servings) <= 0
@@ -261,6 +265,8 @@ function RecipeForm({ recipe }: { recipe: Recipe | undefined }): ReactElement {
       yield_text: yieldText.trim() || null,
       instructions,
       tags: tagList,
+      cuisine: cuisine.trim() || null,
+      flavors: words(flavors),
       total_minutes: minutes ? Number(minutes) : null,
       ingredients,
     };
@@ -335,6 +341,29 @@ function RecipeForm({ recipe }: { recipe: Recipe | undefined }): ReactElement {
                 value={tags}
                 onChange={(e) => {
                   setTags(e.target.value);
+                }}
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">Cuisine (optional)</span>
+              <input
+                maxLength={40}
+                placeholder="e.g. Mexican, Korean BBQ"
+                value={cuisine}
+                onChange={(e) => {
+                  setCuisine(e.target.value);
+                }}
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">Flavors (comma separated)</span>
+              <input
+                placeholder="e.g. charred, citrusy, spicy"
+                value={flavors}
+                onChange={(e) => {
+                  setFlavors(e.target.value);
                 }}
                 className={`${inputClass} mt-1`}
               />

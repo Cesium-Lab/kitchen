@@ -83,8 +83,10 @@ export function RecipesPage(): ReactElement {
                 >
                   <span className="block font-semibold">{r.title}</span>
                   <AvailabilityText availability={r.availability} />
-                  {r.tags.length ? (
-                    <span className="block text-sm text-text-muted">{r.tags.join(" · ")}</span>
+                  {r.cuisine || r.flavors.length || r.tags.length ? (
+                    <span className="block text-sm text-text-muted">
+                      {[r.cuisine, ...r.flavors, ...r.tags].filter(Boolean).join(" · ")}
+                    </span>
                   ) : null}
                 </Link>
               </li>
@@ -106,7 +108,9 @@ export function RecipesPage(): ReactElement {
                   {s.description ? (
                     <span className="block text-sm text-text-muted">{s.description}</span>
                   ) : null}
-                  <span className="block text-sm text-text-muted">{s.tags.join(" · ")}</span>
+                  <span className="block text-sm text-text-muted">
+                    {[s.cuisine, ...s.flavors, ...s.tags].join(" · ")}
+                  </span>
                 </Link>
               </li>
             ))}

@@ -368,7 +368,7 @@ All IDs below UUID primary keys unless otherwise noted. Household-scoped tables 
 | products (additions) | kind ingredient/leftover (default ingredient); package_quantity nullable, > 0, in the product's base unit; package_label nullable (e.g. "box", "carton"), display only. A package size is always entered or confirmed by the user, never inferred |
 | common_items | Bundled, read-only reference list (about 200 generic items, e.g. "Bananas", "Cornstarch"), shipped as versioned seed data, not household data: id, name, base_unit, default category name, default location kind, typical package_quantity/label nullable, search aliases. Choosing one creates or reuses a household product; the household product owns its barcode |
 | starter_recipes | Bundled, read-only recipe templates (same shape as recipes and ingredients, with common-item references instead of product IDs, plus a license/attribution field). Copied into `recipes` on request |
-| recipes (additions) | tags text[] (e.g. snack, breakfast, meal-prep, party), total_minutes nullable, source manual/starter, source_ref nullable |
+| recipes (additions) | tags text[] (e.g. snack, breakfast, meal-prep, party), total_minutes nullable, source manual/starter, source_ref nullable; cuisine nullable and flavors text[] (owner request, D45) |
 | food_finds | id, household_id, title, location_text, starts_at timestamptz, ends_at nullable, notes nullable, status upcoming/attended/dismissed, created_by, created_at, archived_at |
 | scan_sessions | id, household_id, actor_user_id, status open/committed/abandoned, created_at, committed_at; scan_session_items: id, session_id, household_id, raw_code, normalized_barcode nullable, resolved_product_id nullable, candidate JSONB (lookup/common-item suggestion), quantity, unit, quantity_estimated, expires_on, location_id, count, sort_order. Nothing reaches inventory until commit, which uses the normal stock-in path in one transaction with an idempotency key |
 
@@ -937,6 +937,8 @@ Implementation defaults chosen where the ideas left room. The owner may change a
 | Common items | ~200 bundled, original, read-only list shipped as seed data, **built last (Checkpoint 8)**; until then the fallback is "enter a name" | User-maintained only |
 
 **Owner decisions recorded 2026-12-26:** functionality first; UI polish and the installable phone app (PWA, A20) come last, in Checkpoint 8. Online barcode lookup (Open Food Facts) is off by default until a contact for its User-Agent is chosen; the common-items list is deferred to Checkpoint 8; leftover reminders also badge the Home nav item. Shopping trips become their own feature with receipt photos, in Checkpoint 6 (D41).
+
+**Owner request recorded 2026-12-26 (D45):** recipes and starters carry a `cuisine` and `flavors` (flavor/technique words), and suggestions accept a craving or flavor filter (migration 0008). A **flavor map** is planned after Checkpoint 5 (or with the Checkpoint 8 UI work): craving search → flavor hub → cuisine branches → dish nodes marked can-make-now / missing-one, "follow a flavor to another cuisine" trails (§16.4 pairings) and saved trails, automatic layout, and an equivalent list view for accessibility.
 
 **Open decisions for the owner** (from `MORE_IDEAS.md`):
 

@@ -81,6 +81,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [x] Unlock suggestions ("buy X → unlocks N recipes", added only on a tap)
 - [x] Starter collection: all 42 wishlist entries (D42), name-matched to your products, copy with confirm
 - [x] Sauce links between recipes ("or make it"); full buy-or-make flow later (D42)
+- [x] Cuisine + flavor words on recipes and starters; craving (`q`) and `flavor` filters on suggestions (D45, migration 0008)
 - **Gate:** [x] A15 · [x] A16 · [x] A27 (recipe parts) · [x] A30 · [x] recipe UI E2E · [x] A02 cook cases
 
 ## [ ] 6: Analytics
@@ -99,6 +100,15 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] `compose.prod.yaml`, Caddy template, Heart registration example
 - [ ] Secrets handling + production hardening (HSTS, proxy trust)
 - **Gate:** [ ] A18 remaining (OIDC) · [ ] A21 · [ ] A23
+
+## [ ] Planned: Flavor map (owner request, D45; after Checkpoint 5 or with the Checkpoint 8 UI work)
+
+- [x] Data: cuisine, flavors, craving/flavor search ranked by tier (Checkpoint 5)
+- [~] Demo-only prototype in `frontend/src/features/flavorMap/` (side session)
+- [ ] Pan/zoom map: craving search → flavor hub → cuisine branches → dishes (✓ can make now / + missing one)
+- [ ] "Follow <flavor> → <dish in another cuisine>" trails, saved trails (§16.4 pairings)
+- [ ] Automatic layout for any number of recipes; equivalent list view (A19)
+- [ ] Wire to `GET H/recipes`, `GET /starter-recipes`, `GET H/recipe-suggestions?q=&flavor=`
 
 ## [ ] 8: Release readiness
 

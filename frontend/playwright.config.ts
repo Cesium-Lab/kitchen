@@ -30,7 +30,8 @@ export default defineConfig({
     {
       // Production build + preview (same-origin /api proxy), not the dev server: hot
       // module reloads during a run made WebKit clicks flaky (DECISIONS D32).
-      command: "npx vite build --logLevel warn && npx vite preview --port 5174 --strictPort --bypass-lock",
+      command:
+        "npx vite build --logLevel warn && npx vite preview --port 5174 --strictPort --bypass-lock",
       url: WEB,
       env: { KITCHEN_API_PROXY: API },
       reuseExistingServer: false,

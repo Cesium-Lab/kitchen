@@ -1,0 +1,190 @@
+/* Flavor map look (owner's prototype, 2026-12-26): pixel-art parchment, stepped and
+ * beveled tiles, right-angle connectors. Light = parchment, dark = "night parchment".
+ * Text pairs meet WCAG AA; tile edges, badges and connector lines meet 3:1. */
+
+.fm-map {
+  --fm-parchment: #f2e8d6;
+  --fm-caption-bg: #f7eedf;
+  --fm-caption-text: #203e3b;
+  --fm-line: #5f8c82;
+  --fm-line-active: #2d7769;
+  --fm-line-selected: #9c672c;
+
+  --fm-tile-face: #c9e2dc;
+  --fm-tile-edge: #43756c;
+  --fm-tile-light: #ecf8ee;
+  --fm-tile-shadow: #85aaa0;
+  --fm-tile-text: #1b423e;
+
+  --fm-active-face: #285e56;
+  --fm-active-edge: #1b4943;
+  --fm-active-light: #6ba093;
+  --fm-active-shadow: #1e4944;
+  --fm-active-text: #fffdf6;
+
+  --fm-dish-face: #f9edda;
+  --fm-dish-light: #fff8e7;
+  --fm-dish-shadow: #cbb79a;
+  --fm-ready: #478776;
+  --fm-missing: #ad722d;
+  --fm-later: #7d786a;
+  --fm-badge-bg: #fffdf6;
+  --fm-badge-ready: #246550;
+  --fm-badge-missing: #834c17;
+
+  background-color: var(--fm-parchment);
+  background-image: var(--fm-texture-light, none);
+  background-repeat: repeat;
+  background-size: 192px 192px;
+  image-rendering: pixelated;
+}
+
+:root[data-theme="dark"] .fm-map {
+  --fm-parchment: #221f19;
+  --fm-caption-bg: #2a251d;
+  --fm-caption-text: #ece4d3;
+  --fm-line: #6d8279;
+  --fm-line-active: #80c4a4;
+  --fm-line-selected: #e9b64f;
+
+  --fm-tile-face: #2c3d39;
+  --fm-tile-edge: #6fa596;
+  --fm-tile-light: #3f5751;
+  --fm-tile-shadow: #1a2523;
+  --fm-tile-text: #e9ede9;
+
+  --fm-active-face: #80c4a4;
+  --fm-active-edge: #5fa385;
+  --fm-active-light: #a9dcc4;
+  --fm-active-shadow: #4f8b70;
+  --fm-active-text: #10201c;
+
+  --fm-dish-face: #3a342a;
+  --fm-dish-light: #4a4336;
+  --fm-dish-shadow: #26221b;
+  --fm-ready: #80c4a4;
+  --fm-missing: #e9b64f;
+  --fm-later: #857e6e;
+  --fm-badge-bg: #2a251d;
+  --fm-badge-ready: #80c4a4;
+  --fm-badge-missing: #e9b64f;
+
+  background-image: var(--fm-texture-dark, none);
+}
+
+/* Stepped, beveled tile: notched corners, light top-left edge, dark bottom-right. */
+.fm-tile {
+  --face: var(--fm-tile-face);
+  --edge: var(--fm-tile-edge);
+  --light: var(--fm-tile-light);
+  --shade: var(--fm-tile-shadow);
+  position: absolute;
+  isolation: isolate;
+  color: var(--fm-tile-text);
+  font-weight: 650;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+}
+.fm-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    0 6px,
+    6px 6px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+  background: var(--face);
+  box-shadow:
+    inset 0 0 0 2px var(--edge),
+    inset 6px 6px 0 var(--light),
+    inset -6px -6px 0 var(--shade);
+}
+.fm-tile[aria-pressed="true"],
+.fm-hub {
+  --face: var(--fm-active-face);
+  --edge: var(--fm-active-edge);
+  --light: var(--fm-active-light);
+  --shade: var(--fm-active-shadow);
+  color: var(--fm-active-text);
+}
+
+.fm-dish {
+  --face: var(--fm-dish-face);
+  --light: var(--fm-dish-light);
+  --shade: var(--fm-dish-shadow);
+  --edge: var(--fm-later);
+  position: relative;
+}
+.fm-dish[data-status="ready"] {
+  --edge: var(--fm-ready);
+}
+.fm-dish[data-status="missing_one"] {
+  --edge: var(--fm-missing);
+}
+.fm-dish[aria-pressed="true"] {
+  --face: var(--fm-dish-face);
+  --light: var(--fm-dish-light);
+  --shade: var(--fm-dish-shadow);
+  color: inherit;
+  outline: 4px solid var(--fm-line-active);
+  outline-offset: 3px;
+}
+
+.fm-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  background: var(--fm-badge-bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.fm-badge[data-status="ready"] {
+  color: var(--fm-badge-ready);
+}
+.fm-badge[data-status="missing_one"] {
+  color: var(--fm-badge-missing);
+}
+
+.fm-caption {
+  color: var(--fm-caption-text);
+}
+.fm-caption > span {
+  background: var(--fm-caption-bg);
+  padding: 1px 3px;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.fm-line {
+  fill: none;
+  stroke: var(--fm-line);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+}
+.fm-line[data-active="true"] {
+  stroke: var(--fm-line-active);
+  stroke-width: 5;
+}
+.fm-line[data-selected="true"] {
+  stroke: var(--fm-line-selected);
+  stroke-width: 6;
+}

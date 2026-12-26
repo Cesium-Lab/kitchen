@@ -517,9 +517,8 @@ The owner chose all four recommended options:
     and amounts rechecked under the lock (409 INSUFFICIENT_STOCK). A request can't take
     more than the recipe needs (422).
   - **Records:** consume events carry `recipe_cook_id`.
-- **Locked reads refresh the row** (`populate_existing`). A concurrency test caught a
-  lost update: the cook's preview had loaded the packages, and the later `SELECT … FOR
-  UPDATE` returned SQLAlchemy's cached copy. Every locking read now refreshes.
+- **Locked reads always refresh the row** (`populate_existing`), so a lock never works
+  from a copy loaded earlier in the same request.
 - **Ingredient edits replace the whole list** and bump the recipe version, so an old
   preview can't be cooked.
 - **Use something up:** your expiring packages and due leftovers are pre-picked, and
@@ -537,3 +536,46 @@ The owner chose all four recommended options:
   the list on wide screens. On phones it still opens above the list.
 - **Full width:** the shell no longer centres the page at 72rem. The toolbar, sidebar
   and content use the full window width, with the sidebar against the left edge.
+
+## D45. Cuisine, flavors and the planned flavor map (owner request, 2026-12-26)
+
+The owner asked, through the "btw" side session, for recipes to carry a cuisine and
+flavor words, and for a "flavor map" to be recorded as a planned feature.
+
+- **Data (built now):**
+  - **New fields:** recipes have a nullable `cuisine` (free text, up to 40 characters)
+    and `flavors` (up to 12 lower-case words such as charred, citrusy, smoky,
+    sweet-savory), separate from `tags`. Tags stay for meal type and use (snack,
+    breakfast, quick).
+  - **Migration:** this is a new migration **0008**, because 0007 was already applied to
+    the owner's database and committed. The side session suggested folding it into
+    0007; editing an applied migration would leave that database out of step with the
+    code.
+- **Starters:**
+  - **Cuisines:** the wishlist sections give the cuisine: Mexican, Chinese, Japanese,
+    Korean BBQ, Indian, Pantry and Sauces.
+  - **Flavors:** these come from each dish's tagline using a fixed vocabulary.
+    "savory-sweet" becomes sweet-savory, "sweet heat" becomes sweet and spicy, and
+    "black pepper" becomes peppery.
+  - **Gaps:** taglines that only list ingredients (several sauces) give no flavors.
+  - **Copies:** copying a starter keeps both fields.
+- **Suggestions:**
+  - **Filters:** `GET H/recipe-suggestions` accepts `q` (a craving: every word must
+    appear in the title, cuisine, flavors, tags or an ingredient, plurals ignored) and
+    a repeatable `flavor` filter (any of).
+  - **Ranking:** matches fill `ranked`, by feasibility tier, then quick, then your
+    recipes before starters. Recipes with nothing linked to stock come last.
+  - **Fields:** every suggested recipe now carries `cuisine` and `flavors`.
+- **Planned flavor map (not built in the app yet):**
+  - **Map:** a pan-and-zoom map with a craving search ("What sounds good?"). It goes
+    from a flavor hub to cuisine branches to dish nodes marked ✓ can make now or
+    + missing one ingredient (from the feasibility tiers).
+  - **Trails:** "Follow <flavor> → <dish in another cuisine>" trails (the §16.4
+    pairings idea) and saved trails.
+  - **Layout and access:** it needs automatic layout for any number of recipes, and an
+    equivalent list view for accessibility (A19).
+  - **Timing:** the data ships with Checkpoint 5. The map UI comes after Checkpoint 5
+    or with the Checkpoint 8 UI work.
+  - **Prototype:** the owner's prototype (demo data only, outside the repo) is
+    `~/Documents/Codex/2026-12-26/in-the-cesium-kitchen-directory-i/outputs/flavor-map.html`.
+    The side session is building a demo-only version in `frontend/src/features/flavorMap/`.

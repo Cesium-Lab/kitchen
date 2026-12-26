@@ -41,7 +41,7 @@ function StarterView({ detail }: { detail: StarterDetail }): ReactElement {
       <div className="space-y-4">
         {starter.description ? <p className="text-text-muted">{starter.description}</p> : null}
         <p className="text-sm text-text-muted">
-          Starter recipe · {starter.tags.join(" · ")} ·{" "}
+          Starter recipe · {[starter.cuisine, ...starter.flavors, ...starter.tags].join(" · ")} ·{" "}
           {starter.yield_text ? `makes ${starter.yield_text}` : `${starter.base_servings} servings`}
         </p>
         <AvailabilityText availability={detail.availability} />

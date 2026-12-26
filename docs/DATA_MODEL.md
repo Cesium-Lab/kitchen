@@ -1,6 +1,6 @@
 # Data model
 
-PostgreSQL 15+ (developed on 17). Schema revision **0007**. All IDs are UUIDs with a
+PostgreSQL 15+ (developed on 17). Schema revision **0008**. All IDs are UUIDs with a
 `gen_random_uuid()` default. Timestamps are `timestamptz` in UTC. Nothing is
 hard-deleted: catalog rows are archived with `archived_at`.
 
@@ -77,7 +77,7 @@ fabricated.
 
 | Table | Notes |
 | ----- | ----- |
-| `recipes` | `title`, `description`, `base_servings` NUMERIC(8,2) > 0, `yield_text` (e.g. "¾ cup"), `instructions`, `tags` text[], `total_minutes` (1–10080), `source` manual/starter with `source_ref` (starter slug), `archived_at`, `version`. Index on (household, lower(title)). |
+| `recipes` | `title`, `description`, `base_servings` NUMERIC(8,2) > 0, `yield_text` (e.g. "¾ cup"), `instructions`, `tags` text[], `cuisine` (≤ 40, nullable) and `flavors` text[] (0008, D45), `total_minutes` (1–10080), `source` manual/starter with `source_ref` (starter slug), `archived_at`, `version`. Index on (household, lower(title)). |
 | `recipe_ingredients` | `recipe_id`, optional `product_id` and `linked_recipe_id` (composite FKs; no self-link), `label`, `note`, `quantity` (> 0) + `unit` (input unit, both or neither, stored as written), `optional`, `sort_order`. Replaced as a whole on edit. |
 | `recipe_cooks` | `recipe_id`, `recipe_version`, `servings`, `mode` complete/partial, `actor_user_id`, `cooked_at`, `snapshot` JSONB (lines, requirements, allocations, acknowledged past-date packages, not-deducted items). |
 | `inventory_batches.recipe_cook_id`, `stock_events.recipe_cook_id` | Now FKs to `recipe_cooks (household_id, id)`. Cook deductions are `consume` events with the cook ID; leftovers can point at the cook they came from. |
@@ -105,10 +105,11 @@ Starter recipes are bundled data (`backend/app/data/starter_recipes.json`), not 
 | `0003`   | Inventory tables, append-only trigger, product package size. The downgrade **drops all inventory history**. |
 | `0004`   | Lookup cache, scan sessions, food finds; `products.kind`, `batches.remind_on` / `recipe_cook_id`. The downgrade drops those tables and reminder dates. |
 | `0005`   | `food_find_images`. The downgrade drops all photos. |
+| `0008`   | `recipes.cuisine` and `recipes.flavors` (additive). The downgrade drops both columns. |
 | `0007`   | Recipes, ingredients, cook records; FKs from packages and stock events to cooks. The downgrade drops recipes and cook history. |
 | `0006`   | Thresholds, shopping lists and items, purchase receipts; purchase-line links and untracked lines; a default list for every household. The downgrade drops the shopping tables and deletes untracked purchase lines. |
 
 Tests check fresh upgrade, stepwise upgrade with a downgrade/upgrade round trip,
-and `alembic check` (models match migrations). Every upgrade (0001 → … → 0007)
+and `alembic check` (models match migrations). Every upgrade (0001 → … → 0008)
 was also run on the persisted Compose volume, each since 0003 after a `pg_dump` backup
 (see IMPLEMENTATION_STATUS).

@@ -282,6 +282,11 @@ function RecipeView({ recipe }: { recipe: Recipe }): ReactElement {
       </PageHeader>
       <div className="space-y-4">
         {recipe.archived_at ? <p className="text-warning">This recipe is archived.</p> : null}
+        {recipe.cuisine || recipe.flavors.length ? (
+          <p className="text-sm text-text-muted">
+            {[recipe.cuisine, ...recipe.flavors].filter(Boolean).join(" · ")}
+          </p>
+        ) : null}
         {recipe.description ? (
           <p className="whitespace-pre-line text-text-muted">{recipe.description}</p>
         ) : null}

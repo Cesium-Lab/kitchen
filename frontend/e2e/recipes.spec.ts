@@ -65,12 +65,12 @@ const STARTERS: Record<string, { search: string; title: string; tags: string }> 
   "chromium-desktop": {
     search: "cinnamon",
     title: "Peanut butter, banana, and cinnamon toast",
-    tags: "pantry · quick · snack",
+    tags: "Pantry · sweet · pantry · quick · snack",
   },
   "webkit-mobile": {
     search: "white bean",
     title: "White bean and garlic toast",
-    tags: "pantry · quick · snack",
+    tags: "Pantry · savory · pantry · quick · snack",
   },
 };
 
