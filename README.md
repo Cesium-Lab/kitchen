@@ -3,8 +3,10 @@
 Mobile-first kitchen inventory and planning PWA: what food you have and where, what to
 use first, what to buy, what you can cook, and how much is wasted or spent.
 
-**Status:** Kitchen v2 rewrite, **Checkpoint 0 (foundation)**. The stack runs and is tested,
-but no product features exist yet. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+**Status:** Kitchen v2 rewrite, **Checkpoint 1 (identity & schema)**. You can sign in and
+manage the household, storage locations and categories (and products via the API).
+Inventory tracking arrives in Checkpoint 2. Progress checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md); details in
+[docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
 The full specification is `Cesium-Kitchen-Implementation-Spec.md`.
 
 | Layer    | Stack                                                                      |
@@ -35,9 +37,20 @@ make secrets                 # random dev secrets in ./secrets (git-ignored)
 cp .env.example .env         # adjust if needed; no secrets go in .env
 docker compose up --build -d # db -> migrate (once) -> api -> web
 docker compose ps            # all services healthy; migrate "exited (0)"
+
+# Create the first owner account and household (prompts for the password twice):
+docker compose exec api python -m app.cli bootstrap-owner \
+  --email you@example.test --display-name "You" --timezone America/Los_Angeles
+docker compose exec api python -m app.cli seed-demo   # optional synthetic demo catalog
+
 open http://localhost:8080
 docker compose logs --tail 100 api
 ```
+
+There is no default account and no sign-up page. More people are added with
+`python -m app.cli add-member --household-id <id> --email … --display-name … [--role owner]`.
+Passwords are read interactively, from `--password-file`, or from one line of stdin
+(`--password-stdin`), never from arguments.
 
 Only `web` publishes a port, bound to `127.0.0.1:${WEB_PORT:-8080}`. The database sits on
 an internal network with no outside route. `docker compose down` keeps the database
@@ -56,6 +69,14 @@ make db-start    # disposable PostgreSQL in ./.local/pg on 127.0.0.1:55432
 make dev-api     # migrates, then uvicorn --reload on 127.0.0.1:8000
 make dev-web     # (second terminal) Vite on http://127.0.0.1:5173, proxies /api
 ```
+
+- Create a local account once (uses `DATABASE_URL` from the Makefile defaults):
+
+  ```bash
+  cd backend && DATABASE_URL=postgresql+psycopg://kitchen@127.0.0.1:55432/kitchen_dev \
+    uv run python -m app.cli bootstrap-owner --email you@example.test \
+    --display-name You --timezone America/Los_Angeles
+  ```
 
 - API docs (development only): http://127.0.0.1:8000/api/v1/docs
 - Health: `curl http://127.0.0.1:8000/api/v1/health/ready`
@@ -103,7 +124,7 @@ and that the models match the migrations.
 backend/    FastAPI app (app/), Alembic migrations, tests (unit/, integration/)
 frontend/   React PWA (src/platform = shared shell, src/features = product modules)
 scripts/    local-postgres.sh
-docs/       architecture, decisions, implementation status
+docs/       architecture, API, data model, security, decisions, implementation status
 ```
 
 ## License

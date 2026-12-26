@@ -3,6 +3,9 @@
 - Source of truth: `Cesium-Kitchen-Implementation-Spec.md`. Work checkpoint by checkpoint
   (§15). Record deviations in `docs/DECISIONS.md` and results in
   `docs/IMPLEMENTATION_STATUS.md`. Never report a test as passing unless you ran it.
+- Keep `docs/CHECKLIST.md` (checkpoint and acceptance-test checklist) current: tick
+  items as they are verified and update the "Current" line at the end of every
+  checkpoint.
 - Use synthetic data only. Never deploy, push, or touch real servers or credentials
   without explicit owner approval.
 - Run `make verify` before claiming work is done. Integration tests need PostgreSQL

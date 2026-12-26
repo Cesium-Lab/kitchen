@@ -1,17 +1,19 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { jsonResponse, renderApp } from "./render";
-
-const READY = { status: "ready", database: "ok", schema_current: true };
+import { fakeApi, signedInRoutes } from "./fakeApi";
+import { renderApp } from "./render";
 
 describe("app shell", () => {
-  it("renders both navigation landmarks with the five primary sections", () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, READY)));
+  beforeEach(() => {
+    fakeApi(signedInRoutes());
+  });
+
+  it("renders both navigation landmarks with the five primary sections", async () => {
     renderApp("/");
     for (const name of ["Primary", "Primary mobile"]) {
-      const nav = screen.getByRole("navigation", { name });
+      const nav = await screen.findByRole("navigation", { name });
       const labels = within(nav)
         .getAllByRole("link")
         .map((link) => link.textContent);
@@ -20,9 +22,8 @@ describe("app shell", () => {
   });
 
   it("marks the current section and navigates between routes", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, READY)));
     renderApp("/");
-    const nav = screen.getByRole("navigation", { name: "Primary" });
+    const nav = await screen.findByRole("navigation", { name: "Primary" });
     expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await userEvent.click(within(nav).getByRole("link", { name: "Shopping" }));
@@ -33,19 +34,22 @@ describe("app shell", () => {
     );
   });
 
-  it("links the Cesium mark to the Kitchen dashboard when no Heart URL is configured", () => {
+  it("links the Cesium mark to the Kitchen dashboard when no Heart URL is configured", async () => {
     renderApp("/inventory");
-    expect(screen.getByRole("link", { name: "Kitchen home" })).toHaveAttribute("href", "/");
+    expect(await screen.findByRole("link", { name: "Kitchen home" })).toHaveAttribute("href", "/");
   });
 
-  it("shows a not-found page for unknown routes", () => {
+  it("shows a not-found page for unknown routes", async () => {
     renderApp("/nope");
-    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
-  it("provides a skip link to the main content", () => {
+  it("provides a skip link to the main content", async () => {
     renderApp("/recipes");
-    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
+    expect(await screen.findByRole("link", { name: "Skip to content" })).toHaveAttribute(
+      "href",
+      "#main",
+    );
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
   });
 });

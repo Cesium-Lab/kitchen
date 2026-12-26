@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { THEME_STORAGE_KEY } from "../src/platform/theme";
+import { fakeApi, signedInRoutes } from "./fakeApi";
 import { renderApp } from "./render";
 
 function mockPrefersDark(dark: boolean): void {
@@ -20,12 +21,13 @@ function mockPrefersDark(dark: boolean): void {
 describe("theme preference", () => {
   beforeEach(() => {
     delete document.documentElement.dataset.theme;
+    fakeApi(signedInRoutes());
   });
 
-  it("follows the device by default", () => {
+  it("follows the device by default", async () => {
     mockPrefersDark(true);
     renderApp("/settings");
-    expect(screen.getByRole("radio", { name: "Match device" })).toBeChecked();
+    expect(await screen.findByRole("radio", { name: "Match device" })).toBeChecked();
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
@@ -33,7 +35,7 @@ describe("theme preference", () => {
     mockPrefersDark(false);
     const user = userEvent.setup();
     renderApp("/settings");
-    await user.click(screen.getByRole("radio", { name: "Dark" }));
+    await user.click(await screen.findByRole("radio", { name: "Dark" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
 

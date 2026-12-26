@@ -1,6 +1,18 @@
+from typing import Any
+
 from fastapi import APIRouter
 
-from app.api.v1 import health
+from app.api.v1 import auth, catalog, health, households
+from app.schemas.common import ErrorEnvelope
 
-api_router = APIRouter(prefix="/api/v1")
+# Declaring a default error response documents the §5.3 envelope for every operation
+# (and replaces FastAPI's built-in HTTPValidationError schema, which we never return).
+ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    "default": {"model": ErrorEnvelope, "description": "Error (see error.code)"}
+}
+
+api_router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
 api_router.include_router(health.router)
+api_router.include_router(auth.router)
+api_router.include_router(households.router)
+api_router.include_router(catalog.router)

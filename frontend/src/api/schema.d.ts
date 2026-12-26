@@ -4,6 +4,61 @@
  */
 
 export interface paths {
+  "/api/v1/auth/login": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Login
+     * @description Login CSRF is prevented by the strict Origin check plus a JSON-only body, which
+     *     a cross-site form cannot send without a CORS preflight (never granted).
+     */
+    post: operations["login_api_v1_auth_login_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/logout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Logout */
+    post: operations["logout_api_v1_auth_logout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations["me_api_v1_auth_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health/live": {
     parameters: {
       query?: never;
@@ -38,10 +93,274 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/households": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Households */
+    get: operations["list_households_api_v1_households_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Household */
+    get: operations["get_household_api_v1_households__household_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Household */
+    patch: operations["update_household_api_v1_households__household_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Categories */
+    get: operations["list_categories_api_v1_households__household_id__categories_get"];
+    put?: never;
+    /** Create Category */
+    post: operations["create_category_api_v1_households__household_id__categories_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/categories/{category_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Archive Category */
+    delete: operations["archive_category_api_v1_households__household_id__categories__category_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Category */
+    patch: operations["update_category_api_v1_households__household_id__categories__category_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/locations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Locations */
+    get: operations["list_locations_api_v1_households__household_id__locations_get"];
+    put?: never;
+    /** Create Location */
+    post: operations["create_location_api_v1_households__household_id__locations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/locations/{location_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Archive Location */
+    delete: operations["archive_location_api_v1_households__household_id__locations__location_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Location */
+    patch: operations["update_location_api_v1_households__household_id__locations__location_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Products */
+    get: operations["list_products_api_v1_households__household_id__products_get"];
+    put?: never;
+    /** Create Product */
+    post: operations["create_product_api_v1_households__household_id__products_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/products/{product_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Product */
+    get: operations["get_product_api_v1_households__household_id__products__product_id__get"];
+    put?: never;
+    post?: never;
+    /** Archive Product */
+    delete: operations["archive_product_api_v1_households__household_id__products__product_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Product */
+    patch: operations["update_product_api_v1_households__household_id__products__product_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/households/{household_id}/products/{product_id}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Restore Product */
+    post: operations["restore_product_api_v1_households__household_id__products__product_id__restore_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** CategoryCreate */
+    CategoryCreate: {
+      /** Name */
+      name: string;
+    };
+    /** CategoryOut */
+    CategoryOut: {
+      /** Archived At */
+      archived_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+    };
+    /** CategoryPage */
+    CategoryPage: {
+      /** Items */
+      items: components["schemas"]["CategoryOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** CategoryUpdate */
+    CategoryUpdate: {
+      /** Name */
+      name?: string | null;
+    };
+    /** ErrorDetail */
+    ErrorDetail: {
+      /** Code */
+      code: string;
+      /** Details */
+      details: {
+        [key: string]: unknown;
+      };
+      /** Message */
+      message: string;
+      /** Request Id */
+      request_id: string | null;
+    };
+    /**
+     * ErrorEnvelope
+     * @description Every non-2xx response body (spec §5.3).
+     */
+    ErrorEnvelope: {
+      error: components["schemas"]["ErrorDetail"];
+    };
+    /** HouseholdList */
+    HouseholdList: {
+      /** Items */
+      items: components["schemas"]["HouseholdSummary"][];
+      /** Next Cursor */
+      next_cursor?: string | null;
+    };
+    /** HouseholdOut */
+    HouseholdOut: {
+      /** Currency */
+      currency: string;
+      /** Expiry Warning Days */
+      expiry_warning_days: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "member";
+      /** Timezone */
+      timezone: string;
+    };
+    /** HouseholdSummary */
+    HouseholdSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "member";
+    };
+    /** HouseholdUpdate */
+    HouseholdUpdate: {
+      /** Currency */
+      currency?: string | null;
+      /** Expiry Warning Days */
+      expiry_warning_days?: number | null;
+      /** Name */
+      name?: string | null;
+      /** Timezone */
+      timezone?: string | null;
+    };
     /** LiveStatus */
     LiveStatus: {
       /**
@@ -49,6 +368,169 @@ export interface components {
        * @constant
        */
       status: "ok";
+    };
+    /** LocationCreate */
+    LocationCreate: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "fridge" | "freezer" | "pantry" | "counter" | "other";
+      /** Name */
+      name: string;
+    };
+    /** LocationOut */
+    LocationOut: {
+      /** Archived At */
+      archived_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "fridge" | "freezer" | "pantry" | "counter" | "other";
+      /** Name */
+      name: string;
+    };
+    /** LocationPage */
+    LocationPage: {
+      /** Items */
+      items: components["schemas"]["LocationOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** LocationUpdate */
+    LocationUpdate: {
+      /** Kind */
+      kind?: ("fridge" | "freezer" | "pantry" | "counter" | "other") | null;
+      /** Name */
+      name?: string | null;
+    };
+    /** LoginRequest */
+    LoginRequest: {
+      /** Email */
+      email: string;
+      /** Password */
+      password: string;
+    };
+    /** MeResponse */
+    MeResponse: {
+      /**
+       * Csrf Token
+       * @description Send as X-CSRF-Token on unsafe requests.
+       */
+      csrf_token: string;
+      /** Memberships */
+      memberships: components["schemas"]["Membership"][];
+      user: components["schemas"]["UserOut"];
+    };
+    /** Membership */
+    Membership: {
+      /**
+       * Household Id
+       * Format: uuid
+       */
+      household_id: string;
+      /** Household Name */
+      household_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: "owner" | "member";
+    };
+    /** ProductCreate */
+    ProductCreate: {
+      /** Barcode */
+      barcode?: string | null;
+      /**
+       * Base Unit
+       * @enum {string}
+       */
+      base_unit: "each" | "g" | "ml";
+      /** Brand */
+      brand?: string | null;
+      /** Category Id */
+      category_id?: string | null;
+      /** Default Location Id */
+      default_location_id?: string | null;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes?: string | null;
+    };
+    /** ProductOut */
+    ProductOut: {
+      /** Archived At */
+      archived_at: string | null;
+      /** Barcode */
+      barcode: string | null;
+      /**
+       * Base Unit
+       * @enum {string}
+       */
+      base_unit: "each" | "g" | "ml";
+      /** Brand */
+      brand: string | null;
+      /** Category Id */
+      category_id: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Default Location Id */
+      default_location_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes: string | null;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "manual" | "open_food_facts";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ProductPage */
+    ProductPage: {
+      /** Items */
+      items: components["schemas"]["ProductOut"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /**
+     * ProductUpdate
+     * @description Omitted fields are unchanged; explicit null clears nullable fields.
+     */
+    ProductUpdate: {
+      /** Barcode */
+      barcode?: string | null;
+      /** Base Unit */
+      base_unit?: ("each" | "g" | "ml") | null;
+      /** Brand */
+      brand?: string | null;
+      /** Category Id */
+      category_id?: string | null;
+      /** Default Location Id */
+      default_location_id?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Notes */
+      notes?: string | null;
     };
     /** ReadyStatus */
     ReadyStatus: {
@@ -65,6 +547,18 @@ export interface components {
        */
       status: "ready" | "not_ready";
     };
+    /** UserOut */
+    UserOut: {
+      /** Display Name */
+      display_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Login Email */
+      login_email: string | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -74,6 +568,109 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  login_api_v1_auth_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LoginRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Bad credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Throttled */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  logout_api_v1_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  me_api_v1_auth_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   live_api_v1_health_live_get: {
     parameters: {
       query?: never;
@@ -90,6 +687,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LiveStatus"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };
@@ -119,6 +725,585 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReadyStatus"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_households_api_v1_households_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HouseholdList"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_household_api_v1_households__household_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HouseholdOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_household_api_v1_households__household_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HouseholdUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HouseholdOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_categories_api_v1_households__household_id__categories_get: {
+    parameters: {
+      query?: {
+        include_archived?: boolean;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_category_api_v1_households__household_id__categories_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoryCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_category_api_v1_households__household_id__categories__category_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        category_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_category_api_v1_households__household_id__categories__category_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        category_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoryUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_locations_api_v1_households__household_id__locations_get: {
+    parameters: {
+      query?: {
+        include_archived?: boolean;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocationPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_location_api_v1_households__household_id__locations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LocationCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocationOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_location_api_v1_households__household_id__locations__location_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        location_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_location_api_v1_households__household_id__locations__location_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        location_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LocationUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LocationOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_products_api_v1_households__household_id__products_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        barcode?: string | null;
+        category_id?: string | null;
+        include_archived?: boolean;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductPage"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_product_api_v1_households__household_id__products_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProductCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  get_product_api_v1_households__household_id__products__product_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  archive_product_api_v1_households__household_id__products__product_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_product_api_v1_households__household_id__products__product_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProductUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  restore_product_api_v1_households__household_id__products__product_id__restore_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        product_id: string;
+        household_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProductOut"];
+        };
+      };
+      /** @description Error (see error.code) */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
     };

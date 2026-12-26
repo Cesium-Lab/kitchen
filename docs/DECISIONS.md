@@ -94,3 +94,68 @@ Docker is unavailable.
 
 No license is chosen yet. The repository's visibility is unchanged until the owner
 decides.
+
+## D9. Login CSRF: strict Origin plus JSON-only body (Checkpoint 1)
+
+The spec asks for a strict Origin check plus a pre-auth CSRF token "or equivalent". We
+use the equivalent: `/auth/login` requires a trusted `Origin` and a JSON body. A
+cross-site page can't send `application/json` without a CORS preflight, and the API
+never grants one. That avoids a pre-auth cookie and token round trip. Authenticated
+unsafe requests use a synchronizer token as specified: `HMAC(session secret, session
+id)`, derived rather than stored, so it is per-session with no extra column.
+
+## D10. Sessions: 14 days idle, 30 days absolute
+
+Kitchen is a phone app used briefly and often, so short sessions would mean constant
+re-login. `last_seen_at` is written at most every 5 minutes to avoid a database write
+per request. Both lifetimes are configurable.
+
+## D11. Login throttling in memory
+
+Throttling uses a per-process sliding window (per account and per client address) and
+no new table. This is acceptable because the deployment runs a single API process. It
+resets on restart, and a multi-process deployment would need a shared store. Documented
+in SECURITY.md.
+
+## D12. Canonical barcode = GTIN-14
+
+Products store barcodes as 14 zero-padded digits after check-digit validation. One item
+read as UPC-A or EAN-13 then maps to one product, uniqueness is a plain index, and
+leading zeros are kept. Display can strip padding later. UPC-E expansion comes with the
+scanner (Checkpoint 3).
+
+## D13. Extra error code ALREADY_EXISTS (409)
+
+The spec's list has no code for duplicate names or barcodes, so `ALREADY_EXISTS` is
+added with `details.field`. The error envelope is declared as every operation's
+`default` response in OpenAPI. That replaces FastAPI's built-in `HTTPValidationError`
+schema, which the API never returns, so generated client types match real responses.
+
+## D14. Catalog references to foreign or archived rows
+
+A `category_id` or `default_location_id` from another household returns 404 with
+`details.field`, consistent with "inaccessible ID = not found". An archived reference
+in the caller's own household returns 422. Existing references survive archiving.
+
+## D15. Products UI deferred to Checkpoint 2
+
+Checkpoint 1 delivers the products API fully (CRUD, archive/restore, search, barcode
+filter, tested). The products UI is part of the inventory screens (`/inventory`,
+`/inventory/products/:id`) in Checkpoint 2, because the spec's route table has no
+standalone product-management page. Locations, categories and household settings are
+in the UI now (`/settings`).
+
+## D16. FastAPI 0.168 nested routers
+
+`app.routes` exposes included routers as nested objects, not flat routes, so anything
+enumerating endpoints (the A02 coverage test) uses the OpenAPI document instead.
+SQLAlchemy 2.1 also deprecated `Row.tuple()`; rows are unpacked directly.
+
+## D17. No password strength rules (owner decision, 2026-12-26)
+
+The owner asked for no password restrictions. Any non-empty password is accepted (the
+earlier minimum was 12 characters). Two bounds stay: not empty, because that would mean
+no credential; and at most 1024 characters, which stops oversized inputs from making
+Argon2 hashing expensive. Throttling, Argon2id hashing and generic login failures are
+unchanged. Weak passwords are a real risk if Kitchen is ever reachable beyond a trusted
+private network, so revisit this before any public exposure.

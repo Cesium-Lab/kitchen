@@ -31,6 +31,7 @@ class ErrorCode(StrEnum):
     STALE_RECIPE_VERSION = "STALE_RECIPE_VERSION"
     INSUFFICIENT_STOCK = "INSUFFICIENT_STOCK"
     IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT"
+    ALREADY_EXISTS = "ALREADY_EXISTS"
     RATE_LIMITED = "RATE_LIMITED"
     UPSTREAM_UNAVAILABLE = "UPSTREAM_UNAVAILABLE"
     SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
@@ -57,12 +58,14 @@ class ApiError(Exception):
         code: ErrorCode,
         message: str,
         details: dict[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details or {}
+        self.headers = headers
 
 
 def error_body(
@@ -107,7 +110,7 @@ def _validation_details(exc: RequestValidationError) -> dict[str, Any]:
 
 async def _api_error_handler(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ApiError)
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    return error_response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
 
 async def _validation_handler(_: Request, exc: Exception) -> JSONResponse:
@@ -122,6 +125,11 @@ async def _http_handler(_: Request, exc: Exception) -> JSONResponse:
     code = HTTP_STATUS_CODES.get(exc.status_code, ErrorCode.INTERNAL_ERROR)
     message = exc.detail if isinstance(exc.detail, str) else code.value.replace("_", " ").title()
     return error_response(exc.status_code, code, message, headers=exc.headers)
+
+
+def not_found(what: str = "Resource") -> ApiError:
+    """404 for missing *and* inaccessible IDs, so existence is never revealed."""
+    return ApiError(404, ErrorCode.NOT_FOUND, f"{what} not found.")
 
 
 def install_error_handlers(app: FastAPI) -> None:

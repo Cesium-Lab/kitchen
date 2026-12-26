@@ -33,20 +33,31 @@ browser ──HTTPS──> edge proxy (Caddy on Heart, later)
 | `db.py`            | Engine/session factory, Alembic config, schema-revision check              |
 | `errors.py`        | `ApiError`, `ErrorCode`, the §5.3 JSON error envelope handlers             |
 | `observability.py` | JSON logs, request IDs, access log, `Cache-Control: no-store`, 500 handling |
-| `api/v1/`          | Routers (`health` only at Checkpoint 0)                                    |
-| `models/`          | SQLAlchemy `Base` with deterministic constraint naming                     |
-| `cli/`             | `python -m app.cli check-config`, `export-openapi`                         |
+| `api/v1/`          | Routers: `health`, `auth`, `households`, `catalog` (locations, categories, products) |
+| `api/pagination.py`| Opaque keyset cursors (`lower(name)`, `id`)                                |
+| `auth/`            | Argon2id passwords, sessions, CSRF, login throttle, request dependencies   |
+| `models/`          | `identity` (users, households, members, sessions), `catalog`              |
+| `schemas/`         | Pydantic request/response models, incl. the error envelope                |
+| `services/`        | `catalog`, `households` (provisioning), `barcodes` (GTIN), `seed`          |
+| `cli/`             | `check-config`, `export-openapi`, `bootstrap-owner`, `add-member`, `seed-demo` |
+| `clock.py`         | Injectable clock (tests control session expiry and throttling)             |
 
-Later checkpoints add `auth/`, `schemas/*`, `services/` (inventory, shopping, recipes,
-analytics, units) and `integrations/` (product lookup, Cesium catalog), following the
-spec's §2.2 layout.
+Request dependencies form the authorization chain: `current_auth` (cookie → session →
+user, plus CSRF and Origin checks on unsafe methods) → `household_context` (membership
+of the path household, else 404) → optionally `require_owner` (else 403). Route
+handlers stay thin and call service functions.
+
+Later checkpoints add `services/` for inventory, shopping, recipes, analytics and units,
+plus `integrations/` (product lookup, Cesium catalog), following the spec's §2.2 layout.
 
 ## Frontend layout (`frontend/src`)
 
 | Path         | Role                                                                          |
 | ------------ | ----------------------------------------------------------------------------- |
 | `platform/`  | Cesium shell: `AppShell`, `Toolbar`, `AppLauncher`, icon map, theme, catalog  |
-| `app/`       | Router, layout, query client: wiring only                                     |
+| `app/`       | Router, layout, `RequireAuth` gate, query client with global 401 handling     |
+| `features/auth` | Session queries, login page, active-household context                     |
+| `features/settings` | Household, locations, categories, profile, theme                      |
 | `features/*` | Product modules. They import platform code only through `platform/index.ts`   |
 | `api/`       | `schema.d.ts` generated from `backend/openapi.json`, plus the `openapi-fetch` client |
 | `styles/`    | Tailwind v4 entry and `--cs-*` theme tokens (light/dark)                      |

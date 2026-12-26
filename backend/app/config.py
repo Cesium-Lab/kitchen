@@ -6,10 +6,11 @@ process arguments, image layers or ``docker compose config`` output.
 
 from __future__ import annotations
 
+import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from pydantic import Field, HttpUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -18,6 +19,7 @@ AppEnv = Literal["development", "test", "production"]
 
 PLACEHOLDER_MARKERS: tuple[str, ...] = ("change-me", "changeme", "placeholder", "example")
 MIN_SECRET_BYTES = 32
+DEV_SERVER_ORIGINS: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
 class ConfigError(ValueError):
@@ -32,6 +34,16 @@ def read_secret_file(path: Path, name: str) -> str:
     if not value:
         raise ConfigError(f"{name}: secret file {path} is empty")
     return value
+
+
+def origin_of(url: str) -> str:
+    """scheme://host[:port] with default ports omitted, as browsers send in Origin."""
+    parts = urlsplit(url.strip())
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ConfigError(f"not an http(s) origin: {url!r}")
+    default_port = {"http": 80, "https": 443}[parts.scheme]
+    port = f":{parts.port}" if parts.port and parts.port != default_port else ""
+    return f"{parts.scheme}://{parts.hostname}{port}"
 
 
 def looks_like_placeholder(value: str) -> bool:
@@ -62,6 +74,18 @@ class Settings(BaseSettings):
 
     session_secret_file: Path | None = None
     session_cookie_secure: bool = True
+    # Sessions end after this much inactivity, and unconditionally after the absolute TTL.
+    session_idle_days: int = Field(default=14, ge=1, le=90)
+    session_absolute_days: int = Field(default=30, ge=1, le=365)
+
+    # Login throttling (failures within the window). Counters are per API process.
+    login_max_failures_per_account: int = Field(default=5, ge=1, le=100)
+    login_max_failures_per_client: int = Field(default=20, ge=1, le=1000)
+    login_failure_window_minutes: int = Field(default=15, ge=1, le=1440)
+
+    # Origins allowed to send unsafe requests besides PUBLIC_BASE_URL's origin
+    # (comma-separated). Development also trusts the Vite dev server.
+    trusted_origins_extra: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     # NoDecode: env value is a comma-separated list, not JSON (split_hosts parses it).
     allowed_hosts: Annotated[list[str], NoDecode] = Field(
@@ -70,7 +94,7 @@ class Settings(BaseSettings):
 
     heart_home_url: HttpUrl | None = None
 
-    @field_validator("allowed_hosts", mode="before")
+    @field_validator("allowed_hosts", "trusted_origins_extra", mode="before")
     @classmethod
     def split_hosts(cls, value: object) -> object:
         if isinstance(value, str):
@@ -86,6 +110,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production(self) -> Settings:
+        self.trusted_origins()  # raises ConfigError on malformed TRUSTED_ORIGINS_EXTRA
         if self.app_env != "production":
             return self
         problems: list[str] = []
@@ -93,6 +118,8 @@ class Settings(BaseSettings):
             problems.append("SESSION_COOKIE_SECURE must be true in production")
         if self.public_base_url.scheme != "https":
             problems.append("PUBLIC_BASE_URL must use https in production")
+        if any(not o.startswith("https://") for o in self.trusted_origins_extra):
+            problems.append("TRUSTED_ORIGINS_EXTRA must only contain https origins in production")
         if "*" in self.allowed_hosts:
             problems.append("ALLOWED_HOSTS must not contain '*' in production")
         if self.session_secret_file is None:
@@ -113,6 +140,22 @@ class Settings(BaseSettings):
         if problems:
             raise ConfigError("invalid production configuration: " + "; ".join(problems))
         return self
+
+    def trusted_origins(self) -> frozenset[str]:
+        origins = {origin_of(str(self.public_base_url))}
+        origins.update(origin_of(o) for o in self.trusted_origins_extra)
+        if self.app_env == "development":
+            origins.update(DEV_SERVER_ORIGINS)
+        return frozenset(origins)
+
+    def session_secret(self) -> bytes:
+        """Key for deriving CSRF tokens. Outside production a missing file yields a
+        per-process random key (tokens then change on restart; clients refetch them)."""
+        if self.session_secret_file is not None:
+            return read_secret_file(self.session_secret_file, "SESSION_SECRET_FILE").encode()
+        if self.app_env == "production":  # unreachable: validate_production requires it
+            raise ConfigError("SESSION_SECRET_FILE is required in production")
+        return secrets.token_bytes(32)
 
     def resolved_database_url(self) -> str:
         """Return the SQLAlchemy DSN. Never log the return value."""

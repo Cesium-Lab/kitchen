@@ -4,6 +4,9 @@
 #   scripts/local-postgres.sh start|stop|status|reset
 set -euo pipefail
 umask 077
+# PostgreSQL refuses to start when the process locale is unset ("postmaster became
+# multithreaded during startup"); the cluster uses the C locale anyway.
+export LC_ALL="${LC_ALL:-C}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_DIR="${KITCHEN_PG_DATA:-$ROOT/.local/pg}"

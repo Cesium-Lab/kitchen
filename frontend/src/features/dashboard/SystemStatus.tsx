@@ -8,8 +8,10 @@ type StatusResult = { kind: "ready" | "not_ready"; body: ReadyStatus };
 async function fetchReadiness(): Promise<StatusResult> {
   const { data, error } = await api.GET("/api/v1/health/ready");
   if (data) return { kind: "ready", body: data };
-  // A 503 still carries a typed ReadyStatus body describing what is wrong.
-  return { kind: "not_ready", body: error };
+  // A 503 still carries a typed ReadyStatus body describing what is wrong; any other
+  // failure is an error envelope.
+  if ("status" in error) return { kind: "not_ready", body: error };
+  throw new Error(error.error.message);
 }
 
 export function SystemStatus(): ReactElement {

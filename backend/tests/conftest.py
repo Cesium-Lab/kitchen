@@ -17,10 +17,13 @@ from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.db import alembic_config, build_engine
 from app.main import create_app
+from app.models import Base
+from tests.helpers import Api, FakeClock
 
 TEST_HOSTS = ["testserver", "localhost"]
 
@@ -91,11 +94,33 @@ def engine(migrated_database_url: str) -> Iterator[Engine]:
 
 
 @pytest.fixture
-def app(engine: Engine, migrated_database_url: str) -> FastAPI:
-    return create_app(make_settings(database_url=migrated_database_url), engine=engine)
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+@pytest.fixture
+def db(engine: Engine) -> Iterator[Session]:
+    """A session for arranging and inspecting data. Tables are emptied after each test."""
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
+    with engine.begin() as conn:
+        tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+        if tables:
+            conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def app(engine: Engine, migrated_database_url: str, clock: FakeClock, db: Session) -> FastAPI:
+    # Depends on `db` so every test using the app gets the post-test table cleanup.
+    return create_app(make_settings(database_url=migrated_database_url), engine=engine, clock=clock)
 
 
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url="http://localhost") as test_client:
         yield test_client
+
+
+@pytest.fixture
+def api(client: TestClient) -> Api:
+    return Api(client)

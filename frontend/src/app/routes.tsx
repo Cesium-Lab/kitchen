@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 
 import { InsightsPage } from "../features/analytics/InsightsPage";
+import { LoginPage } from "../features/auth/LoginPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { InventoryPage } from "../features/inventory/InventoryPage";
 import { RecipesPage } from "../features/recipes/RecipesPage";
@@ -11,6 +12,7 @@ import { RouteError } from "./RouteError";
 import { ShellLayout } from "./ShellLayout";
 
 export const routes: RouteObject[] = [
+  { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
   {
     element: <ShellLayout />,
     errorElement: <RouteError />,
