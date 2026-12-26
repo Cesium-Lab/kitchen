@@ -1,7 +1,7 @@
 # Checkpoint checklist
 
 A quick view of progress through the spec's checkpoints (§15) and acceptance tests
-(§14). Details, test output and caveats are in
+(§14), as of spec v1.2, which adds the owner preferences from `MORE_IDEAS.md`. Details, test output and caveats are in
 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). Updated at the end of every
 checkpoint.
 
@@ -44,17 +44,23 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Row locks + idempotency keys
 - [ ] Inventory and product UI (`/inventory`, `/inventory/new`, `/inventory/products/:id`)
 - [ ] Rules deferred from Checkpoint 1: block base-unit change with history; block archive with active stock
+- [ ] One row per product with packages underneath; optional package size ("about 1½ boxes")
+- [ ] Estimated quantities (`quantity_estimated`) and one-tap quick updates
 - [ ] First Playwright E2E tests
-- **Gate:** [ ] A03 · [ ] A04 · [ ] A05 · [ ] A06 · [ ] A07 · [ ] A08 · [ ] A09 · [ ] A10 · [ ] A12 · [ ] concurrent integration tests
+- **Gate:** [ ] A03 · [ ] A04 · [ ] A05 · [ ] A06 · [ ] A07 · [ ] A08 · [ ] A09 · [ ] A10 · [ ] A12 · [ ] A26 · [ ] A27 (inventory parts) · [ ] concurrent integration tests
 
-## [ ] 3: Mobile/PWA & scanning
+## [ ] 3: Mobile/PWA, scanning & quick capture
 
 - [ ] Dashboard (stock, expiring soon, low stock, quick add)
 - [ ] Manifest, icons, service worker, offline state
 - [ ] Barcode scanner + manual fallback, UPC-E
+- [ ] Batch scanning: camera stays open, tray, end-of-batch review, atomic commit
 - [ ] Product lookup adapter (Open Food Facts) + cache
+- [ ] Bundled ~200 common items fallback; confirmed barcode matches saved
+- [ ] Leftovers quick add + optional in-app reminder
+- [ ] Campus food finds (name, time, location)
 - [ ] Camera limitations documented
-- **Gate:** [ ] A11 · [ ] A19 inventory parts · [ ] A20 inventory parts
+- **Gate:** [ ] A11 · [ ] A28 · [ ] A29 · [ ] A31 · [ ] A32 · [ ] A19 inventory parts · [ ] A20 inventory parts
 
 ## [ ] 4: Shopping
 
@@ -64,11 +70,15 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Atomic checkout → batches + purchase history
 - **Gate:** [ ] A13 · [ ] A14 · [ ] shopping UI E2E
 
-## [ ] 5: Recipes
+## [ ] 5: Recipes & discovery
 
 - [ ] Recipe CRUD, ingredient mapping, serving scaling
 - [ ] Preview (FEFO allocation) and cook transactions
-- **Gate:** [ ] A15 · [ ] A16 · [ ] recipe UI E2E
+- [ ] Pre-cook "check the amounts that matter"; post-cook quick review (used up / what's left / save leftover)
+- [ ] Feasibility tiers; home menus **Make something now** and **Use something up**
+- [ ] Unlock suggestions ("buy X → unlocks N recipes")
+- [ ] Starter recipe collection (contents pending owner decision)
+- **Gate:** [ ] A15 · [ ] A16 · [ ] A27 (recipe parts) · [ ] A30 · [ ] recipe UI E2E
 
 ## [ ] 6: Analytics
 
@@ -89,7 +99,7 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Backup / restore scripts, tested restore
 - [ ] Final E2E, upgrade test
 - [ ] Runbooks (Heart deployment, backup/restore), device checklist
-- **Gate:** [ ] A01–A24 automated where applicable · [ ] A25 physical iPhone (or explicitly pending)
+- **Gate:** [ ] A01–A24 and A26–A32 automated where applicable · [ ] A25 physical iPhone (or explicitly pending)
 
 ---
 
@@ -122,6 +132,13 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 | A23 | Production Compose exposure, secrets, images | 7 | ⬜ |
 | A24 | Upgrade preserves data; generated client matches | 8 | ⬜ (0001→0002 upgrade on a real volume done) |
 | A25 | Physical iPhone test | 8 | ⬜ |
+| A26 | Packages under one product row; "about 1½ boxes" | 2 | ⬜ |
+| A27 | Estimates, quick updates, pre-cook amount check | 2 / 5 | ⬜ |
+| A28 | Batch scanning session and atomic commit | 3 | ⬜ |
+| A29 | Unknown barcode → common items / name; match saved | 3 | ⬜ |
+| A30 | Make now / use up / unlock ranking | 5 | ⬜ |
+| A31 | Leftovers quick add + reminders | 3 | ⬜ |
+| A32 | Campus food finds | 3 | ⬜ |
 
 ## Open items carried forward
 
@@ -129,3 +146,4 @@ Legend: `[x]` done and verified · `[~]` partly done / verified with caveats · 
 - [ ] Re-check secret-file permissions on the Linux Heart host
 - [ ] Revisit "no password rules" (DECISIONS D17) before any public exposure
 - [ ] Create the baseline tag/branch and commit, when the owner approves
+- [ ] Owner decisions (spec §18): which starter recipes to include; how snack ideas are presented

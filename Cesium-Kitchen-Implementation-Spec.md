@@ -1,6 +1,6 @@
 # Cesium Kitchen — Implementation Specification
 
-**Version:** 1.1 · 2026-12-26  
+**Version:** 1.2 · 2026-12-26 (adds owner preferences from `docs/MORE_IDEAS.md`; see §18)  
 **Audience:** Claude Code / implementation agent  
 **Status:** Replacement implementation (Kitchen v2) in the existing KitchenInventory repository; no other Cesium repository or Heart configuration assumed  
 **Product:** Independently deployable, mobile-first kitchen inventory and planning PWA
@@ -73,6 +73,12 @@ Kitchen is part of Colin's personal Cesium ecosystem. Its practical job is to an
 
 It should be useful even with incomplete and approximate inventory.
 
+**How the owner actually uses it.** The owner often gets free food on campus and does not cook every day. Typical reasons to open Kitchen are: finding a snack, using up an ingredient or leftovers, meal prep, and planning a dinner party. Design the home screen and flows around those moments rather than around stock administration:
+
+- **Make something now:** quick snacks and meals that are probably makeable with what is on hand.
+- **Use something up:** start from leftovers or ingredients the user picks, and show what can be made with them.
+- Quantities are mostly rough estimates entered at purchase time. Precision is asked for only when it matters, such as checking the key amounts before cooking.
+
 ### 1.2 Boundaries
 
 - Standalone app in the existing `Cesium-Lab/KitchenInventory` repo, with `kitchen` as the preferred eventual repo name; independent release lifecycle and storage.
@@ -88,10 +94,11 @@ It should be useful even with incomplete and approximate inventory.
 
 | Capability | MVP release | Later / optional |
 |---|---|---|
-| Inventory | Products, batches, expiry, storage, quantity, approximate tracking, audit trail | Smart reconciliation, lot photos |
-| Entry | Manual entry, camera barcode, external product lookup, reusable recent products | Receipt OCR, photo recognition |
+| Inventory | Products, batches (packages), expiry, storage, quantity, estimated vs exact amounts, one combined row per product, audit trail | Smart reconciliation, lot photos |
+| Entry | Manual entry, continuous batch barcode scanning with end-of-batch review, external product lookup, common-items fallback list, reusable recent products | Receipt OCR, photo recognition |
 | Shopping | Manual list, low-stock suggestions, purchase flow | Price comparisons, recurring suggestions |
-| Recipes | User-authored recipes, ingredient mapping, servings, feasibility, cooking deducts stock | Recipe import, meal planning optimizer |
+| Recipes | User-authored recipes plus a small bundled starter collection, ingredient mapping, servings, feasibility, "Make something now", "Use something up", "unlock" suggestions, cooking deducts stock with a quick post-cook review | Recipe import, meal planning optimizer, pairings and techniques |
+| Quick capture | Leftovers quick add with optional in-app reminder; campus food finds (name, time, location) | Push reminders, shared/campus feeds |
 | Analytics | Stock, expiry, measured waste, recorded spending, coverage labels | Forecasts, time series models, nutrition integrations |
 | PWA | Installable, responsive, online-first, offline fallback | Persistent offline mutation queue, push |
 | Platform | Shared visual toolbar contract, launcher, Heart links, auth-ready deployment | Shared UI package, shared search/notifications |
@@ -99,7 +106,11 @@ It should be useful even with incomplete and approximate inventory.
 
 ### 1.4 UX success targets
 
+- Opening the app hungry: the home screen shows "Make something now" and "Use something up" directly, with no extra navigation.
+- Grocery intake: scan a whole bag of groceries without closing the camera, then confirm everything once on a single review screen.
 - Recent product or barcode entry: aim for under five seconds after selecting quantity (excluding external lookup latency).
+- Quantity updates (used up, about half left, custom amount) take one or two taps; estimates are fine.
+- Capturing a leftover or a campus food find takes under 15 seconds.
 - Consume common quantities in one or two taps after opening a batch.
 - Unknown expiry and unmeasured quantities must be valid, visible states.
 - Shopping completion should reuse the same stock-in transaction path as manual entry.
@@ -257,10 +268,13 @@ Use system fonts or bundled fonts, consistent spacing, dark/light/system theme, 
 | Route | Essential UI / actions |
 |---|---|
 | /login | Local or SSO sign-in, clear errors |
-| / | Inventory totals by product/batch, expiring soon, low stock, quick scan/add |
-| /inventory | Search, category/location filters, expiry sorting, group by product, expand batch list |
+| / | Two primary menus first: **Make something now** (quick snacks and meals probably makeable from current stock) and **Use something up** (pick leftovers or ingredients, see what uses them). Below them: expiring soon, due leftover reminders, upcoming food finds, low stock, and quick scan/add/leftover/food-find actions |
+| /inventory | One row per product with combined quantity across packages (e.g. "about 1½ boxes · 2 packages"). Search, category/location filters, expiry sorting; expand a row to see each package with its own remaining amount and expiry |
 | /inventory/new | Scan or name input, quantity, unit, date, location, price (optional), save |
-| /inventory/products/:id | Product summary, each batch, stock-in, consume, discard, move, correction and activity history |
+| /inventory/scan | Continuous batch scanning session: the camera stays open, each scan joins a tray, then one review screen confirms products, quantities, dates and locations before anything is stocked |
+| /inventory/products/:id | Product summary, each package (batch), stock-in, consume, discard, move, correction and activity history |
+| /leftovers/new | Quick leftover capture: name (or the recipe it came from), rough amount, location, optional "remind me" date |
+| /food-finds | Campus food opportunities: quick capture of name, time and location; list of upcoming and recent finds |
 | /shopping | Active list, add free-text or product, check items, purchase flow with editable details, low-stock suggestions |
 | /recipes | Search, available vs missing ingredients, save/edit recipe, servings selector |
 | /recipes/:id | Ingredients, instructions, scale servings, availability, preview and confirm cook |
@@ -272,6 +286,9 @@ Use persistent filters via URL query parameters where useful. Never hide destruc
 ### 3.3 Inventory actions
 
 - Add flow supports new product or existing product, optional barcode and brand.
+- **One row per product, packages underneath.** Each batch is one package with its own optional expiry and remaining amount. The product row shows the combined amount across active packages. When a product has an explicit package size (`products.package_quantity`, entered by the user, never guessed), the row also shows the amount in packages, rounded to the nearest quarter and labelled approximate: an opened half box expiring in May plus an unopened box expiring in December shows "about 1½ boxes · 2 packages". A new scan adds another package to the same row with its own date. Recipe matching uses the combined amount. When choosing what to use, the package that expires first is suggested (FEFO, §3.4).
+- **Estimates are normal.** Measured batches carry `quantity_estimated` (default true for quick entry, false when the user weighed or counted exactly). Estimated amounts display with "about" and are summed like any measured amount, but recipe preview asks the user to confirm them when they matter (§3.4). Unknown quantity (§4.1) remains available for "I have some, no idea how much".
+- **Quick quantity updates:** "used up", "about half left", "about a quarter left" and a custom amount, each one or two taps from the product row or package. A quick update records a `correct` event with reason `estimate_update`, or `consume` when the user says they used it; it never counts as waste.
 - Quick consume: preset 1 unit, half remaining, all remaining, custom quantity (only valid units). Unknown quantities allow "mark used up" without pretending to measure consumption.
 - Discard requires an optional reason, e.g. spoiled, expired, other; report as waste not consumption.
 - Move entire or partial batch between locations without altering total stock.
@@ -291,12 +308,31 @@ Use persistent filters via URL query parameters where useful. Never hide destruc
 - Cooking preview shows selected batches and missing quantities. Confirm either complete cook (all required measured ingredients) or explicit partial inventory recording; label partial records accurately. No implicit deduction for unmapped items.
 - Choose earliest known expiry first (FEFO), then oldest acquisition, then stable ID; allow override. Never automatically use past-date lots in a plan without the user explicitly selecting them. Unknown-date lots are visible.
 - The app does not infer consumption from merely viewing a recipe or scheduling a meal.
+- **Before cooking, check the amounts that matter.** Preview lists the mapped ingredients whose stock is estimated or unknown and whose amount is close to the requirement (within 25% above it, or not clearly sufficient). It prompts the user to confirm or adjust just those, using the same quick update controls. Other ingredients are not asked about.
+- **After cooking, a quick review.** After a cook is recorded, show each affected product's packages with "used up" and "update what's left" shortcuts, and an option to save the result as a leftover. Skipping the review is fine.
+
+### 3.5 Recipe discovery
+
+Treat ingredients as a map of possible dishes to experiment with.
+
+- **Feasibility tiers** for the current household stock, at the selected servings: *can make now* (every mandatory mapped ingredient covered; estimated amounts count, unknown amounts count as "probably"); *almost* (missing exactly one mandatory ingredient); *needs more*. Unmapped ingredients are listed separately and never block a tier.
+- **Make something now:** can-make-now recipes first, quick ones (tagged `snack` or with a short total time) ahead of longer meals; then *almost* recipes with the one missing item named.
+- **Use something up:** the user picks one or more products or leftovers (expiring-soon items are pre-suggested). Show recipes that use the most of the picked items, ranked by how many picked items they use, then by feasibility tier, then by the earliest expiry among them.
+- **Unlock suggestions:** for each product the household does not have enough of, count how many *almost* recipes it would move to *can make now*, and show the top few ("Buy eggs → unlocks 4 recipes"). Offer to add it to the shopping list; never auto-add.
+- **Recipe sources:** the user's saved recipes plus a small bundled **starter collection** (recipes written for this project or with a compatible license and attribution; no scraping). Starter recipes are read-only templates that can be copied into the household's own collection. *Open decision for the owner:* which starter recipes to include, and how snack ideas are presented (as short recipes, or as a lighter "snack idea" card with no steps). Until decided, ship a placeholder set of about 10 original recipes, including several snacks.
+- Pairings and techniques are later work (§16.4).
+
+### 3.6 Leftovers and campus food (quick capture)
+
+- **Leftovers** are ordinary inventory. Quick add creates (or reuses) a product with `products.kind = leftover` and stocks one estimated batch in a chosen location. It is reachable from the home screen and from the post-cook review, where the name defaults to the recipe title and `recipe_cook_id` is linked. Leftovers show up in "Use something up", expiry sorting and waste reporting like any other food.
+- **Optional reminder per leftover:** a calendar date (`inventory_batches.remind_on`), offered as one tap with sensible presets (tomorrow, in 3 days). In the MVP, reminders are **in-app only**: due reminders appear on the home screen and are cleared by using, discarding or snoozing the leftover. Push or Heart notifications are later work (§16.1). A reminder is a planning aid, not a food-safety statement (§1.2).
+- **Campus food finds:** a separate lightweight list (not inventory) for free-food opportunities, with name/title, start time (optional end time), location text and optional notes. Capture is a single short form; the home screen shows finds happening now or later today. Finds can be marked attended or dismissed, are archived after their time passes, and never create stock unless the user explicitly adds something.
 
 ## 4. Persistence model
 
 ### 4.1 Core invariants
 
-PostgreSQL is the source of truth. Store canonical measured quantities per product in one base unit. Initial units: `each`, `g`, `ml`; accept display inputs kg, mg, L through exact fixed conversion; cups/tbsp/tsp only if a known, explicit volume convention is chosen and documented. Count/weight/volume are separate dimensions. Product-specific conversions are future/optional, never guessed.
+PostgreSQL is the source of truth. Store canonical measured quantities per product in one base unit. Initial units: `each`, `g`, `ml`; accept display inputs kg, mg, L through exact fixed conversion; cups/tbsp/tsp only if a known, explicit volume convention is chosen and documented. Count/weight/volume are separate dimensions. Product-specific conversions are future/optional, never guessed. A product's `package_quantity` (§3.3) is not a dimension conversion: it is a user-entered package size in the product's own base unit, used to display amounts as approximate packages ("about 1½ boxes") and to prefill stock-in. Stored quantities stay in the base unit.
 
 For unknown quantities, use `quantity_mode = unknown` and null quantity, not fake zero or one. Unknown batches can be active or closed, and may be moved in full or closed with a reason; no partial subtraction or splitting. Analytics explicitly exclude unknown amounts from sums.
 
@@ -317,7 +353,7 @@ All IDs below UUID primary keys unless otherwise noted. Household-scoped tables 
 | categories | id, household_id, name, archived_at; unique normalized name per household |
 | locations | id, household_id, name, kind fridge/freezer/pantry/counter/other, archived_at; unique normalized name per household |
 | products | id, household_id, name, brand nullable, barcode nullable (text, preserve leading zeroes), category_id nullable, base_unit each/g/ml, default_location_id nullable, notes nullable, archived_at, source manual/open_food_facts, source_ref nullable; unique non-null normalized barcode per household, including archived records (allow restoring) |
-| inventory_batches | id, household_id, product_id, location_id, quantity_mode measured/unknown, quantity_remaining nullable, status active/depleted/discarded/closed, purchased_at nullable, expires_on nullable (DATE), opened_at nullable, purchase_total nullable, purchase_currency nullable, version integer default 1, notes nullable; known active quantity > 0; known closed quantity = 0; unknown quantity null; total and currency paired |
+| inventory_batches | id, household_id, product_id, location_id, quantity_mode measured/unknown, quantity_remaining nullable, quantity_estimated boolean (measured only; default true for quick entry), status active/depleted/discarded/closed, purchased_at nullable, expires_on nullable (DATE), opened_at nullable, remind_on nullable (DATE; leftovers), recipe_cook_id nullable (leftover origin), purchase_total nullable, purchase_currency nullable, version integer default 1, notes nullable; known active quantity > 0; known closed quantity = 0; unknown quantity null; total and currency paired |
 | stock_events | id, household_id, batch_id, product_id, event_type stock_in/consume/waste/correct/move_in/move_out/unknown_close, delta nullable, unit nullable, previous_quantity nullable, resulting_quantity nullable, actor_user_id, reason nullable, related_event_group UUID nullable, recipe_cook_id nullable, occurred_at timestamptz, created_at; append only; quantity/delta null for unknown activity |
 | stock_thresholds | id, household_id, product_id unique per household, min_quantity strictly positive in canonical unit, enabled boolean |
 | shopping_lists | id, household_id, name, status active/archived, created_by |
@@ -329,6 +365,12 @@ All IDs below UUID primary keys unless otherwise noted. Household-scoped tables 
 | recipe_cooks | id, household_id, recipe_id, recipe_version, servings > 0, mode complete/partial, actor_user_id, cooked_at, snapshot JSONB (ingredient requirements and selected allocations) |
 | idempotency_records | household_id, actor_user_id, operation, key, request_hash, response_status, response_json JSONB, created_at, composite PK (household_id,actor_user_id,operation,key) |
 | product_lookup_cache | normalized_barcode PK, source, minimal normalized metadata JSONB, status, fetched_at, expires_at; public metadata only, no user data |
+| products (additions) | kind ingredient/leftover (default ingredient); package_quantity nullable, > 0, in the product's base unit; package_label nullable (e.g. "box", "carton"), display only. A package size is always entered or confirmed by the user, never inferred |
+| common_items | Bundled, read-only reference list (about 200 generic items, e.g. "Bananas", "Cornstarch"), shipped as versioned seed data, not household data: id, name, base_unit, default category name, default location kind, typical package_quantity/label nullable, search aliases. Choosing one creates or reuses a household product; the household product owns its barcode |
+| starter_recipes | Bundled, read-only recipe templates (same shape as recipes and ingredients, with common-item references instead of product IDs, plus a license/attribution field). Copied into `recipes` on request |
+| recipes (additions) | tags text[] (e.g. snack, breakfast, meal-prep, party), total_minutes nullable, source manual/starter, source_ref nullable |
+| food_finds | id, household_id, title, location_text, starts_at timestamptz, ends_at nullable, notes nullable, status upcoming/attended/dismissed, created_by, created_at, archived_at |
+| scan_sessions | id, household_id, actor_user_id, status open/committed/abandoned, created_at, committed_at; scan_session_items: id, session_id, household_id, raw_code, normalized_barcode nullable, resolved_product_id nullable, candidate JSONB (lookup/common-item suggestion), quantity, unit, quantity_estimated, expires_on, location_id, count, sort_order. Nothing reaches inventory until commit, which uses the normal stock-in path in one transaction with an idempotency key |
 
 Purchase cost belongs to original purchase line; moving/splitting batches must never create spending events. If purchase_total is maintained on batches for display, allocate cost proportionally on measured splits and preserve exact sum (round remainder into residual lot), or display original cost through purchase lineage with no copied spending statistic. Choose one documented method. MVP spending uses purchase_lines exclusively. Waste cost is optional and must be labeled estimated if derived by proportional allocation.
 
@@ -407,6 +449,17 @@ Prefix `/api/v1`. All household business routes use `/households/{household_id}`
 | POST | H/recipes/{id}/preview | servings, eligibility, FEFO allocations, shortages |
 | POST | H/recipes/{id}/cook | confirm allocations, enforce versions, stock events and cook record |
 | GET | H/recipe-cooks | cook history |
+| GET | H/recipe-suggestions | `mode=make_now` or `mode=use_up&product_ids=…`: feasibility tiers, ranked recipes (household plus starter), unlock suggestions (§3.5) |
+| GET | /starter-recipes, /common-items | bundled read-only reference data; searchable; auth required, not household-scoped |
+| POST | H/starter-recipes/{id}/copy | copy a starter recipe into the household, mapping common items to existing or new products after user review |
+| POST | H/scan-sessions | open a batch scanning session |
+| GET/DELETE | H/scan-sessions/{id} | session with items / abandon |
+| POST/PATCH/DELETE | H/scan-sessions/{id}/items[/{item_id}] | add a scanned code (resolves local → cache/provider → common-item suggestions), edit, remove |
+| POST | H/scan-sessions/{id}/commit | idempotent; creates/links products (saving barcode → product matches), stocks every item through the stock-in path atomically |
+| POST | H/leftovers | quick add: product (new or existing leftover), rough amount, location, optional remind_on, optional recipe_cook_id |
+| GET | H/reminders | due and upcoming leftover reminders |
+| GET/POST | H/food-finds | list (upcoming/recent) / create |
+| PATCH/DELETE | H/food-finds/{id} | edit or mark attended/dismissed / archive |
 | GET | H/analytics | from/to/date range and metric group |
 | GET | /platform/catalog | validated cached Heart or local app entries |
 
@@ -495,11 +548,14 @@ Consistent codes: NOT_AUTHENTICATED (401), FORBIDDEN (403), NOT_FOUND (404), VAL
 
 ## 6. Barcode scanning
 
-1. View opens camera only after user gesture. Prefer rear-facing camera and decode supported barcode symbologies (EAN-13, EAN-8, UPC-A, UPC-E where supported). Disable repeated scan once a candidate is accepted. Stop all camera tracks on navigation, cancel or component unmount.
+1. View opens camera only after user gesture. Prefer rear-facing camera and decode supported barcode symbologies (EAN-13, EAN-8, UPC-A, UPC-E where supported). Stop all camera tracks on navigation, cancel or component unmount.
+   - **Single-item mode** (from `/inventory/new`): stop decoding once a candidate is accepted.
+   - **Batch mode** (`/inventory/scan`, the default for grocery intake): the camera stays open. Each accepted code joins the session tray with clear visual, haptic (where supported) and screen-reader feedback. The same code is ignored for a short cooldown (about 2 seconds) so one item held in view isn't counted repeatedly; scanning it again after the cooldown increments its count. The tray is persisted server-side (`scan_sessions`) so a reload or a lost connection doesn't lose the batch. **Nothing is stocked until the user finishes and confirms the review screen**, where every item's product match, quantity (estimated by default, prefilled from package size), expiry and location are editable. Unresolved items must be resolved or removed before commit.
 2. Validate numeric GTIN length/check digit where applicable; preserve original leading zeros. Normalize valid UPC/EAN variants to canonical GTIN string for lookup and uniqueness, documenting chosen canonical representation and provider mapping. Manual product creation still works for produce or unsupported labels; no fabricated GTIN.
 3. Query API, which first checks household's products. If found, prefill stock-in and skip remote lookup.
 4. If not, server checks cache and optional Open Food Facts adapter. Use fixed provider origin, encoded barcode, limited fields, identifiable application User-Agent/contact per provider policy, bounded timeouts, configurable rate limits, negative cache TTL and graceful failure.
 5. Provider fields (name, brand, size, category, optional thumbnail or source URL) are suggestions; user confirms/edit. Do not infer quantity, expiration, allergens or nutrition with certainty. Account for missing/incorrect metadata. Record provenance.
+   - **No useful match** (not local, provider not-found, offline, or metadata too poor): offer a fast picker over the bundled **common items** list (about 200 generic foods, searchable, with aliases), plus "enter a name". Choosing a common item creates or reuses a household product with sensible defaults (unit, category, location kind, typical package size) that the user can edit. **The confirmed match is saved:** the barcode is stored on the household product, so the next scan of that code resolves locally with no lookup.
 6. Camera denied/unsupported or external service offline: immediately offer manual code and product name input. Production requires secure context HTTPS; localhost development is browser-dependent but generally supported. Test actual iOS Safari/installed PWA where possible.
 7. External request contains barcode only; never send inventory history, household ID or private identifiers. External images optional; avoid direct third-party tracking and unsafe URLs. Check provider attribution/data license and rate-limit requirements before release. Keep tests fully mocked for provider behavior.
 
@@ -750,6 +806,13 @@ All CI tests run against isolated test DB; never use host production credentials
 | A23 | Production compose exposes no raw DB/API ports; secrets not committed; image builds, healthchecks and API error handling function. |
 | A24 | Migration upgrade from previous checkpoint preserves balances/history; API schema generated client matches code. |
 | A25 | Manual physical iPhone test: supported secure-context camera access, scan, fallback, install/home-screen launch, logout. Report device/browser and actual result; if unavailable, explicitly pending. |
+| A26 | Packages: a product with an opened half package (May expiry) and an unopened package (December expiry) and package size set shows one row "about 1½ boxes · 2 packages". A new stock-in adds a third package to the same row. FEFO suggests the May package. Without a package size, the row shows the base-unit total only. |
+| A27 | Estimates: quick entry stores `quantity_estimated = true` and displays "about". Quick updates ("about half left", "used up") take one or two taps and record `correct` (reason `estimate_update`) or `consume`, never waste. Recipe preview asks to confirm only estimated/unknown ingredients near the requirement. |
+| A28 | Batch scanning: the camera stays open across several scans. The same code inside the cooldown counts once; scanning it again after the cooldown increments the count. A reload keeps the tray. Nothing is stocked before commit. Commit stocks every item atomically, is idempotent on retry, and a failure stocks nothing. |
+| A29 | Unknown barcode: provider miss/offline leads to the common-items picker or a typed name. The confirmed match saves the barcode, so the next scan of that code resolves locally with no provider call (mocked). Common items are never stored as household data until chosen. |
+| A30 | Discovery: with fixture stock and recipes, "Make something now" returns the correct can-make-now and almost tiers (snacks first). "Use something up" ranks by picked items used, then tier, then earliest expiry. Unlock suggestions count correctly and never auto-edit the shopping list. Unmapped ingredients never block a tier. |
+| A31 | Leftovers: quick add from home and from post-cook review (linked `recipe_cook_id`, title prefilled). An optional `remind_on` appears on home when due, using the household time zone. Using or discarding clears it. Leftovers appear in "Use something up". |
+| A32 | Food finds: capture name/time/location in one form. Home shows finds happening now or later today (household time zone). Attended/dismissed/archive work. Finds never create stock implicitly. Cross-household isolation as in A02. |
 
 ### 14.1 Automated tooling
 
@@ -768,13 +831,13 @@ Each checkpoint ends with runnable application, schema revision, relevant tests,
 |---|---|---|
 | 0 — Foundation | Brief legacy audit, baseline commit/branch, replace obsolete scaffold, pinned toolchains, Compose, API readiness, React shell, env example, CI skeleton, first migration, fixtures | No uncommitted user work lost; clean local startup, lint/typecheck, health and DB migration tests |
 | 1 — Identity & schema | Local auth, sessions/CSRF, owner bootstrap, household scoping, products/categories/locations | A01, A02, local portions of A18 |
-| 2 — Inventory vertical slice | Measured/unknown lots, add/edit, expiry filters, history, consume/discard/move/correct, locks + idempotency | A03–A10, A12; concurrent integration tests pass |
-| 3 — Mobile/PWA & scanning | Dashboard, mobile nav, install manifest/icons/service worker, barcode adapter/cache/manual fallback | A11, inventory parts of A19/A20; document camera limitations |
+| 2 — Inventory vertical slice | Measured/unknown lots, add/edit, expiry filters, history, consume/discard/move/correct, locks + idempotency; one row per product with packages underneath, package size display, estimated quantities and one-tap quick updates (§3.3) | A03–A10, A12, A26, A27 (inventory parts); concurrent integration tests pass |
+| 3 — Mobile/PWA, scanning & quick capture | Dashboard, mobile nav, install manifest/icons/service worker, barcode adapter/cache/manual fallback; batch scanning sessions with end-of-batch review; bundled common-items list and saved barcode matches; leftovers quick add with in-app reminders; campus food finds (§3.6) | A11, A28, A29, A31, A32, inventory parts of A19/A20; document camera limitations |
 | 4 — Shopping | Thresholds, shopping items, suggestions, atomic checkout + purchase history | A13, A14, shopping UI e2e |
-| 5 — Recipes | CRUD, ingredient matching/serving scaling, preview/cook transactions | A15, A16, recipe UI e2e |
+| 5 — Recipes & discovery | CRUD, ingredient matching/serving scaling, preview/cook transactions; pre-cook "check the amounts that matter" and post-cook quick review; feasibility tiers, "Make something now" / "Use something up" home menus, unlock suggestions, starter collection (§3.5) | A15, A16, A27 (recipe parts), A30, recipe UI e2e |
 | 6 — Analytics | Spending and coverage, waste/consumption by unit, date filters and empty states | A17; test cost/moves and incomplete data |
 | 7 — Platform & production | Toolbar/catalog adapter, optional OIDC, prod compose, reverse proxy template, Heart registration example, secrets | A18 remaining, A21, A23 |
-| 8 — Release readiness | Backup/restore, final E2E, upgrade test, runbooks, device checklist, bug fixes | A01–A24 automated as applicable, A25 physical/manual result or explicit pending |
+| 8 — Release readiness | Backup/restore, final E2E, upgrade test, runbooks, device checklist, bug fixes | A01–A24 and A26–A32 automated as applicable, A25 physical/manual result or explicit pending |
 
 Stop at a gate if critical security, data integrity or restore test fails. Fix rather than stacking new features. If blocker is external (no server or physical iPhone), complete local alternatives and mark external verification pending, with exact test instructions.
 
@@ -801,7 +864,7 @@ Stop at a gate if critical security, data integrity or restore test fails. Fix r
 - Photo recognition: detect candidate food labels and text, with confidence and alternatives. No invented expiry/weight or automatic food-safety assessment.
 - Predictive low stock: model historic use and purchase cadence, show uncertainty, allow overrides, avoid false precision when incomplete tracking.
 - Recipe import: user-provided text or authorized source; respect licenses, use review and attribution where necessary. Meal planner can rank use-soon ingredients and taste preferences without prescribing unsafe dietary restrictions; no calorie optimization.
-- Notifications: scheduled expiration reminders, opt-in push or Heart notification API, suppress duplicates, timezone-aware, allow quiet hours.
+- Notifications: scheduled expiration reminders, opt-in push or Heart notification API, suppress duplicates, timezone-aware, allow quiet hours. Leftover reminders (§3.6) are the first consumer: MVP shows them in-app only.
 - Nutrition: optional product-information metadata or user-consented export/integration with existing food tracker, not a duplicate macro app. Clearly label incomplete provider values.
 - Offline sync: versioned local queue, visible conflicts, no background silent overwrites, test repeated retries and logout data purge.
 
@@ -834,6 +897,7 @@ These are feature candidates, not a mandate to preserve the prototype. Build onl
 - Kitchen tools: model cookware/appliances with availability, condition and optional acquisition date. Recipes optionally specify required equipment; show missing tools separately from missing ingredients. Keep tools distinct from consumable stock.
 - Recipe collections: user-defined folders or many-to-many recipe tags (baking, family recipes, meal prep); no legacy RecipeBook serialization dependency.
 - Explicit item-specific conversions: store a positive verified density with units, source and uncertainty where relevant. Use it only for explicit mass/volume conversions on the mapped product or ingredient. Never default to water density or silently convert unknown quantities; support direct same-dimension conversions regardless.
+- Pairings and techniques (owner preference, after MVP): as the recipe collection grows, record ingredient pairings ("goes well with") and cooking techniques (roast, quick pickle, stir-fry) so discovery can suggest experiments beyond exact recipes, such as "you have chickpeas and lemon: try a quick pickle". Build on the feasibility and unlock data from §3.5; keep suggestions clearly labelled as ideas, not recipes.
 - Meal calendar: planned recipe instances, servings and dates. Scheduling must not itself deduct inventory; actual confirmed cooking performs the transaction.
 - Inventory projection: pure simulation service initialized from a consistent inventory snapshot, with planned purchases, meal requirements, expiry dates and optional demand estimates. Simulate in date order, using compatible canonical units and deterministic FEFO allocation; distinguish actual stock from forecast. Flag past-date or unknown-expiry lots and missing/unmapped quantities. Return per-product time series, stockout warnings and suggested shopping quantities/dates. Do not modify actual inventory, create purchases or promise food safety. Test repeated ingredients, zero inventory, expiry boundaries, incomplete measurements, multiple events on one day and forecast changes after plan edits. Example: 1,000 g flour minus 350 g on Wednesday and 500 g on Friday projects 150 g Friday; a 250 g threshold suggests replenishment before then.
 
@@ -853,3 +917,27 @@ These are feature candidates, not a mandate to preserve the prototype. Build onl
 - [ ] No deployment on owner's server without permission, no real credentials, no assumption of existing repos.
 
 **Start now with Checkpoint 0.** Inspect the existing KitchenInventory checkout, establish the baseline, then replace its obsolete scaffold with the new minimal application, verify it, and report results before proceeding. Continue checkpoint by checkpoint; ask for clarification only when a material choice or authorization cannot safely be inferred.
+
+## 18. Revision notes and open owner decisions
+
+### v1.2 (2026-12-26): owner preferences from `docs/MORE_IDEAS.md`
+
+Incorporated: usage patterns (§1.1), scope (§1.3), UX targets (§1.4), routes (§3.2), packages/estimates/quick updates (§3.3), pre/post-cook checks (§3.4), recipe discovery (§3.5), leftovers and food finds (§3.6), schema additions (§4.2), endpoints (§5.1), batch scanning and the common-items fallback (§6), acceptance tests A26–A32 (§14), checkpoint assignments (§15), pairings/techniques and reminders (§16).
+
+Implementation defaults chosen where the ideas left room. The owner may change any of them:
+
+| Topic | Default in this spec | Alternatives |
+|---|---|---|
+| Package display | Only when the user sets a package size; rounded to the nearest ¼; "about" label | Infer from provider size metadata (rejected: never guess) |
+| Estimated amounts | Flag on measured batches, default *estimated* for quick entry | Treat all amounts as exact; or make unknown the default |
+| "Check the amounts that matter" | Estimated/unknown mapped ingredients within 25% of (or not clearly above) the requirement | Always ask for every ingredient; never ask |
+| Leftover reminders | In-app on the home screen only (MVP) | Push / Heart notifications (§16.1) |
+| Food finds | Separate list, not inventory; auto-archive after the event | Shared/campus-wide feed (out of scope) |
+| Batch-scan duplicate handling | ~2 s cooldown per code, then rescans increment the count | Always ask "add another?" |
+| Common items | ~200 bundled, original, read-only list shipped as seed data | User-maintained only |
+
+**Open decisions for the owner** (from `MORE_IDEAS.md`):
+
+1. Which starter recipes to include (placeholder: about 10 original recipes, several of them snacks).
+2. How snack ideas are presented: as short recipes, or as lighter "snack idea" cards without steps.
+

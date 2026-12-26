@@ -6,7 +6,9 @@
   asked for no commits; no tag or branch was created (see DECISIONS D0).
 - **Schema revision:** `0002` (identity and catalog tables)
 - **Next checkpoint:** 2: Inventory vertical slice (measured/unknown lots, stock events,
-  consume/discard/move/correct, locks and idempotency; A03–A10, A12).
+  consume/discard/move/correct, locks and idempotency; A03–A10, A12). Spec v1.2 adds
+  packages under one product row, package size, estimated quantities and quick updates
+  (A26, A27), so migration 0003 extends `products` and `inventory_batches` accordingly.
 
 ## Checkpoint 1: implemented
 
