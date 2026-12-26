@@ -5,8 +5,9 @@ import { ErrorText } from "../../components/ErrorText";
 import { PageHeader } from "../../components/PageHeader";
 import { inputClass, primaryButton } from "../../components/Section";
 import { useHousehold } from "../auth/householdContext";
-import { useLocations } from "../settings/api";
-import { useInventory, type InventoryFilters, type InventoryRow } from "./api";
+import { useCategories, useLocations } from "../settings/api";
+import { useInventory, type InventoryFilters, type InventoryRow, type InventorySort } from "./api";
+import { FilterPanel, type FilterSection } from "./FilterPanel";
 import {
   EXPIRY_FILTERS,
   EXPIRY_TONE,
@@ -15,6 +16,7 @@ import {
   formatQuantity,
   type ExpiryBucket,
 } from "./format";
+import { SortMenu } from "./SortMenu";
 
 function rowSummary(row: InventoryRow): string {
   const unit = row.unit;
@@ -142,14 +144,25 @@ function Row({
   );
 }
 
+const SORT_OPTIONS: { value: InventorySort; label: string }[] = [
+  { value: "expiry", label: "Use soonest" },
+  { value: "name", label: "Name (A–Z)" },
+  { value: "name_desc", label: "Name (Z–A)" },
+  { value: "recent", label: "Recently added" },
+  { value: "packages", label: "Most packages" },
+];
+
 function readFilters(params: URLSearchParams): InventoryFilters {
+  const sort = params.get("sort") as InventorySort | null;
+  const location = params.getAll("location");
+  const category = params.getAll("category");
   const expiry = params.getAll("expiry") as ExpiryBucket[];
-  const sort = params.get("sort");
   return {
     ...(params.get("q") ? { search: params.get("q") ?? "" } : {}),
-    ...(params.get("location") ? { location_id: params.get("location") ?? "" } : {}),
+    ...(location.length ? { location_id: location } : {}),
+    ...(category.length ? { category_id: category } : {}),
     ...(expiry.length ? { expiry } : {}),
-    sort: sort === "name" ? "name" : "expiry",
+    sort: SORT_OPTIONS.some((o) => o.value === sort) && sort ? sort : "expiry",
   };
 }
 
@@ -159,17 +172,66 @@ export function InventoryPage(): ReactElement {
   const filters = readFilters(params);
   const inventory = useInventory(householdId, filters);
   const locations = useLocations(householdId);
+  const categories = useCategories(householdId);
+  const [showFilters, setShowFilters] = useState(false);
   const locationName = (id: string): string =>
     locations.data?.find((l) => l.id === id)?.name ?? "Unknown location";
 
-  const update = (key: string, value: string | null): void => {
+  const setParam = (key: string, value: string | null): void => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
   };
-  const expiry = params.get("expiry") ?? "";
-  const filtered = Boolean(filters.search ?? filters.location_id ?? filters.expiry);
+  const toggleParam = (key: string, value: string): void => {
+    const next = new URLSearchParams(params);
+    const values = next.getAll(key);
+    next.delete(key);
+    for (const v of values.includes(value)
+      ? values.filter((x) => x !== value)
+      : [...values, value]) {
+      next.append(key, v);
+    }
+    setParams(next, { replace: true });
+  };
+  const clearFilters = (): void => {
+    const next = new URLSearchParams(params);
+    for (const key of ["location", "category", "expiry"]) next.delete(key);
+    setParams(next, { replace: true });
+  };
+
+  const sections: FilterSection[] = [
+    {
+      id: "location",
+      title: "Location",
+      options: (locations.data ?? []).map((l) => ({ value: l.id, label: l.name })),
+      selected: params.getAll("location"),
+      onToggle: (v) => {
+        toggleParam("location", v);
+      },
+    },
+    {
+      id: "expiry",
+      title: "Use by",
+      options: EXPIRY_FILTERS,
+      selected: params.getAll("expiry"),
+      onToggle: (v) => {
+        toggleParam("expiry", v);
+      },
+    },
+    {
+      id: "category",
+      title: "Category",
+      options: (categories.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+      selected: params.getAll("category"),
+      onToggle: (v) => {
+        toggleParam("category", v);
+      },
+    },
+  ];
+  const activeFilters = sections.reduce((n, s) => n + s.selected.length, 0);
+  const filtered = Boolean(filters.search) || activeFilters > 0;
+  const ready = !locations.isPending && !categories.isPending;
 
   return (
     <>
@@ -178,101 +240,79 @@ export function InventoryPage(): ReactElement {
           Add groceries
         </Link>
       </PageHeader>
-      <form
-        role="search"
-        aria-label="Filter inventory"
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
-        className="mb-4 grid gap-2 sm:grid-cols-4"
-      >
-        <label className="sm:col-span-2">
-          <span className="sr-only">Search inventory</span>
-          <input
-            type="search"
-            placeholder="Search food"
-            value={params.get("q") ?? ""}
-            onChange={(e) => {
-              update("q", e.target.value);
-            }}
-            className={inputClass}
-          />
-        </label>
-        <label>
-          <span className="sr-only">Location</span>
-          <select
-            value={params.get("location") ?? ""}
-            onChange={(e) => {
-              update("location", e.target.value);
-            }}
-            className={inputClass}
-          >
-            <option value="">All locations</option>
-            {locations.data?.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">Expiry</span>
-          <select
-            value={expiry}
-            onChange={(e) => {
-              update("expiry", e.target.value);
-            }}
-            className={inputClass}
-          >
-            <option value="">Any date</option>
-            {EXPIRY_FILTERS.map((f) => (
-              <option key={f.value} value={f.value}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <fieldset className="flex items-center gap-3 text-sm sm:col-span-4">
-          <legend className="sr-only">Sort</legend>
-          <span className="text-text-muted">Sort:</span>
-          {(["expiry", "name"] as const).map((s) => (
-            <label key={s} className="flex min-h-11 items-center gap-1.5">
+      <div className="grid gap-4 md:grid-cols-[15rem_1fr] md:items-start">
+        <aside className={showFilters ? "" : "hidden md:block"}>
+          {/* Keyed so sections re-open for active filters once the options load. */}
+          {ready ? (
+            <FilterPanel key="loaded" sections={sections} onClearAll={clearFilters} />
+          ) : null}
+        </aside>
+        <div className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <label className="min-w-40 flex-1">
+              <span className="sr-only">Search inventory</span>
               <input
-                type="radio"
-                name="sort"
-                checked={(filters.sort ?? "expiry") === s}
-                onChange={() => {
-                  update("sort", s === "expiry" ? null : s);
+                type="search"
+                placeholder="Search food"
+                value={params.get("q") ?? ""}
+                onChange={(e) => {
+                  setParam("q", e.target.value);
                 }}
+                className={inputClass}
               />
-              {s === "expiry" ? "Use soonest" : "Name"}
             </label>
-          ))}
-        </fieldset>
-      </form>
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              onClick={() => {
+                setShowFilters((v) => !v);
+              }}
+              className="flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-medium md:hidden"
+            >
+              Filters{activeFilters ? ` (${String(activeFilters)})` : ""}
+            </button>
+            <SortMenu
+              options={SORT_OPTIONS}
+              value={filters.sort ?? "expiry"}
+              onChange={(v) => {
+                setParam("sort", v === "expiry" ? null : v);
+              }}
+            />
+          </div>
 
-      {inventory.isPending ? <p role="status">Loading inventory…</p> : null}
-      <ErrorText error={inventory.error} />
-      {inventory.data?.rows.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-border bg-surface p-6 text-text-muted">
-          {filtered ? (
-            <p>Nothing matches these filters.</p>
-          ) : (
-            <p>
-              Nothing in stock yet.{" "}
-              <Link to="/inventory/new" className="font-medium text-accent underline">
-                Add your groceries
-              </Link>{" "}
-              to start tracking.
-            </p>
-          )}
-        </section>
-      ) : null}
-      <ul aria-label="Products in stock" className="space-y-2">
-        {inventory.data?.rows.map((row) => (
-          <Row key={row.product.id} row={row} locationName={locationName} />
-        ))}
-      </ul>
+          {inventory.isPending ? <p role="status">Loading inventory…</p> : null}
+          <ErrorText error={inventory.error} />
+          {inventory.data?.rows.length === 0 ? (
+            <section className="rounded-xl border border-dashed border-border bg-surface p-6 text-text-muted">
+              {filtered ? (
+                <p>
+                  Nothing matches these filters.{" "}
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="font-medium text-accent underline"
+                  >
+                    Clear filters
+                  </button>
+                </p>
+              ) : (
+                <p>
+                  Nothing in stock yet.{" "}
+                  <Link to="/inventory/new" className="font-medium text-accent underline">
+                    Add your groceries
+                  </Link>{" "}
+                  to start tracking.
+                </p>
+              )}
+            </section>
+          ) : null}
+          <ul aria-label="Products in stock" className="space-y-2">
+            {inventory.data?.rows.map((row) => (
+              <Row key={row.product.id} row={row} locationName={locationName} />
+            ))}
+          </ul>
+        </div>
+      </div>
     </>
   );
 }

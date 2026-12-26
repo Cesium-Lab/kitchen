@@ -178,25 +178,83 @@ describe("inventory list", () => {
     );
   });
 
-  it("keeps filters in the URL and sends them to the API", async () => {
+  it("filters with checkbox sections (any of) kept in the URL", async () => {
+    fakeApi(routes());
+    const user = userEvent.setup();
+    const { router } = renderApp("/inventory");
+    const panel = await screen.findByRole("region", { name: "Filter results" });
+    const location = within(panel).getByRole("button", { name: "Location" });
+    expect(location).toHaveAttribute("aria-expanded", "false");
+    await user.click(location);
+    await user.click(within(panel).getByRole("checkbox", { name: "Fridge" }));
+    await user.click(within(panel).getByRole("checkbox", { name: "Pantry" }));
+    await user.click(within(panel).getByRole("button", { name: "Use by" }));
+    await user.click(within(panel).getByRole("checkbox", { name: "Next 3 days" }));
+    const search = new URLSearchParams(router.state.location.search);
+    expect(search.getAll("location")).toEqual(["loc-fridge", "loc-pantry"]);
+    expect(search.getAll("expiry")).toEqual(["within_3_days"]);
+    expect(within(panel).getByRole("button", { name: "Location (2)" })).toBeInTheDocument();
+    await waitFor(() => {
+      const urls = (globalThis.fetch as unknown as { mock: { calls: [Request][] } }).mock.calls.map(
+        ([r]) => r.url,
+      );
+      expect(
+        urls.some(
+          (u) =>
+            u.includes("location_id=loc-fridge") &&
+            u.includes("location_id=loc-pantry") &&
+            u.includes("expiry=within_3_days"),
+        ),
+      ).toBe(true);
+    });
+    await user.click(within(panel).getByRole("button", { name: "Clear all (3)" }));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("opens filter sections that already have choices", async () => {
+    fakeApi(routes());
+    renderApp("/inventory?location=loc-fridge");
+    const panel = await screen.findByRole("region", { name: "Filter results" });
+    expect(within(panel).getByRole("button", { name: "Location (1)" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(within(panel).getByRole("checkbox", { name: "Fridge" })).toBeChecked();
+    expect(within(panel).getByRole("button", { name: "Category" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("sorts from a Sort by menu with a check on the current choice", async () => {
     const { calls } = fakeApi(routes());
     const user = userEvent.setup();
     const { router } = renderApp("/inventory");
-    await screen.findByRole("option", { name: "Fridge" }); // locations loaded
-    await user.selectOptions(screen.getByLabelText("Location"), "loc-fridge");
-    await user.selectOptions(screen.getByLabelText("Expiry"), "within_3_days");
-    expect(router.state.location.search).toContain("location=loc-fridge");
-    expect(router.state.location.search).toContain("expiry=within_3_days");
+    const sort = await screen.findByRole("button", { name: /Sort: Use soonest/ });
+    await user.click(sort);
+    const menu = screen.getByRole("menu", { name: "Sort by" });
+    expect(within(menu).getByRole("menuitemradio", { name: "Use soonest" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(within(menu).getByRole("menuitemradio", { name: "Use soonest" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}"); // Name (Z–A)
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(sort).toHaveFocus();
+    expect(router.state.location.search).toBe("?sort=name_desc");
+    expect(sort).toHaveTextContent("Sort: Name (Z–A)");
     await waitFor(() => {
-      const last = calls.filter((c) => c.path.endsWith("/inventory")).at(-1);
-      expect(last).toBeDefined();
+      expect(calls.some((c) => c.path.endsWith("/inventory"))).toBe(true);
     });
     const urls = (globalThis.fetch as unknown as { mock: { calls: [Request][] } }).mock.calls.map(
       ([r]) => r.url,
     );
-    expect(
-      urls.some((u) => u.includes("location_id=loc-fridge") && u.includes("expiry=within_3_days")),
-    ).toBe(true);
+    expect(urls.some((u) => u.includes("sort=name_desc"))).toBe(true);
+
+    await user.click(sort);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(sort).toHaveFocus();
   });
 
   it("explains an empty inventory", async () => {

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import { api, type Schemas } from "../../api/client";
+import type { paths } from "../../api/schema";
 import { unwrap } from "../../api/errors";
 import { useIdempotentMutation } from "./useIdempotentMutation";
 
@@ -16,12 +17,20 @@ export type MoveRequest = Schemas["MoveRequest"];
 export type CorrectRequest = Schemas["CorrectRequest"];
 export type BatchUpdate = Schemas["BatchUpdate"];
 
+export type InventorySort = NonNullable<
+  NonNullable<
+    NonNullable<
+      paths["/api/v1/households/{household_id}/inventory"]["get"]["parameters"]["query"]
+    >["sort"]
+  >
+>;
+
 export type InventoryFilters = {
   search?: string;
-  location_id?: string;
-  category_id?: string;
+  location_id?: string[];
+  category_id?: string[];
   expiry?: Batch["expiry_bucket"][];
-  sort?: "expiry" | "name";
+  sort?: InventorySort;
 };
 
 const keys = {
@@ -51,8 +60,8 @@ export function useInventory(hid: string, filters: InventoryFilters) {
               path: { household_id: hid },
               query: {
                 ...(filters.search ? { search: filters.search } : {}),
-                ...(filters.location_id ? { location_id: filters.location_id } : {}),
-                ...(filters.category_id ? { category_id: filters.category_id } : {}),
+                ...(filters.location_id?.length ? { location_id: filters.location_id } : {}),
+                ...(filters.category_id?.length ? { category_id: filters.category_id } : {}),
                 ...(filters.expiry?.length ? { expiry: filters.expiry } : {}),
                 sort: filters.sort ?? "expiry",
                 limit: 100,

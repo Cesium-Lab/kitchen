@@ -14,7 +14,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.models import InventoryBatch, PurchaseLine, StockEvent
-from tests.helpers import Api, make_account
+from tests.helpers import Api, FakeClock, make_account
 
 
 @dataclass
@@ -210,6 +210,47 @@ def test_purchase_without_price_and_non_purchase_kinds(k: Kitchen, db: Session) 
     assert lines[0].currency is None
 
 
+def test_inventory_sort_orders(k: Kitchen, clock: FakeClock) -> None:
+    from datetime import timedelta
+
+    first_batch(k.stock(k.eggs, quantity="6", unit="each"))
+    clock.advance(timedelta(minutes=1))
+    first_batch(k.stock(quantity="1", unit="kg", package_count=3))
+    clock.advance(timedelta(minutes=1))
+    first_batch(k.stock(k.milk, quantity="1", unit="l"))
+
+    def names(sort: str) -> list[str]:
+        items = k.api.get(f"{k.base}/inventory", sort=sort).json()["items"]
+        return [r["product"]["name"] for r in items]
+
+    assert names("name") == ["Eggs", "Flour", "Milk"]
+    assert names("name_desc") == ["Milk", "Flour", "Eggs"]
+    assert names("packages") == ["Flour", "Eggs", "Milk"]
+    assert k.api.get(f"{k.base}/inventory", sort="bogus").status_code == 422
+
+
+def test_inventory_category_filter_any_of(k: Kitchen) -> None:
+    dairy = k.api.post(f"{k.base}/categories", {"name": "Dairy"}).json()["id"]
+    baking = k.api.post(f"{k.base}/categories", {"name": "Baking"}).json()["id"]
+    k.api.patch(f"{k.base}/products/{k.milk}", {"category_id": dairy})
+    k.api.patch(f"{k.base}/products/{k.flour}", {"category_id": baking})
+    for product in (k.milk, k.flour, k.eggs):
+        unit = (
+            {"quantity": "1", "unit": "each"}
+            if product == k.eggs
+            else {"quantity": "1", "unit": "l" if product == k.milk else "kg"}
+        )
+        first_batch(k.stock(product, **unit))
+
+    def names(**params: Any) -> list[str]:
+        return sorted(
+            r["product"]["name"] for r in k.api.get(f"{k.base}/inventory", **params).json()["items"]
+        )
+
+    assert names(category_id=[dairy]) == ["Milk"]
+    assert names(category_id=[dairy, baking]) == ["Flour", "Milk"]
+
+
 def test_inventory_filters(k: Kitchen) -> None:
     first_batch(k.stock(expires_on="2026-12-24"))  # past (fake clock: 2026-12-26)
     first_batch(
@@ -224,6 +265,7 @@ def test_inventory_filters(k: Kitchen) -> None:
 
     assert names() == ["Flour", "Eggs", "Milk"]  # most urgent first, unknown expiry last
     assert names(location_id=k.fridge) == ["Eggs", "Milk"]
+    assert names(location_id=[k.fridge, k.pantry]) == ["Flour", "Eggs", "Milk"]  # any of
     assert names(expiry=["past", "today", "within_3_days"]) == ["Flour", "Eggs"]
     assert names(expiry=["unknown"]) == ["Milk"]
     assert names(search="mil") == ["Milk"]

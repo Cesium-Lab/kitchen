@@ -80,7 +80,8 @@ check-api-drift: ## Fail if openapi.json or generated TS types are out of date
 	@echo "API schema and generated client are current"
 
 test-e2e: ## Playwright (Chromium desktop + WebKit mobile) against a fresh seeded DB
-	$(NPM) run test:e2e
+	@# macOS: headless WebKit drops mouse input while the display sleeps; keep it awake.
+	cd frontend && if command -v caffeinate >/dev/null; then caffeinate -d npm run test:e2e; else npm run test:e2e; fi
 
 compose-config: ## Validate Compose files (needs Docker)
 	docker compose -f compose.yaml config --quiet

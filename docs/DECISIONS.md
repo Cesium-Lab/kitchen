@@ -335,3 +335,28 @@ barcode, so linking a product that already has a different barcode is rejected (
 - **Testing limit:** jsdom/Vitest can't construct a multipart request from a jsdom
   `File`, so the upload itself is verified in real browsers by E2E (Chromium and
   WebKit).
+
+## D32 (correction). The real cause of the WebKit E2E failures
+
+Headless WebKit on macOS stops delivering **mouse** input while the display is asleep;
+keyboard input still works. A bare test page reproduced this, and a `caffeinate -u`
+wake signal fixed it immediately. Switching E2E to the production build (D32) is still
+worthwhile, but it only appeared to fix the problem because the display happened to be
+awake. `make test-e2e` now runs Playwright under `caffeinate -d` on macOS; CI on Linux
+isn't affected.
+
+## D38. Inventory filtering and sorting (owner request, 2026-12-26)
+
+- **Filters:** a "Filter results" panel of collapsible sections (Location, Use by,
+  Category) with checkboxes. Any of the ticked options within a section, and all
+  sections combined. Sections with choices show a count, start open, and offer "Clear
+  all". The panel sits beside the list on desktop and behind a "Filters" toggle on
+  phones. The API accepts repeatable `location_id` and `category_id` (`expiry` already
+  was).
+- **Sorting:** a "Sort by" menu button (role=menu, menuitemradio, ✓ on the current
+  choice, arrow keys / Home / End / Enter / Escape, focus returns to the button).
+  Options: Use soonest, Name A–Z, Name Z–A, Recently added, Most packages. The API sort
+  values are `expiry`, `name`, `name_desc`, `recent`, `packages`.
+- **State:** filters and sort live in the URL. The checkboxes show a click immediately
+  and then defer to the URL, because React Router applies URL updates as a deferred
+  transition and a controlled checkbox would otherwise flicker back for a moment.

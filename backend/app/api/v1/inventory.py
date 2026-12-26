@@ -40,6 +40,10 @@ from app.services.inventory_view import batch_out, inventory_rows, list_events
 
 router = APIRouter(prefix="/households/{household_id}", tags=["inventory"])
 
+# expiry: use soonest first; name / name_desc; recent: newest package first;
+# packages: most packages first.
+InventorySort = Literal["expiry", "name", "name_desc", "recent", "packages"]
+
 EventType = Literal[
     "stock_in", "consume", "waste", "correct", "move_in", "move_out", "unknown_close"
 ]
@@ -92,10 +96,14 @@ def get_inventory(
     db: DbSession,
     request: Request,
     search: Annotated[str | None, Query(max_length=120)] = None,
-    category_id: uuid.UUID | None = None,
-    location_id: uuid.UUID | None = None,
-    expiry: Annotated[list[ExpiryBucket] | None, Query()] = None,
-    sort: Literal["expiry", "name"] = "expiry",
+    category_id: Annotated[
+        list[uuid.UUID] | None, Query(description="Repeatable (any of).")
+    ] = None,
+    location_id: Annotated[
+        list[uuid.UUID] | None, Query(description="Repeatable (any of).")
+    ] = None,
+    expiry: Annotated[list[ExpiryBucket] | None, Query(description="Repeatable (any of).")] = None,
+    sort: InventorySort = "expiry",
     limit: Limit = DEFAULT_LIMIT,
     cursor: Cursor = None,
 ) -> InventoryPage:

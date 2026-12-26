@@ -63,8 +63,8 @@ def inventory_rows(
     today: date,
     *,
     search: str | None,
-    category_id: uuid.UUID | None,
-    location_id: uuid.UUID | None,
+    category_id: Sequence[uuid.UUID] | None,
+    location_id: Sequence[uuid.UUID] | None,
     expiry: Sequence[ExpiryBucket] | None,
     sort: str,
 ) -> list[InventoryRow]:
@@ -76,8 +76,8 @@ def inventory_rows(
         product_stmt = product_stmt.where(
             or_(Product.name.ilike(pattern, escape="\\"), Product.brand.ilike(pattern, escape="\\"))
         )
-    if category_id is not None:
-        product_stmt = product_stmt.where(Product.category_id == category_id)
+    if category_id:
+        product_stmt = product_stmt.where(Product.category_id.in_(category_id))
     products = {p.id: p for p in db.scalars(product_stmt).all()}
     if not products:
         return []
@@ -87,8 +87,8 @@ def inventory_rows(
         InventoryBatch.status == "active",
         InventoryBatch.product_id.in_(products),
     )
-    if location_id is not None:
-        batch_stmt = batch_stmt.where(InventoryBatch.location_id == location_id)
+    if location_id:
+        batch_stmt = batch_stmt.where(InventoryBatch.location_id.in_(location_id))
     grouped: dict[uuid.UUID, list[InventoryBatch]] = defaultdict(list)
     for batch in db.scalars(batch_stmt).all():
         grouped[batch.product_id].append(batch)
@@ -126,6 +126,14 @@ def inventory_rows(
         )
     if sort == "name":
         rows.sort(key=lambda r: (r.product.name.lower(), str(r.product.id)))
+    elif sort == "name_desc":
+        rows.sort(key=lambda r: (r.product.name.lower(), str(r.product.id)), reverse=True)
+    elif sort == "recent":
+        rows.sort(
+            key=lambda r: (max(p.created_at for p in r.packages), str(r.product.id)), reverse=True
+        )
+    elif sort == "packages":
+        rows.sort(key=lambda r: (-r.package_count, r.product.name.lower(), str(r.product.id)))
     else:  # expiry: most urgent first; unknown last; then soonest date; then name
         rows.sort(
             key=lambda r: (

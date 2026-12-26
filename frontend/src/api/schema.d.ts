@@ -2797,11 +2797,14 @@ export interface operations {
     parameters: {
       query?: {
         search?: string | null;
-        category_id?: string | null;
-        location_id?: string | null;
+        /** @description Repeatable (any of). */
+        category_id?: string[] | null;
+        /** @description Repeatable (any of). */
+        location_id?: string[] | null;
+        /** @description Repeatable (any of). */
         expiry?:
           ("past" | "today" | "within_3_days" | "within_warning" | "later" | "unknown")[] | null;
-        sort?: "expiry" | "name";
+        sort?: "expiry" | "name" | "name_desc" | "recent" | "packages";
         limit?: number;
         cursor?: string | null;
       };

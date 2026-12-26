@@ -5023,40 +5023,51 @@
             }
           },
           {
+            "description": "Repeatable (any of).",
             "in": "query",
             "name": "category_id",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "uuid",
-                  "type": "string"
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable (any of).",
               "title": "Category Id"
             }
           },
           {
+            "description": "Repeatable (any of).",
             "in": "query",
             "name": "location_id",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "uuid",
-                  "type": "string"
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable (any of).",
               "title": "Location Id"
             }
           },
           {
+            "description": "Repeatable (any of).",
             "in": "query",
             "name": "expiry",
             "required": false,
@@ -5080,6 +5091,7 @@
                   "type": "null"
                 }
               ],
+              "description": "Repeatable (any of).",
               "title": "Expiry"
             }
           },
@@ -5091,7 +5103,10 @@
               "default": "expiry",
               "enum": [
                 "expiry",
-                "name"
+                "name",
+                "name_desc",
+                "recent",
+                "packages"
               ],
               "title": "Sort",
               "type": "string"

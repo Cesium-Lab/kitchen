@@ -122,6 +122,17 @@
     a 3 MB upload passes nginx on the photo path (API 401) and is refused elsewhere
     (413).
 
+## Owner request: inventory filters and sort (2026-12-26)
+
+- **Filters:** a "Filter results" panel with collapsible checkbox sections (Location,
+  Use by, Category; any-of within a section), counts, and Clear all. Beside the list on
+  desktop, behind a "Filters" toggle on phones.
+- **Sorting:** a "Sort by" menu with ✓ on the current choice and full keyboard support.
+- **API:** repeatable `location_id` / `category_id`, plus sort `name_desc`, `recent`
+  and `packages` (D38).
+- **Verified:** backend 351, frontend 91, E2E 16/16 (now under `caffeinate -d`; see the
+  D32 correction).
+
 ## Checkpoints 0–2: summary
 
 - **0 Foundation:** Compose stack (db / migrate / api / web) healthy on Colima; only

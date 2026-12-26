@@ -101,12 +101,21 @@ test("track food without an amount and mark it used up", async ({ page }) => {
   );
 });
 
-test("inventory filters live in the URL and survive reload", async ({ page }) => {
+test("inventory filters and sort live in the URL and survive reload", async ({ page }) => {
   await signIn(page, "/inventory");
-  await page.getByLabel("Location").selectOption({ label: "Fridge" });
+  const panelToggle = page.getByRole("button", { name: /^Filters/ });
+  if (await panelToggle.isVisible()) await panelToggle.click(); // phone layout
+  const panel = page.getByRole("region", { name: "Filter results" });
+  await panel.getByRole("button", { name: "Location" }).click();
+  await panel.getByRole("checkbox", { name: "Fridge" }).check();
   await expect(page).toHaveURL(/location=/);
+  await page.getByRole("button", { name: /Sort: / }).click();
+  await page.getByRole("menuitemradio", { name: "Name (A–Z)" }).click();
+  await expect(page).toHaveURL(/sort=name/);
   await page.reload();
-  await expect(page.getByLabel("Location")).toHaveValue(/.+/);
+  if (await panelToggle.isVisible()) await panelToggle.click();
+  await expect(panel.getByRole("checkbox", { name: "Fridge" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Sort: Name (A–Z)" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
